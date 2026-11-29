@@ -2094,8 +2094,6 @@ window.I18n && window.I18n.add({
  "يحرم على المعتمر بعد إحرامه من الميقات": "Forbidden for the pilgrim after entering ihram at the miqat",
  "ويجوز للمحرم": "Permitted for someone in ihram",
  "مما يقع فيه بعض الناس": "Mistakes some people make",
- "أَسْتَغْفِرُ اللَّهَ": "Astaghfirullah (I seek Allah's forgiveness)",
- "يقولها فور التسليم": "Said right after the closing salam",
  "تقبّل الله": "May Allah accept it",
  "أذكار ما بعد {0:prayer}": "Adhkar after {0}",
  "افتح الباب كاملاً": "Open the full chapter",

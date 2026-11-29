@@ -6406,7 +6406,7 @@ test('the sheet after a prayer opens on the istighfar, not on Ayat al-Kursi', ()
   /* they are tapped and counted, not read off a box: the same dhikr card the
      rest of the app uses, with a ring that fills */
   const cards = [...doc.querySelectorAll('#sheet .dhikr')];
-  assert.strictEqual(cards.length, 5, 'the four of the book, with the istighfar standing on its own');
+  assert.strictEqual(cards.length, 8, 'the short ones of the salam, each dhikr on its own card');
   assert.ok(bare(cards[0].textContent).indexOf('أستغفر الله') === 0, 'begins with the istighfar');
   assert.strictEqual(cards[0].querySelector('.dhikr-left').textContent.trim(), '3',
     'said three times, not «(ثلاثاً)» written in brackets');
@@ -6441,6 +6441,31 @@ test('the sheet after a prayer opens on the istighfar, not on Ayat al-Kursi', ()
   const app = fs.readFileSync(path.join(DOCS, 'js', 'app.js'), 'utf8');
   const fn = /function afterPrayerItems\(\) \{([\s\S]*?)\n  \}\n/.exec(app)[1];
   assert.ok(fn.indexOf('c.id === 25') !== -1 && fn.indexOf('c.id === 27') === -1, 'chapter 25, the adhkar after the salam');
+});
+
+test('the chapter of the salam has one dhikr on each card, each with its own count', () => {
+  /* The book fuses them: «أستغفر الله (ثلاثاً) اللهم أنت السلام» on one card
+     counted once, and the three tasbihs with the tahlil on one card counted
+     33. The chapter screen and the sheet now show the azkar screen's list. */
+  const { win, doc } = boot();
+  const bare = function (t) { return t.replace(/[ً-ْٰ]/g, '').replace(/[ٱأإآ]/g, 'ا'); };
+  win.App.state.hisn = 25; win.App.go('hisn');
+  const cards = [...doc.querySelectorAll('#hisn-list .dhikr')];
+  const list = win.AZKAR_DB.afterprayer.items;
+  assert.strictEqual(cards.length, list.length);
+  cards.forEach(function (card, i) {
+    assert.strictEqual(card.querySelector('.dhikr-left').textContent.trim(), String(list[i].c), 'card ' + (i + 1) + ' counts its own');
+    assert.ok(!/\((ثلاث|عشر)/.test(card.querySelector('.dhikr-text').textContent), 'no count written inside the words');
+  });
+  assert.strictEqual(bare(cards[0].querySelector('.dhikr-text').textContent).trim(), 'استغفر الله');
+  assert.ok(bare(cards[1].querySelector('.dhikr-text').textContent).indexOf('اللهم انت السلام') === 0);
+  ['سبحان الله', 'الحمد لله', 'الله اكبر'].forEach(function (w, k) {
+    assert.strictEqual(bare(cards[4 + k].querySelector('.dhikr-text').textContent).trim(), w);
+  });
+  /* the list of chapters counts the same cards */
+  win.App.go('azkar');
+  const row = doc.querySelector('[data-hisn="25"] .row-note').textContent;
+  assert.ok(/14|١٤/.test(row), 'the chapter row counts 14, got ' + row);
 });
 
 test('the after-prayer list says what حصن المسلم says, dhikr for dhikr, count for count', () => {

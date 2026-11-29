@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.87.157';
+  var VERSION = '8.87.158';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -7031,12 +7031,13 @@
         '<span class="fold-title">' + esc(g.t) + '</span>' +
         '<span class="fold-tally">' + ar(rows.length) + '</span></div><div class="fold-body">' +
         rows.map(function (c) {
-          var p = Store.hisnProgress(c.id, c.i.length);
+          var many = hisnItems(c).length;
+          var p = Store.hisnProgress(c.id, many);
           return '<button class="row" data-hisn="' + c.id + '"><span class="row-mark">' + ar(c.id) + '</span>' +
             '<span class="row-body"><span class="row-title">' + esc(c.t) + '</span>' +
-            '<span class="row-note">' + count(c.i.length, 'ذكر واحد', 'ذكران', 'أذكار', 'ذكراً') +
+            '<span class="row-note">' + count(many, 'ذكر واحد', 'ذكران', 'أذكار', 'ذكراً') +
             (p.done ? '، أدّيت ' + ar(p.done) : '') + '</span></span>' +
-            (p.done >= c.i.length ? '<span class="row-meta">' + icon('check') + '</span>' : '') + '</button>';
+            (p.done >= many ? '<span class="row-meta">' + icon('check') + '</span>' : '') + '</button>';
         }).join('') + '</div></section>';
     }).join('');
     host.innerHTML = html || empty('لا باب بهذا الاسم');
@@ -7051,15 +7052,18 @@
     if ($('hisn-title')) $('hisn-title').textContent = chapter.t;
     var counts = (Store.day().hisn || {})[chapter.id] || {};
     var done = 0;
-    var html = chapter.i.map(function (item, i) {
+    var items = hisnItems(chapter);
+    var html = items.map(function (item, i) {
       var target = item.r || 1;
-      var left = Object.prototype.hasOwnProperty.call(counts, i) ? counts[i] : target;
+      /* a count kept today under the chapter's old lines can be more than
+         the dhikr now in that place asks for */
+      var left = Object.prototype.hasOwnProperty.call(counts, i) ? Math.min(counts[i], target) : target;
       var isDone = left <= 0;
       if (isDone) done++;
-      return dhikrCard({ t: item.t, n: item.n, a: item.a }, i, target, left, isDone, 'hisn');
+      return dhikrCard({ t: item.t, n: item.n, a: item.a, r: item.src }, i, target, left, isDone, 'hisn');
     }).join('');
     if ($('hisn-meta')) {
-      $('hisn-meta').textContent = 'الباب ' + ar(chapter.id) + '، ' + ar(done) + ' من ' + ar(chapter.i.length);
+      $('hisn-meta').textContent = 'الباب ' + ar(chapter.id) + '، ' + ar(done) + ' من ' + ar(items.length);
     }
     /* A chapter the reciter has recorded carries a strip to hear it, above the
        words. Only the qunut has one for now; the map is here so another can be
@@ -7083,6 +7087,24 @@
   var HISN_AUDIO = {
     32: { f: 'qunut-buhendi.mp3', n: 'خالد بوهندي' }
   };
+
+  /* The chapter of the salam is read the way the azkar screen reads it. The
+     book fuses several adhkar on one line, with «(ثلاثاً)» or «(ثلاثاً
+     وثلاثين)» written inside it and one ring for them all, so the reader
+     counted 33 on a line that holds three tasbihs and a tahlil. Here each
+     dhikr has its own card and its own count, from the list the azkar screen
+     keeps, which a test holds against the book word for word. The numbers
+     are the book's own entries, for the meaning shown under a card; a 0 is a
+     dhikr whose meaning is already under the card before it. */
+  var AFTER_SALAM_BOOK = [66, 0, 67, 68, 69, 0, 0, 0, 72, 71, 70, 0, 0, 73];
+
+  function hisnItems(chapter) {
+    if (!chapter) return [];
+    if (chapter.id !== 25 || typeof AZKAR_DB === 'undefined' || !AZKAR_DB.afterprayer) return chapter.i;
+    return AZKAR_DB.afterprayer.items.map(function (it, i) {
+      return { t: it.t, r: it.c || 1, src: it.r || '', a: AFTER_SALAM_BOOK[i] || 0 };
+    });
+  }
 
   var DHIKR_AUDIO = [
     { starts: 'اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ', f: 'kursi-buhendi.mp3', n: 'خالد بوهندي', t: 'آية الكرسي' }
@@ -7172,17 +7194,18 @@
   function countHisn(index) {
     var chapter = null;
     HISN.forEach(function (c) { if (c.id === state.hisn) chapter = c; });
-    if (!chapter || !chapter.i[index]) return;
-    var target = chapter.i[index].r || 1;
+    var items = hisnItems(chapter);
+    if (!items[index]) return;
+    var target = items[index].r || 1;
     var counts = (Store.day().hisn || {})[chapter.id] || {};
-    var left = Object.prototype.hasOwnProperty.call(counts, index) ? counts[index] : target;
+    var left = Object.prototype.hasOwnProperty.call(counts, index) ? Math.min(counts[index], target) : target;
     if (left <= 0) return;
     Store.setHisnCount(chapter.id, index, left - 1);
     buzz(left - 1 === 0 ? 24 : 8);
     renderHisnChapter();
     if (left - 1 === 0) {
-      var p = Store.hisnProgress(chapter.id, chapter.i.length);
-      if (p.done === chapter.i.length) toast('أتممت ' + chapter.t);
+      var p = Store.hisnProgress(chapter.id, items.length);
+      if (p.done === items.length) toast('أتممت ' + chapter.t);
     }
   }
 
@@ -8417,27 +8440,16 @@
 
   var PRAYER_NAMES = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
 
-  /* The four said the moment one gives salam, in the order a person says
-     them. The istighfar is three, not one with «(ثلاثاً)» written beside it,
-     so it is given its own entry and its own count; the rest come from باب ٢٥
-     as the book has them. */
+  /* The short ones said the moment one gives salam, in the order a person
+     says them, each on its own card with its own count: the istighfar three
+     times, then «اللهم أنت السلام», the two tahlils, the tasbih, tahmid and
+     takbir of thirty-three each, and the tahlil that makes the hundred. They
+     are the opening of باب ٢٥ as the chapter screen shows it, so the sheet
+     and the chapter are one list. */
   function afterPrayerItems() {
     var chapter = (typeof HISN !== 'undefined' ? HISN : []).filter(function (c) { return c.id === 25; })[0];
     if (!chapter) return [];
-    var book = function (a) { return chapter.i.filter(function (x) { return x.a === a; })[0]; };
-    var salam = book(66);
-    var out = [{ t: 'أَسْتَغْفِرُ اللَّهَ', n: 'يقولها فور التسليم', r: 3 }];
-    if (salam) {
-      /* the book joins the istighfar and «اللهم أنت السلام» in one line; the
-         second half stands on its own here, since the first is now counted */
-      var rest = salam.t.replace(/^[\s\S]*?\)\s*/, '');
-      out.push({ t: rest || salam.t, n: '', r: 1 });
-    }
-    [67, 68, 69].forEach(function (a) {
-      var it = book(a);
-      if (it) out.push({ t: it.t, n: '', r: it.r || 1 });
-    });
-    return out;
+    return hisnItems(chapter).slice(0, 8);
   }
 
   /* how many of each are still owed, for this sheet only: the adhkar of a
@@ -8450,7 +8462,7 @@
     return items.map(function (it, i) {
       var target = it.r || 1;
       var left = state.afterPrayerLeft[i];
-      return dhikrCard({ t: it.t, n: it.n, a: it.a }, i, target, left, left <= 0, 'after');
+      return dhikrCard({ t: it.t, n: it.n, a: it.a, r: it.src }, i, target, left, left <= 0, 'after');
     }).join('');
   }
 
@@ -11080,9 +11092,10 @@
       } else if (picRef[0] === 'hisn') {
         var chapter = null;
         HISN.forEach(function (c) { if (c.id === state.hisn) chapter = c; });
-        if (chapter && chapter.i[index]) {
-          shareTextCard(chapter.t, chapter.i[index].t, 'dhikr-' + chapter.id + '-' + index + '.png',
-            'حصن المسلم، الباب ' + ar(chapter.id) + (chapter.i[index].r > 1 ? '، ' + count(chapter.i[index].r, 'مرة واحدة', 'مرتان', 'مرات', 'مرة') : ''));
+        var shown = hisnItems(chapter)[index];
+        if (chapter && shown) {
+          shareTextCard(chapter.t, shown.t, 'dhikr-' + chapter.id + '-' + index + '.png',
+            'حصن المسلم، الباب ' + ar(chapter.id) + (shown.r > 1 ? '، ' + count(shown.r, 'مرة واحدة', 'مرتان', 'مرات', 'مرة') : ''));
         }
       } else if (picRef[0] === 'after') {
         /* the sheet after a prayer keeps its own four; without this branch the
