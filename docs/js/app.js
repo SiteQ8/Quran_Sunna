@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.87.160';
+  var VERSION = '8.87.161';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -3136,7 +3136,11 @@
        whose words were set right kept where they were */
     { morning: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24],
       sleep: [[0, 1, 2], 3, 4, 5, 6, 7, 8, 17, 9, 10, 11, 12, 13, 14, 15, 16],
-      adhan: [0, 1, 2, 3, null] }
+      adhan: [0, 1, 2, 3, null] },
+    /* to 4: the morning tahlil on one card, a hundred times, since the two
+       cards of the same words one under the other read as a mistake; a count
+       of the ten does not finish the hundred, so it starts again */
+    { morning: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, null, 19, 20, 21, 22, 23] }
   ];
 
   function settleAzkar() {
