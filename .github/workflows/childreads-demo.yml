@@ -45,6 +45,12 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
           xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           sleep 5
+          ( xcrun simctl launch --console "$UDID" com.eworldq8.childreads > $RUNNER_TEMP/launch.log 2>&1 & ) ; sleep 25
+          echo "----- سجل تشغيل التطبيق -----"; tail -60 $RUNNER_TEMP/launch.log || true
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "App" AND (messageType == error OR messageType == fault)' 2>/dev/null | tail -40 || true
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -5; for f in $(ls -t ~/Library/Logs/DiagnosticReports/App* 2>/dev/null | head -1); do head -80 "$f"; done
+          xcrun simctl terminate "$UDID" com.eworldq8.childreads || true
+          sleep 2
           xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/childreads-demo.mov" & REC=$!
           sleep 3
           xcrun simctl launch "$UDID" com.eworldq8.childreads
