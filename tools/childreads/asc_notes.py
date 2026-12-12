@@ -10,3 +10,4 @@ for v in api("GET",f"/v1/apps/{APP}/appStoreVersions")["data"]:
     if rd and rd.get("data"):
         api("PATCH",f"/v1/appStoreReviewDetails/{rd['data']['id']}",{"data":{"type":"appStoreReviewDetails","id":rd["data"]["id"],"attributes":{"notes":notes}}})
         print("ملاحظات المراجعة تحدّثت",len(notes))
+# 1797103077

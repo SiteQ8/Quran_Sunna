@@ -9,3 +9,4 @@ Regions: the app works the same in every region. Content is in Arabic.
 Content rights: all stories, illustrations, videos, voices and photos belong to Al Waha Kindergarten and the initiative team, who authorized publishing them in this app. The app is not in a regulated industry.
 
 In-App Purchase: none. The app is completely free with no purchases or subscriptions.
+
