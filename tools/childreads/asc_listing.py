@@ -4,7 +4,7 @@ import jwt
 
 API = "https://api.appstoreconnect.apple.com"
 BUNDLE = "com.eworldq8.childreads"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 _k = os.environ["ASC_KEY_P8"].strip()
 KEY = _k if "BEGIN" in _k else base64.b64decode(_k).decode()
@@ -99,6 +99,7 @@ for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations"
     a = {"description": T["description"], "keywords": T["keywords"], "promotionalText": T["promo"],
          "supportUrl": T["site"], "marketingUrl": T["site"]}
     api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": a}}, ok_fail=True)
+    api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": "تجربة أقرب إلى التطبيقات الأصلية: شريط سفلي ثابت، وتمرير أنعم دون اهتزاز الصفحة، وانتقال هادئ بين الصفحات، واهتزاز خفيف عند اللمس وعند الفوز في الألعاب."}}}, ok_fail=True)
     print("النصوص", loc["attributes"]["locale"])
     # الصور
     sets = api("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?include=appScreenshots")

@@ -4,7 +4,9 @@
   "webDir": "www",
   "backgroundColor": "#FFF7EC",
   "ios": {
-    "contentInset": "always",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
     "backgroundColor": "#FFF7EC",
     "scheme": "ChildReads",
     "limitsNavigationsToAppBoundDomains": false

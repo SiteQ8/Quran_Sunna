@@ -10,6 +10,7 @@ for name in ["index.html", "idea.html", "ali.html", "play.html", "family.html", 
     shutil.copy(SITE / name, WWW / name)
 shutil.copytree(SITE / "assets", WWW / "assets")
 shutil.copy(APP / "web" / "app.js", WWW / "assets" / "app.js")
+shutil.copy(APP / "web" / "app.css", WWW / "assets" / "app.css")
 DEMO = bool(os.environ.get("DEMO"))
 if DEMO:
     shutil.copy(APP / "web" / "demo.js", WWW / "assets" / "demo.js")
@@ -20,7 +21,9 @@ for f in WWW.glob("*.html"):
     h = re.sub(r'<link rel="manifest"[^>]*>', "", h)
     h = h.replace('navigator.serviceWorker.register("sw.js")', "Promise.resolve()")
     # سكربت التطبيق قبل باقي السكربتات
-    h = h.replace("</head>", '<script src="assets/app.js"></script>\n</head>', 1)
+    h = h.replace("</head>", '<link rel="stylesheet" href="assets/app.css">\n<script src="assets/app.js"></script>\n</head>', 1)
+    # لا تكبير ولا تصغير بالأصابع داخل التطبيق
+    h = re.sub(r'name="viewport" content="[^"]*"', 'name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"', h)
     if DEMO:
         h = h.replace("</body>", '<script src="assets/demo.js"></script>\n</body>', 1)
     if f.name == "family.html":
@@ -28,6 +31,8 @@ for f in WWW.glob("*.html"):
         h = re.sub(r'\s*<section>\s*<div class="sec-h rv"><div class="dot"[^>]*>📲</div>.*?</section>', "", h, count=1, flags=re.S)
     if f.name == "play.html":
         h = h.replace("function download(cv,name){", "function download(cv,name){if(window.appSaveCanvas)return appSaveCanvas(cv,name);", 1)
+        h = h.replace("const yay=()=>{", "const yay=()=>{window.appHaptic&&appHaptic('success');", 1)
+        h = h.replace("function playClip(k){", "function playClip(k){if(window.appHaptic&&(k==='try'||k==='food_no'))appHaptic('warning');", 1)
     f.write_text(h, encoding="utf-8")
 
 js = WWW / "assets" / "site.js"

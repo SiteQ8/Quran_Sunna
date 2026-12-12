@@ -18,7 +18,7 @@ jobs:
     env:
       BUNDLE_ID: com.eworldq8.childreads
       APP_NAME: طفل يقرأ
-      VERSION: 1.0.0
+      VERSION: 1.0.1
     steps:
       - uses: actions/checkout@v4
         with:

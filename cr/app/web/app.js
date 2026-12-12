@@ -31,4 +31,37 @@
     }
   },true);
   document.documentElement.classList.add("in-app");
+
+  /* لمسة اهتزاز خفيفة مثل التطبيقات الأصلية */
+  window.appHaptic=function(kind){
+    const {Haptics}=P();if(!Haptics)return;
+    try{
+      if(kind==="success")Haptics.notification({type:"SUCCESS"});
+      else if(kind==="warning")Haptics.notification({type:"WARNING"});
+      else if(kind==="select")Haptics.selectionChanged();
+      else Haptics.impact({style:"LIGHT"});
+    }catch(e){}
+  };
+
+  /* هيكل التطبيق: المحتوى يتحرك داخل حاوية، والشريط السفلي ثابت لا يتحرك */
+  document.addEventListener("DOMContentLoaded",()=>{
+    const keep=n=>n.nodeType===1&&(n.matches("nav.nav,.sheet,#toast,.toast,.toast2,script")||n.id==="appScroll");
+    const box=document.createElement("div");box.id="appScroll";
+    [...document.body.childNodes].forEach(n=>{if(!keep(n))box.appendChild(n)});
+    const nav=document.querySelector("nav.nav");
+    document.body.insertBefore(box,nav||document.body.firstChild);
+    window.scrollTo=function(a,b){if(typeof a==="object")box.scrollTo(a);else box.scrollTo(a||0,b||0)};
+    /* الانتقال بين الصفحات بنعومة */
+    document.addEventListener("click",e=>{
+      const a=e.target.closest&&e.target.closest("a[href]");if(!a||a.hasAttribute("download")||a.target==="_blank")return;
+      const u=new URL(a.getAttribute("href"),location.href);
+      if(u.origin!==location.origin||u.pathname===location.pathname)return;
+      e.preventDefault();appHaptic("light");document.documentElement.classList.add("leaving");
+      setTimeout(()=>{location.href=u.href},130);
+    });
+    document.addEventListener("pointerdown",e=>{
+      if(e.target.closest&&e.target.closest("button,.btn,.gcard,.cc,.mc,.tabs button,.step,[data-voice]"))appHaptic("light");
+    },{passive:true});
+  });
+  window.addEventListener("pageshow",()=>document.documentElement.classList.remove("leaving"));
 })();

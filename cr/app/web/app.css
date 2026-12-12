@@ -1,0 +1,12 @@
+/* تطبيق الآيفون والأندرويد: إحساس تطبيق أصلي */
+html.in-app,html.in-app body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.in-app body{padding-bottom:0!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.in-app input,html.in-app textarea{-webkit-user-select:text;user-select:text}
+html.in-app img,html.in-app a{-webkit-user-drag:none;-webkit-touch-callout:none}
+#appScroll{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom) + 12px);animation:appIn .22s ease-out both}
+@keyframes appIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.leaving #appScroll{opacity:0;transform:translateY(-4px);transition:opacity .14s ease-in,transform .14s ease-in}
+html.in-app .nav{transform:translateZ(0)}
+html.in-app button,html.in-app .btn,html.in-app .nav a,html.in-app .gcard,html.in-app .cc,html.in-app .scard{transition:transform .12s ease}
+html.in-app button:active,html.in-app .btn:active,html.in-app .nav a:active,html.in-app .scard:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){#appScroll{animation:none}html.leaving #appScroll{transition:none}}

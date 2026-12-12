@@ -17,14 +17,14 @@
     el.dispatchEvent(new PointerEvent("pointerdown",o));el.dispatchEvent(new PointerEvent("pointerup",o));el.click();
     await wait(150);dot.style.transform="";
   }
-  async function scroll(y){window.scrollTo({top:y,behavior:"smooth"});await wait(1400)}
+  async function scroll(y){const b=document.getElementById("appScroll")||window;b.scrollTo({top:y,behavior:"smooth"});await wait(1400)}
   function go(url,next){sessionStorage.setItem(K,next);location.href=url}
   const page=(location.pathname.split("/").pop()||"index.html");
   const step=sessionStorage.getItem(K)||"start";
   const T={
     "index.html":async()=>{await wait(3500);await scroll(500);await wait(800);await scroll(1100);await wait(800);await scroll(0);await tap('a.scard[href="idea.html"]');go("idea.html","idea")},
     "idea.html":async()=>{await wait(2500);await tap('.cc[data-voice="idea"]');await wait(3500);await tap('.cc[data-voice="baker"]');await wait(3500);
-      await tap('.step[data-v="idea-show"]');await wait(7000);await tap('.sheet .x');await wait(800);await scroll(document.body.scrollHeight*0.55);await wait(1500);go("ali.html","ali")},
+      await tap('.step[data-v="idea-show"]');await wait(7000);await tap('.sheet .x');await wait(800);await scroll((document.getElementById('appScroll')||document.body).scrollHeight*0.55);await wait(1500);go("ali.html","ali")},
     "ali.html":async()=>{await wait(2500);await tap('.cc[data-voice="lamaa"]');await wait(3500);const nx=[...document.querySelectorAll("#book button")].find(b=>b.textContent.includes("التالية"));
       if(nx){await tap(nx);await wait(1500);await tap(nx);await wait(1500)}go("play.html#games","play")},
     "play.html":async()=>{await wait(3500);await tap('.gcard[data-g="mem"]');await wait(4500);const c=document.querySelectorAll(".mc");if(c[0]){await tap(c[0]);await wait(700);await tap(c[1]);await wait(2000)}
