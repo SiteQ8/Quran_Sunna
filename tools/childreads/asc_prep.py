@@ -3,7 +3,8 @@ import base64, json, os, subprocess, sys, time, urllib.request, urllib.error
 import jwt
 
 KID, ISS = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
-KEY = os.environ["ASC_KEY_P8"]
+_k = os.environ["ASC_KEY_P8"].strip()
+KEY = _k if "BEGIN" in _k else base64.b64decode(_k).decode()
 BUNDLE, NAME = os.environ["BUNDLE_ID"], os.environ["APP_NAME"]
 API = "https://api.appstoreconnect.apple.com"
 
