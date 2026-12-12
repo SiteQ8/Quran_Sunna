@@ -1,5 +1,5 @@
 """ينسخ الموقع إلى مجلد www داخل التطبيق ويعدل الأشياء الخاصة بالويب فقط."""
-import pathlib, re, shutil
+import os, pathlib, re, shutil
 APP = pathlib.Path(__file__).resolve().parent.parent
 SITE = APP.parent
 WWW = APP / "www"
@@ -10,6 +10,9 @@ for name in ["index.html", "idea.html", "ali.html", "play.html", "family.html", 
     shutil.copy(SITE / name, WWW / name)
 shutil.copytree(SITE / "assets", WWW / "assets")
 shutil.copy(APP / "web" / "app.js", WWW / "assets" / "app.js")
+DEMO = bool(os.environ.get("DEMO"))
+if DEMO:
+    shutil.copy(APP / "web" / "demo.js", WWW / "assets" / "demo.js")
 
 for f in WWW.glob("*.html"):
     h = f.read_text(encoding="utf-8")
@@ -18,6 +21,8 @@ for f in WWW.glob("*.html"):
     h = h.replace('navigator.serviceWorker.register("sw.js")', "Promise.resolve()")
     # سكربت التطبيق قبل باقي السكربتات
     h = h.replace("</head>", '<script src="assets/app.js"></script>\n</head>', 1)
+    if DEMO:
+        h = h.replace("</body>", '<script src="assets/demo.js"></script>\n</body>', 1)
     if f.name == "family.html":
         # قسم تثبيت الموقع كتطبيق ما له معنى داخل التطبيق
         h = re.sub(r'\s*<section>\s*<div class="sec-h rv"><div class="dot"[^>]*>📲</div>.*?</section>', "", h, count=1, flags=re.S)
