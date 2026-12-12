@@ -45,7 +45,8 @@ print("التطبيق", APP, app["attributes"].get("primaryLocale"))
 api("PATCH", f"/v1/apps/{APP}", {"data": {"type": "apps", "id": APP, "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}}, ok_fail=True)
 
 # معلومات التطبيق: الفئة، والاسم والعنوان الفرعي ورابط الخصوصية
-info = [i for i in api("GET", f"/v1/apps/{APP}/appInfos")["data"] if i["attributes"].get("appStoreState") != "READY_FOR_SALE"][0]
+_infos = api("GET", f"/v1/apps/{APP}/appInfos")["data"]
+info = ([i for i in _infos if i["attributes"].get("appStoreState") != "READY_FOR_SALE"] or _infos)[0]
 api("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": info["id"], "relationships": {
     "primaryCategory": {"data": {"type": "appCategories", "id": "EDUCATION"}},
     "secondaryCategory": {"data": {"type": "appCategories", "id": "BOOKS"}}}}}, ok_fail=True)
