@@ -6,6 +6,7 @@ on:
     paths:
       - 'tools/childreads/asc_listing.py'
       - 'tools/childreads/asc_status.py'
+      - 'tools/childreads/asc_swap.py'
       - 'tools/childreads/description.txt'
       - 'tools/childreads/shots/**'
       - '.github/workflows/childreads-listing.yml'
@@ -26,4 +27,4 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           pip install --quiet pyjwt cryptography
-          python3 tools/childreads/${{ github.event.head_commit.message == 'status' && 'asc_status.py' || 'asc_listing.py' }}
+          python3 tools/childreads/${{ github.event.head_commit.message == 'status' && 'asc_status.py' || github.event.head_commit.message == 'swap' && 'asc_swap.py' || 'asc_listing.py' }}
