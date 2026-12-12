@@ -12,6 +12,7 @@ on:
       - 'tools/childreads/asc_attach.py'
       - 'tools/childreads/asc_publiclink.py'
       - 'tools/childreads/asc_resubmit.py'
+      - 'tools/childreads/asc_internal.py'
       - 'tools/childreads/description.txt'
       - 'tools/childreads/shots/**'
       - '.github/workflows/childreads-listing.yml'
@@ -32,4 +33,4 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           pip install --quiet pyjwt cryptography
-          python3 tools/childreads/${{ github.event.head_commit.message == 'status' && 'asc_status.py' || github.event.head_commit.message == 'swap' && 'asc_swap.py' || github.event.head_commit.message == 'notes' && 'asc_notes.py' || github.event.head_commit.message == 'testflight' && 'asc_testflight.py' || github.event.head_commit.message == 'attach' && 'asc_attach.py' || github.event.head_commit.message == 'link' && 'asc_publiclink.py' || github.event.head_commit.message == 'resubmit' && 'asc_resubmit.py' || 'asc_listing.py' }}
+          python3 tools/childreads/${{ github.event.head_commit.message == 'status' && 'asc_status.py' || github.event.head_commit.message == 'swap' && 'asc_swap.py' || github.event.head_commit.message == 'notes' && 'asc_notes.py' || github.event.head_commit.message == 'testflight' && 'asc_testflight.py' || github.event.head_commit.message == 'attach' && 'asc_attach.py' || github.event.head_commit.message == 'link' && 'asc_publiclink.py' || github.event.head_commit.message == 'resubmit' && 'asc_resubmit.py' || github.event.head_commit.message == 'internal' && 'asc_internal.py' || 'asc_listing.py' }}
