@@ -6,7 +6,7 @@ const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let muted=store.get("mute",false);
 const mb=$("#muteBtn");const paintMute=()=>{if(mb){mb.textContent=muted?"🔇":"🔊";mb.setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت")}};paintMute();
-if(mb)mb.onclick=()=>{muted=!muted;store.set("mute",muted);paintMute();if(muted&&cur)cur.pause();toast(muted?"الصوت مقفل 🔇":"الصوت شغال 🔊")};
+if(mb)mb.onclick=()=>{muted=!muted;store.set("mute",muted);paintMute();if(muted&&cur)cur.pause();toast(muted?"الصوت مغلق 🔇":"الصوت يعمل 🔊")};
 
 // story voice clips
 let cur;function voice(k){if(muted)return;try{if(cur){cur.pause();cur.currentTime=0}cur=new Audio(`assets/voice/${k}.mp3`);cur.play().catch(()=>{})}catch(e){}}
@@ -37,7 +37,7 @@ document.addEventListener("click",async e=>{const s=e.target.closest("[data-shar
   else{location.href=`https://wa.me/?text=${encodeURIComponent(text+"\n"+url)}`}});
 
 // family idea of the day
-const IDEAS=["اطلبوا من طفلكم يحكي لكم قصة الفكرة الشقية بصوته 🎙️","حضّروا طبق علي الصحي على العشاء، والطفل يختار الألوان 🥗","وقت غسل اليدين: الصابون هو لمعة وهي تطارد الجراثيم 🧼","سووا مسرح عرائس من صندوق كرتون ومثّلوا القصة 🎭","لوّنوا صفحة من كتاب التلوين وعلقوها في الثلاجة 🖍️","العبوا لعبة الذاكرة مع بعض وشوفوا مين يفوز 🃏","اسألوا طفلكم: لو الفكرة الشقية جت بيتنا، وين بتروح؟ 💡","شاهدوا قصة علي المتحركة قبل النوم 🌙","ارسموا نهاية جديدة للقصة في صفحة الرسم ✏️","روحوا المخبز وتكلموا عن الخباز في القصة 🥖","خلوا طفلكم يقلّد صوت الخباز وصوت الخياط 😄","عدّوا الفواكه والخضار اللي في الثلاجة مع طفلكم 🍎","حمّلوا شهادة القارئ الصغير باسم طفلكم 🏆","اسألوا: وش أحلى شي سوته لمعة؟ وليش؟ 💧","اقرؤوا كتاب قصة علي صفحة صفحة، والطفل يقلّب 📚","سوّوا قبعة خباز من ورق وخلوا الطفل يلبسها 👨‍🍳"];
+const IDEAS=["اطلبوا من طفلكم أن يحكي لكم قصة الفكرة الشقية بصوته 🎙️","حضّروا طبق عليّ الصحي على العشاء، ودعوا الطفل يختار الألوان 🥗","وقت غسل اليدين: الصابون هو لمعة وهي تطارد الجراثيم 🧼","اصنعوا مسرح عرائس من صندوق كرتون ومثّلوا القصة 🎭","لوّنوا صفحة من كتاب التلوين وعلّقوها على الثلاجة 🖍️","العبوا لعبة الذاكرة معًا وانظروا من يفوز 🃏","اسألوا طفلكم: لو جاءت الفكرة الشقية إلى بيتنا، فإلى أين ستذهب؟ 💡","شاهدوا قصة علي المتحركة قبل النوم 🌙","ارسموا نهاية جديدة للقصة في صفحة الرسم ✏️","اذهبوا إلى المخبز وتحدثوا عن الخباز في القصة 🥖","دعوا طفلكم يقلّد صوت الخباز وصوت الخياط 😄","عدّوا مع طفلكم الفواكه والخضار التي في الثلاجة 🍎","حمّلوا شهادة القارئ الصغير باسم طفلكم 🏆","اسألوا: ما أجمل شيء فعلته لمعة؟ ولماذا؟ 💧","اقرؤوا كتاب قصة عليّ صفحة صفحة، ودعوا الطفل يقلّب 📚","اصنعوا قبعة خباز من الورق ودعوا الطفل يلبسها 👨‍🍳"];
 const ib=$("#ideaBtn");if(ib){let last=-1;ib.onclick=()=>{const el=$("#ideaText");let i;do{i=Math.random()*IDEAS.length|0}while(i===last&&IDEAS.length>1);last=i;el.classList.add("swap");setTimeout(()=>{el.textContent=IDEAS[i];el.dataset.set=1;el.classList.remove("swap")},220);if(navigator.vibrate)navigator.vibrate(10)}}
 
 // install as app
