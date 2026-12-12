@@ -12,3 +12,4 @@ for s in api("GET",f"/v1/reviewSubmissions?filter[app]={APP}&limit=5")["data"]:
     print("تقديم",s["id"][:8],s["attributes"].get("state"),s["attributes"].get("submittedDate"))
 for b in api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5")["data"]:
     print("بناء مرفوع",b["attributes"]["version"],b["attributes"]["processingState"],b["attributes"]["uploadedDate"])
+# 1797092681
