@@ -17,3 +17,4 @@ for b in api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5")["
 for b in api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=4")["data"]:
     s=api("GET",f"/v1/builds/{b['id']}/betaAppReviewSubmission",ok_fail=True)
     print("اختبار بناء",b["attributes"]["version"],((s or {}).get("data") or {}).get("attributes",{}).get("betaReviewState"))
+# 1797099480
