@@ -13,3 +13,7 @@ for s in api("GET",f"/v1/reviewSubmissions?filter[app]={APP}&limit=5")["data"]:
 for b in api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5")["data"]:
     print("بناء مرفوع",b["attributes"]["version"],b["attributes"]["processingState"],b["attributes"]["uploadedDate"])
 # 1797092681
+# 1797093634
+for b in api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=4")["data"]:
+    s=api("GET",f"/v1/builds/{b['id']}/betaAppReviewSubmission",ok_fail=True)
+    print("اختبار بناء",b["attributes"]["version"],((s or {}).get("data") or {}).get("attributes",{}).get("betaReviewState"))
