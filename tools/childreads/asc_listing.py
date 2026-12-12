@@ -1,5 +1,5 @@
 """صفحة طفل يقرأ في App Store: النصوص والصور والتصنيف والسعر والإتاحة والمراجعة، ثم التقديم."""
-import base64, glob, hashlib, json, os, sys, time, urllib.request, urllib.error
+import re, base64, glob, hashlib, json, os, sys, time, urllib.request, urllib.error
 import jwt
 
 API = "https://api.appstoreconnect.apple.com"
@@ -55,27 +55,35 @@ for loc in api("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]
     print("معلومات", loc["attributes"]["locale"])
 
 # التصنيف العمري: لا لكل الأسئلة، وبدون فئة أطفال
+def raw(method, path, body):
+    req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode(),
+                                 headers={"Authorization": "Bearer " + tok(), "Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=120).read(); return []
+    except urllib.error.HTTPError as e:
+        return json.loads(e.read().decode() or "{}").get("errors", [{"detail": "?"}])
 age = api("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
 ENUM = {"alcoholTobaccoOrDrugUseOrReferences","contests","gamblingSimulated","gunsOrOtherWeapons","horrorOrFearThemes",
         "matureOrSuggestiveThemes","medicalOrTreatmentInformation","profanityOrCrudeHumor","sexualContentGraphicAndNudity",
         "sexualContentOrNudity","violenceCartoonOrFantasy","violenceRealistic","violenceRealisticProlongedGraphicOrSadistic"}
-SKIP = {"kidsAgeBand","ageRatingOverride","ageRatingOverrideV2","koreaAgeRatingOverride","developerAgeRatingInfoUrl"}
-attrs = {k: ("NONE" if k in ENUM else False) for k in age["attributes"] if k not in SKIP}
-for _ in range(6):
-    r = api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": attrs}}, ok_fail=True)
-    if r is not None: print("التصنيف العمري تم"); break
-    # جرب القيمة الثانية للحقول اللي ترفضها أبل
-    bad = [k for k in attrs if k in json.dumps(r or {})]
-    flipped = False
-    for k in list(attrs):
-        v = attrs[k]
-        attrs[k] = False if v == "NONE" else "NONE"
-        rr = api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": {k: v}}}, ok_fail=True)
-        if rr is not None: attrs[k] = v; continue
-        rr = api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": {k: attrs[k]}}}, ok_fail=True)
-        if rr is None: attrs.pop(k)
-    break
-api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": {"kidsAgeBand": None}}}, ok_fail=True)
+SKIP = {"kidsAgeBand","ageRatingOverride","ageRatingOverrideV2","koreaAgeRatingOverride","developerAgeRatingInfoUrl","gracRatingClassificationNumber"}
+attrs = {k: ("NONE" if k in ENUM else False) for k in age["attributes"] if k not in SKIP and not re.search(r"(Url|Number|Override)$", k)}
+for k in ENUM: attrs.setdefault(k, "NONE")
+for n in range(25):
+    errs = raw("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": attrs}})
+    if not errs: print("التصنيف العمري تم", json.dumps(attrs)); break
+    for e in errs:
+        k = (e.get("source") or {}).get("pointer", "").split("/")[-1]; d = e.get("detail", "")
+        if not k: print("  خطأ", d); continue
+        if "Expected a STRING" in d: attrs[k] = "NONE"
+        elif "Expected a BOOLEAN" in d: attrs[k] = False
+        elif "missing a required" in d: attrs[k] = "NONE" if k not in attrs else attrs[k]
+        elif k in attrs:
+            attrs[k] = False if attrs[k] == "NONE" else "NONE"
+        print("  تصحيح", k, attrs.get(k), d[:120])
+else:
+    print("التصنيف العمري ما اكتمل", json.dumps(attrs))
+raw("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": {"kidsAgeBand": None}}})
 
 # النسخة 1.0.0
 vers = api("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"]
@@ -95,6 +103,10 @@ for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations"
     # الصور
     sets = api("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?include=appScreenshots")
     have = {s["attributes"]["screenshotDisplayType"]: s for s in sets["data"]}
+    done_shots = [x for x in sets.get("included", []) if x["type"] == "appScreenshots"
+                  and (x["attributes"].get("assetDeliveryState") or {}).get("state") == "COMPLETE"]
+    if "APP_IPHONE_67" in have and len(done_shots) >= 6:
+        print("الصور موجودة"); continue
     if "APP_IPHONE_67" in have:
         api("DELETE", f"/v1/appScreenshotSets/{have['APP_IPHONE_67']['id']}")
     sid = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
@@ -138,14 +150,17 @@ api("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "rel
 print("السعر مجاني")
 
 # الإتاحة: كل الدول ما عدا الصين
-terrs = [t["id"] for t in api("GET", "/v1/territories?limit=200")["data"] if t["id"] != "CHN"]
-inc = [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": True},
-        "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(terrs)]
-api("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
+terrs = [t["id"] for t in api("GET", "/v1/territories?limit=200")["data"]]
+ta = [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": t != "CHN"},
+       "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(terrs)]
+body = {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
     "relationships": {"app": {"data": {"type": "apps", "id": APP}},
-                      "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": x["id"]} for x in inc]}}},
-    "included": inc}, ok_fail=True)
-print("الإتاحة", len(terrs), "دولة")
+                      "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": x["id"]} for x in ta]}}},
+    "included": ta}
+if api("POST", "/v2/appAvailabilities", body, ok_fail=True) is None:
+    body["included"] = ta + [{"type": "territories", "id": t} for t in terrs]
+    api("POST", "/v2/appAvailabilities", body, ok_fail=True)
+print("الإتاحة", len(terrs) - 1, "دولة")
 
 # البناء: ينتظر لين يصير صالح ثم ينربط بالنسخة
 bid = None
