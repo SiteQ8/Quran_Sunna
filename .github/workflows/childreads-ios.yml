@@ -19,16 +19,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: host
-      - uses: actions/checkout@v4
-        with:
-          repository: SiteQ8/childreads
-          path: cr
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: محتوى التطبيق
-        working-directory: cr/app
+        working-directory: host/cr/app
         run: |
           npm ci
           python3 scripts/prepare_www.py
@@ -65,7 +61,7 @@ jobs:
           python3 host/tools/childreads/asc_prep.py
 
       - name: بناء وتوقيع
-        working-directory: cr/app/ios/App
+        working-directory: host/cr/app/ios/App
         env:
           TEAM: ${{ secrets.IOS_TEAM_ID }}
         run: |

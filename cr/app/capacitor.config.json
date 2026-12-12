@@ -1,0 +1,21 @@
+{
+  "appId": "com.eworldq8.childreads",
+  "appName": "طفل يقرأ",
+  "webDir": "www",
+  "backgroundColor": "#FFF7EC",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#FFF7EC",
+    "scheme": "ChildReads",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#FFF7EC",
+      "showSpinner": false
+    },
+    "StatusBar": { "style": "LIGHT", "backgroundColor": "#FFF7EC" }
+  }
+}

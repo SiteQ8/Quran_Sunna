@@ -1,0 +1,31 @@
+"""ينسخ الموقع إلى مجلد www داخل التطبيق ويعدل الأشياء الخاصة بالويب فقط."""
+import pathlib, re, shutil
+APP = pathlib.Path(__file__).resolve().parent.parent
+SITE = APP.parent
+WWW = APP / "www"
+if WWW.exists():
+    shutil.rmtree(WWW)
+WWW.mkdir()
+for name in ["index.html", "idea.html", "ali.html", "play.html", "family.html", "privacy.html"]:
+    shutil.copy(SITE / name, WWW / name)
+shutil.copytree(SITE / "assets", WWW / "assets")
+shutil.copy(APP / "web" / "app.js", WWW / "assets" / "app.js")
+
+for f in WWW.glob("*.html"):
+    h = f.read_text(encoding="utf-8")
+    # لا نحتاج service worker ولا manifest داخل التطبيق
+    h = re.sub(r'<link rel="manifest"[^>]*>', "", h)
+    h = h.replace('navigator.serviceWorker.register("sw.js")', "Promise.resolve()")
+    # سكربت التطبيق قبل باقي السكربتات
+    h = h.replace("</head>", '<script src="assets/app.js"></script>\n</head>', 1)
+    if f.name == "family.html":
+        # قسم تثبيت الموقع كتطبيق ما له معنى داخل التطبيق
+        h = re.sub(r'\s*<section>\s*<div class="sec-h rv"><div class="dot"[^>]*>📲</div>.*?</section>', "", h, count=1, flags=re.S)
+    if f.name == "play.html":
+        h = h.replace("function download(cv,name){", "function download(cv,name){if(window.appSaveCanvas)return appSaveCanvas(cv,name);", 1)
+    f.write_text(h, encoding="utf-8")
+
+js = WWW / "assets" / "site.js"
+s = js.read_text(encoding="utf-8").replace('navigator.serviceWorker.register("sw.js")', "Promise.resolve()")
+js.write_text(s, encoding="utf-8")
+print("www جاهز:", sum(1 for _ in WWW.rglob("*") if _.is_file()), "ملف")
