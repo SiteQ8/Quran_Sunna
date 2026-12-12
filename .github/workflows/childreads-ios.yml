@@ -3,6 +3,10 @@ name: طفل يقرأ آيفون
 on:
   push:
     branches: [childreads-ios]
+    paths:
+      - 'cr/**'
+      - '.github/workflows/childreads-ios.yml'
+      - 'tools/childreads/asc_prep.py'
 
 permissions:
   contents: read

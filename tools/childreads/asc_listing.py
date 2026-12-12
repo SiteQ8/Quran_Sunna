@@ -1,0 +1,173 @@
+"""صفحة طفل يقرأ في App Store: النصوص والصور والتصنيف والسعر والإتاحة والمراجعة، ثم التقديم."""
+import base64, glob, hashlib, json, os, sys, time, urllib.request, urllib.error
+import jwt
+
+API = "https://api.appstoreconnect.apple.com"
+BUNDLE = "com.eworldq8.childreads"
+VERSION = "1.0.0"
+HERE = os.path.dirname(os.path.abspath(__file__))
+_k = os.environ["ASC_KEY_P8"].strip()
+KEY = _k if "BEGIN" in _k else base64.b64decode(_k).decode()
+
+def tok():
+    n = int(time.time())
+    return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": n, "exp": n + 1100, "aud": "appstoreconnect-v1"},
+                      KEY, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+
+def api(method, path, body=None, ok_fail=False):
+    url = path if path.startswith("http") else API + path
+    req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": "Bearer " + tok(), "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            t = r.read().decode(); return json.loads(t) if t else {}
+    except urllib.error.HTTPError as e:
+        msg = e.read().decode()
+        if ok_fail:
+            print(f"  تنبيه {method} {path}: {e.code} {msg[:700]}"); return None
+        sys.exit(f"{method} {path} فشل {e.code}: {msg[:1500]}")
+
+T = {
+ "name": "طفل يقرأ",
+ "subtitle": "قصص وألعاب روضة الواحة",
+ "promo": "قصص مصورة بصوت دافئ، وألعاب وتلوين ورسم لأطفال الروضة، ويشتغل بدون إنترنت.",
+ "keywords": "قصص,أطفال,روضة,قراءة,تلوين,رسم,ألعاب تعليمية,حكايات,الكويت,عربي,أطفال الروضة,مسرح العرائس",
+ "description": open(os.path.join(HERE, "description.txt"), encoding="utf-8").read().strip(),
+ "notes": "الإصدار الأول من تطبيق طفل يقرأ.",
+ "site": "https://alwaha-kholoud.3li.info/",
+ "privacy": "https://alwaha-kholoud.3li.info/privacy.html",
+}
+
+app = api("GET", f"/v1/apps?filter[bundleId]={BUNDLE}")["data"][0]; APP = app["id"]
+print("التطبيق", APP, app["attributes"].get("primaryLocale"))
+
+# حقوق المحتوى: محتوى المبادرة نفسها
+api("PATCH", f"/v1/apps/{APP}", {"data": {"type": "apps", "id": APP, "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}}, ok_fail=True)
+
+# معلومات التطبيق: الفئة، والاسم والعنوان الفرعي ورابط الخصوصية
+info = [i for i in api("GET", f"/v1/apps/{APP}/appInfos")["data"] if i["attributes"].get("appStoreState") != "READY_FOR_SALE"][0]
+api("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": info["id"], "relationships": {
+    "primaryCategory": {"data": {"type": "appCategories", "id": "EDUCATION"}},
+    "secondaryCategory": {"data": {"type": "appCategories", "id": "BOOKS"}}}}}, ok_fail=True)
+for loc in api("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]:
+    api("PATCH", f"/v1/appInfoLocalizations/{loc['id']}", {"data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": {
+        "name": T["name"], "subtitle": T["subtitle"], "privacyPolicyUrl": T["privacy"]}}}, ok_fail=True)
+    print("معلومات", loc["attributes"]["locale"])
+
+# التصنيف العمري: لا لكل الأسئلة، وبدون فئة أطفال
+age = api("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
+ENUM = {"alcoholTobaccoOrDrugUseOrReferences","contests","gamblingSimulated","gunsOrOtherWeapons","horrorOrFearThemes",
+        "matureOrSuggestiveThemes","medicalOrTreatmentInformation","profanityOrCrudeHumor","sexualContentGraphicAndNudity",
+        "sexualContentOrNudity","violenceCartoonOrFantasy","violenceRealistic","violenceRealisticProlongedGraphicOrSadistic"}
+SKIP = {"kidsAgeBand","ageRatingOverride","ageRatingOverrideV2","koreaAgeRatingOverride","developerAgeRatingInfoUrl"}
+attrs = {k: ("NONE" if k in ENUM else False) for k in age["attributes"] if k not in SKIP}
+for _ in range(6):
+    r = api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": attrs}}, ok_fail=True)
+    if r is not None: print("التصنيف العمري تم"); break
+    # جرب القيمة الثانية للحقول اللي ترفضها أبل
+    bad = [k for k in attrs if k in json.dumps(r or {})]
+    flipped = False
+    for k in list(attrs):
+        v = attrs[k]
+        attrs[k] = False if v == "NONE" else "NONE"
+        rr = api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": {k: v}}}, ok_fail=True)
+        if rr is not None: attrs[k] = v; continue
+        rr = api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": {k: attrs[k]}}}, ok_fail=True)
+        if rr is None: attrs.pop(k)
+    break
+api("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", {"data": {"type": "ageRatingDeclarations", "id": age["id"], "attributes": {"kidsAgeBand": None}}}, ok_fail=True)
+
+# النسخة 1.0.0
+vers = api("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"]
+ver = [v for v in vers if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")]
+ver = ver[0] if ver else api("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": VERSION},
+        "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
+VID = ver["id"]
+api("PATCH", f"/v1/appStoreVersions/{VID}", {"data": {"type": "appStoreVersions", "id": VID, "attributes": {
+    "versionString": VERSION, "copyright": "2026 روضة الواحة", "releaseType": "AFTER_APPROVAL"}}}, ok_fail=True)
+print("النسخة", VID)
+
+for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
+    a = {"description": T["description"], "keywords": T["keywords"], "promotionalText": T["promo"],
+         "supportUrl": T["site"], "marketingUrl": T["site"]}
+    api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": a}}, ok_fail=True)
+    print("النصوص", loc["attributes"]["locale"])
+    # الصور
+    sets = api("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?include=appScreenshots")
+    have = {s["attributes"]["screenshotDisplayType"]: s for s in sets["data"]}
+    if "APP_IPHONE_67" in have:
+        api("DELETE", f"/v1/appScreenshotSets/{have['APP_IPHONE_67']['id']}")
+    sid = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+        "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]["id"]
+    for f in sorted(glob.glob(os.path.join(HERE, "shots", "*.png"))):
+        data = open(f, "rb").read(); name = "childreads-" + os.path.basename(f)
+        shot = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": name, "fileSize": len(data)},
+            "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}}}})["data"]
+        for op in shot["attributes"]["uploadOperations"]:
+            part = data[op["offset"]:op["offset"] + op["length"]]
+            rq = urllib.request.Request(op["url"], data=part, method=op["method"], headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+            urllib.request.urlopen(rq, timeout=300).read()
+        api("PATCH", f"/v1/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
+            "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+        for _ in range(120):
+            st = (api("GET", f"/v1/appScreenshots/{shot['id']}")["data"]["attributes"].get("assetDeliveryState") or {}).get("state")
+            if st in ("COMPLETE", "FAILED"): break
+            time.sleep(5)
+        print("صورة", name, st)
+
+# معلومات المراجعة
+rd = api("GET", f"/v1/appStoreVersions/{VID}/appStoreReviewDetail", ok_fail=True)
+review = {"contactFirstName": "Ali", "contactLastName": "AlEnezi", "contactEmail": "site@hotmail.com", "contactPhone": "+96551153554",
+          "demoAccountRequired": False,
+          "notes": "This app is not for the Kids Category. It is a reading app from a kindergarten (Al Waha) for families: two illustrated stories with narration and videos, simple games, coloring and drawing. No sign in, no ads, no analytics, no data collected; all content is inside the app and works offline. The Save buttons in coloring, drawing and the certificate open the iOS share sheet so the child can save the picture to Photos."}
+if rd and rd.get("data"):
+    api("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["data"]["id"], "attributes": review}}, ok_fail=True)
+else:
+    api("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": review,
+        "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VID}}}}}, ok_fail=True)
+print("معلومات المراجعة تمت")
+
+# السعر: مجاني
+pts = api("GET", f"/v1/apps/{APP}/appPricePoints?filter[territory]=KWT&limit=200")["data"]
+free = [p for p in pts if float(p["attributes"].get("customerPrice") or 1) == 0][0]["id"]
+api("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {
+    "app": {"data": {"type": "apps", "id": APP}}, "baseTerritory": {"data": {"type": "territories", "id": "KWT"}},
+    "manualPrices": {"data": [{"type": "appPrices", "id": "${p0}"}]}}},
+    "included": [{"type": "appPrices", "id": "${p0}", "attributes": {"startDate": None},
+                  "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free}}}}]}, ok_fail=True)
+print("السعر مجاني")
+
+# الإتاحة: كل الدول ما عدا الصين
+terrs = [t["id"] for t in api("GET", "/v1/territories?limit=200")["data"] if t["id"] != "CHN"]
+inc = [{"type": "territoryAvailabilities", "id": f"${{t{i}}}", "attributes": {"available": True},
+        "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(terrs)]
+api("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
+    "relationships": {"app": {"data": {"type": "apps", "id": APP}},
+                      "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": x["id"]} for x in inc]}}},
+    "included": inc}, ok_fail=True)
+print("الإتاحة", len(terrs), "دولة")
+
+# البناء: ينتظر لين يصير صالح ثم ينربط بالنسخة
+bid = None
+for _ in range(90):
+    b = api("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={VERSION}&sort=-uploadedDate&limit=1")["data"]
+    if b and b[0]["attributes"]["processingState"] == "VALID":
+        bid = b[0]["id"]; break
+    print("ينتظر معالجة البناء", b[0]["attributes"]["processingState"] if b else "ما وصل")
+    time.sleep(30)
+if not bid: sys.exit("البناء ما صار صالح")
+api("PATCH", f"/v1/builds/{bid}", {"data": {"type": "builds", "id": bid, "attributes": {"usesNonExemptEncryption": False}}}, ok_fail=True)
+api("PATCH", f"/v1/appStoreVersions/{VID}/relationships/build", {"data": {"type": "builds", "id": bid}})
+print("البناء انربط", bid)
+
+# التقديم للمراجعة
+sub = api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+    "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}}, ok_fail=True)
+if sub:
+    s = sub["data"]["id"]
+    it = api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+        "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": s}},
+        "appStoreVersion": {"data": {"type": "appStoreVersions", "id": VID}}}}}, ok_fail=True)
+    if it:
+        done = api("PATCH", f"/v1/reviewSubmissions/{s}", {"data": {"type": "reviewSubmissions", "id": s, "attributes": {"submitted": True}}}, ok_fail=True)
+        print("التقديم للمراجعة:", "تم" if done else "ما تم")
