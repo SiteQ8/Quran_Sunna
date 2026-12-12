@@ -53,8 +53,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-        guard scene is UIWindowScene else { return }
-        (UIApplication.shared.delegate as? AppDelegate)?.window = window
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let w = UIWindow(windowScene: windowScene)
+        w.rootViewController = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()
+        w.makeKeyAndVisible()
+        window = w
+        (UIApplication.shared.delegate as? AppDelegate)?.window = w
         if let url = connectionOptions.urlContexts.first?.url {
             _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: url, options: [:])
         }

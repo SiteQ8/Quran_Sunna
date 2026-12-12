@@ -4,7 +4,7 @@ on:
   push:
     branches: [childreads-ios]
     paths:
-      - 'cr/**'
+      - 'tools/childreads/build.trigger'
       - '.github/workflows/childreads-ios.yml'
       - 'tools/childreads/asc_prep.py'
 
