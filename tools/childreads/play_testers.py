@@ -43,7 +43,7 @@ if not groups:
     sys.exit("no groups found")
 PKG = "com.eworldq8.childreads"
 e = call("POST", BASE + PKG + "/edits"); E = e["id"]
-for name in ("internal", "alpha"):
+for name in ("alpha",):
     r = call("PUT", f"{BASE}{PKG}/edits/{E}/testers/{name}", json={"googleGroups": sorted(groups)})
     print("childreads", name, "set:", bool(r))
 c = call("POST", f"{BASE}{PKG}/edits/{E}:commit")
