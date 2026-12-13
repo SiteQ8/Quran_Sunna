@@ -21,7 +21,12 @@ UP = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applic
 def call(method, url, **kw):
     r = requests.request(method, url, headers={**H, **kw.pop("headers", {})}, timeout=900, **kw)
     if r.status_code >= 300:
-        print(f"FAIL {method} {url.split(PKG)[-1]} {r.status_code} {r.text[:900]}")
+        try:
+            msg = r.json().get("error", {}).get("message", "")
+        except Exception:
+            msg = r.text[:300]
+        msg = msg.replace("@", " at ").replace(".com", " com")
+        print(f"FAIL {method} {url.split(PKG)[-1].split('?')[0]} {r.status_code} :: {msg}")
         return None
     return r.json() if r.text else {}
 
@@ -70,4 +75,8 @@ def publish(status):
 for st in ("completed", "draft"):
     if publish(st):
         sys.exit(0)
+print("== the bundle was refused, saving the store listing alone")
+AAB = ""
+if publish("listing-only"):
+    sys.exit("حُفظت صفحة المتجر، أما الحزمة فلم ترفع")
 sys.exit("لم يكتمل الحفظ")
