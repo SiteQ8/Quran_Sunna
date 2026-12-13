@@ -5,6 +5,7 @@ on:
     branches: [childreads-ios]
     paths:
       - 'tools/childreads/play.trigger'
+      - 'tools/childreads/testers.trigger'
 
 permissions:
   contents: read
@@ -22,4 +23,4 @@ jobs:
           PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
         run: |
           pip install --quiet google-auth requests
-          python3 tools/childreads/play_publish.py tools/childreads/play/ChildReads.aab
+          if [ "${{ github.event.head_commit.message }}" = "testers" ]; then python3 tools/childreads/play_testers.py; else python3 tools/childreads/play_publish.py tools/childreads/play/ChildReads.aab; fi
