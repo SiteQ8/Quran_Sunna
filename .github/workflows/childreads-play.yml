@@ -1,0 +1,25 @@
+name: طفل يقرأ على Google Play
+
+on:
+  push:
+    branches: [childreads-ios]
+    paths:
+      - 'tools/childreads/play.trigger'
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: النشر
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          pip install --quiet google-auth requests
+          python3 tools/childreads/play_publish.py tools/childreads/play/ChildReads.aab
