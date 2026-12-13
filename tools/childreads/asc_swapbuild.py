@@ -56,7 +56,7 @@ def replace_shots(loc):
             time.sleep(5)
         print("صورة", name, st)
 
-WN = "جولة تعريف عند أول فتح، وإعدادات جديدة: حجم النص والتباين العالي وتقليل الحركة، مع مشاركة التطبيق وتقييمه وإرسال الملاحظات، وواجهة أهدأ بأزرار وعناوين أنسب لشاشة الهاتف."
+WN = "مقدمة متحركة لقصتي الفكرة الشقية وعلي في مستشفى جابر بصوت دافئ، وجولة تعريف عند أول فتح، وإعدادات لحجم النص والتباين العالي وتقليل الحركة، مع مشاركة التطبيق وتقييمه وإرسال الملاحظات، وأزرار وعناوين أنسب لشاشة الهاتف."
 for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
     api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": WN}}}, ok_fail=True)
 print("ما الجديد حُدّث")
