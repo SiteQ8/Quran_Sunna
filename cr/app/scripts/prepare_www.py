@@ -24,6 +24,8 @@ for f in WWW.glob("*.html"):
     h = h.replace("</head>", '<link rel="stylesheet" href="assets/app.css">\n<script src="assets/app.js"></script>\n</head>', 1)
     # لا تكبير ولا تصغير بالأصابع داخل التطبيق
     h = re.sub(r'name="viewport" content="[^"]*"', 'name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"', h)
+    # بطاقة تحميل التطبيق للموقع فقط، فلا تظهر داخل التطبيق ولا يُذكر فيه متجر آخر
+    h = re.sub(r'\s*<section class="get">.*?</section>', "", h, flags=re.S)
     if DEMO:
         h = h.replace("</body>", '<script src="assets/demo.js"></script>\n</body>', 1)
     if f.name == "family.html":
