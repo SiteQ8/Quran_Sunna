@@ -36,7 +36,7 @@ listing = {"language": LANG, "title": "طفل يقرأ",
            "fullDescription": open(HERE + "description.txt", encoding="utf-8").read().strip()}
 DETAILS = {"defaultLanguage": LANG, "contactEmail": "site@hotmail.com",
            "contactWebsite": "https://alwaha-kholoud.3li.info/", "contactPhone": "+96551153554"}
-notes = [{"language": LANG, "text": "إصدار تجريبي من طفل يقرأ بواجهة أهدأ وأزرار أنسب لشاشة الهاتف: قصتان وألعاب وتلوين ورسم لأطفال الروضة، ويعمل دون إنترنت."}]
+notes = [{"language": LANG, "text": "جولة تعريف عند أول فتح، وإعدادات لحجم النص والتباين وتقليل الحركة، مع مشاركة التطبيق وتقييمه وإرسال الملاحظات، وواجهة أهدأ بأزرار أنسب لشاشة الهاتف."}]
 
 
 def publish(status):
