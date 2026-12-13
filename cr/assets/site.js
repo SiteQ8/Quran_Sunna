@@ -25,6 +25,9 @@ document.addEventListener("click",e=>{
   const c=e.target.closest(".cc");if(c){c.classList.remove("hop");void c.offsetWidth;c.classList.add("hop");if(c.dataset.voice)voice(c.dataset.voice);if(navigator.vibrate)navigator.vibrate(12)}
 });
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+// open a video straight from a shared link (e.g. idea.html#idea-show)
+function openFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!/^[a-z0-9-]+$/.test(h))return;const v=document.querySelector(`[data-v="${h}"]`);if(v)open(`<video src="assets/video/${h}.mp4" poster="assets/poster/${h}.jpg" controls playsinline autoplay></video>`,v.dataset.t)}
+openFromHash();addEventListener("hashchange",openFromHash);
 
 // small toast
 let tt;function toast(t){let el=$(".toast2");if(!el){el=document.createElement("div");el.className="toast2";document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),1800)}
