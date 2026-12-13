@@ -36,7 +36,7 @@ listing = {"language": LANG, "title": "طفل يقرأ",
            "fullDescription": open(HERE + "description.txt", encoding="utf-8").read().strip()}
 DETAILS = {"defaultLanguage": LANG, "contactEmail": "site@hotmail.com",
            "contactWebsite": "https://alwaha-kholoud.3li.info/", "contactPhone": "+96551153554"}
-notes = [{"language": LANG, "text": "الإصدار التجريبي الأول من طفل يقرأ: قصتان وألعاب وتلوين ورسم لأطفال الروضة، ويعمل دون إنترنت."}]
+notes = [{"language": LANG, "text": "إصدار تجريبي من طفل يقرأ بواجهة أهدأ وأزرار أنسب لشاشة الهاتف: قصتان وألعاب وتلوين ورسم لأطفال الروضة، ويعمل دون إنترنت."}]
 
 
 def publish(status):
@@ -63,16 +63,19 @@ def publish(status):
             return False
         code = up["versionCode"]
         print("bundle versionCode", code)
-        if not call("PUT", f"{API}/edits/{E}/tracks/{TRACK}", json={"track": TRACK, "releases": [
-                {"name": "1.0.1 تجريبي", "versionCodes": [str(code)], "status": status, "releaseNotes": notes}]}):
-            return False
+        plan = [(TRACK, "completed")] if status == "internal-only" else [(TRACK, "completed"), ("alpha", status)]
+        for track, st in plan:
+            if not call("PUT", f"{API}/edits/{E}/tracks/{track}", json={"track": track, "releases": [
+                    {"name": "1.0.2 تجريبي", "versionCodes": [str(code)], "status": st, "releaseNotes": notes}]}):
+                return False
+            print("track", track, st)
     if call("POST", f"{API}/edits/{E}:commit") is None:
         return False
     print("COMMITTED", status)
     return True
 
 
-for st in ("completed", "draft"):
+for st in ("completed", "draft", "internal-only"):
     if publish(st):
         sys.exit(0)
 print("== the bundle was refused, saving the store listing alone")
