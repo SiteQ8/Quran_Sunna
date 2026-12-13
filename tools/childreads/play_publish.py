@@ -36,7 +36,7 @@ listing = {"language": LANG, "title": "طفل يقرأ",
            "fullDescription": open(HERE + "description.txt", encoding="utf-8").read().strip()}
 DETAILS = {"defaultLanguage": LANG, "contactEmail": "site@hotmail.com",
            "contactWebsite": "https://alwaha-kholoud.3li.info/", "contactPhone": "+96551153554"}
-notes = [{"language": LANG, "text": "جولة تعريف عند أول فتح، وإعدادات لحجم النص والتباين وتقليل الحركة، مع مشاركة التطبيق وتقييمه وإرسال الملاحظات، وواجهة أهدأ بأزرار أنسب لشاشة الهاتف."}]
+notes = [{"language": LANG, "text": "مقدمة متحركة لقصتي الفكرة الشقية وعلي في مستشفى جابر بصوت دافئ، وجولة تعريف عند أول فتح، وإعدادات لحجم النص والتباين العالي وتقليل الحركة، مع مشاركة التطبيق وتقييمه وإرسال الملاحظات، وأزرار وعناوين أنسب لشاشة الهاتف."}]
 
 
 def publish(status):
