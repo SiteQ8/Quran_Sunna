@@ -288,19 +288,23 @@ html[data-fs="2"] .bnav span{white-space:normal}
 .intro .play{z-index:2}
 .intro .lbl{position:absolute;z-index:2;inset-inline-start:10px;bottom:10px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.94);color:var(--blue);font-weight:800;font-size:calc(13px*var(--fs,1));box-shadow:0 4px 12px rgba(0,0,0,.16)}
 
-/* بطاقة تطبيق طفل يقرأ: على الآيفون الآن وقريبًا على أندرويد (للموقع فقط) */
-.app-get{margin:18px auto 0;max-width:560px;background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:16px 16px 18px;text-align:center;border:3px solid #E6EEFF}
-.app-get .ag-h{display:flex;align-items:center;justify-content:center;gap:12px}
-.app-get .ag-h img{width:52px;height:52px;border-radius:14px;box-shadow:0 4px 10px rgba(28,72,160,.2)}
-.app-get .ag-h div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.app-get .ag-h b{font:900 calc(19px*var(--fs,1))/1.2 Cairo;color:var(--ink)}
-.app-get .tag{background:#FFD25E;color:#1C2E5A;font-weight:800;font-size:calc(12px*var(--fs,1));border-radius:99px;padding:2px 10px}
-.app-get p{margin:10px 0 12px;color:var(--ink2);font-weight:700;font-size:calc(14px*var(--fs,1))}
-.app-get .stores{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-.app-get .stores a{display:block;border-radius:10px}
-.app-get .stores img{height:44px;width:auto;display:block}
-.app-get .soon{height:44px;box-sizing:border-box;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;padding:0 16px;border:2px solid #E3D8C6;border-radius:10px;color:#857A69;background:#FFFCF6;line-height:1.15}
-.app-get .soon small{font-size:11px;font-weight:700}
-.app-get .soon span{font-weight:800;font-size:15px;font-family:Tajawal,system-ui,sans-serif}
-section.get + section{margin-top:6px}
+/* بطاقة تطبيق طفل يقرأ: سطر واحد هادئ بعد المقدمة (للموقع فقط) */
+.get{padding:0}
+.app-get{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 12px;margin:14px auto 0;max-width:560px;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:12px 14px;border:2px solid #EEF3FF}
+.app-get .ic{width:46px;height:46px;border-radius:12px;box-shadow:0 3px 8px rgba(28,72,160,.18)}
+.app-get .tx b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:800 calc(16px*var(--fs,1))/1.35 Cairo;color:var(--ink)}
+.app-get .tx small{display:block;margin-top:1px;color:var(--ink2);font-weight:700;font-size:calc(13px*var(--fs,1))}
+.app-get .tag{display:inline-flex;align-items:center;gap:5px;font:700 11px/1 Tajawal,sans-serif;color:#8A5300;background:#FFF6DA;border:1px solid #F4D98C;border-radius:99px;padding:4px 9px}
+.app-get .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#F4A21E;box-shadow:0 0 0 3px rgba(244,162,30,.2)}
+.app-get .stores{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.app-get .stores a{display:block;border-radius:9px}
+.app-get .stores img{height:38px;width:auto;display:block}
+.app-get .soon{height:38px;box-sizing:border-box;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;padding:0 12px;border:1.5px solid #E6DCCB;border-radius:9px;color:#8A7F6E;background:#FFFCF6;line-height:1.1}
+.app-get .soon small{font-size:10px;font-weight:700}
+.app-get .soon span{font-weight:800;font-size:13px;font-family:Tajawal,system-ui,sans-serif}
+@media (min-width:600px){.app-get{grid-template-columns:auto 1fr auto}.app-get .stores{grid-column:auto}}
 html.in-app .get{display:none!important}
+.scard .num{top:10px;right:10px;padding:4px 11px;font:800 12.5px Cairo}
+.sec-h + .app-get{margin-top:0}
+.app-get + .install{margin-top:12px}
+.install p{font-size:calc(14px*var(--fs,1));line-height:1.7}
