@@ -45,7 +45,7 @@
 
   /* هيكل التطبيق: المحتوى يتحرك داخل حاوية، والشريط السفلي ثابت لا يتحرك */
   document.addEventListener("DOMContentLoaded",()=>{
-    const keep=n=>n.nodeType===1&&(n.matches("nav.nav,.sheet,#toast,.toast,.toast2,script")||n.id==="appScroll");
+    const keep=n=>n.nodeType===1&&(n.matches("nav.nav,.sheet,.xs-sheet,.xs-tour,#toast,.toast,.toast2,script")||n.id==="appScroll");
     const box=document.createElement("div");box.id="appScroll";
     [...document.body.childNodes].forEach(n=>{if(!keep(n))box.appendChild(n)});
     const nav=document.querySelector("nav.nav");

@@ -180,6 +180,7 @@ input[type=text]{padding:10px;font-size:16px}
 .nav a{font-size:11px;min-width:52px;padding:3px 6px;border-radius:14px}
 .nav a span{font-size:20px}
 </style>
+<link rel="stylesheet" href="assets/extras.css?v=1">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -517,5 +518,6 @@ const h=location.hash.slice(1);if(["games","color","draw","books","acts"].includ
 newMem();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
+<script src="assets/extras.js?v=1"></script>
 </body>
 </html>

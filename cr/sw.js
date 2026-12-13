@@ -1,7 +1,7 @@
-// يحفظ صفحات الموقع وصوره على الجوال عشان يفتح بسرعة وحتى بدون إنترنت (ما عدا الفيديوهات)
-const V = "childreads-v13";
+// يحفظ صفحات الموقع وصوره على الهاتف ليفتح بسرعة ويعمل دون إنترنت، عدا الفيديوهات
+const V = "childreads-v14";
 const CORE = ["./", "index.html", "idea.html", "ali.html", "play.html", "family.html",
-  "assets/site.css?v=7", "assets/site.js?v=6", "assets/logo.webp", "assets/favicon.png",
+  "assets/site.css?v=8", "assets/site.js?v=7", "assets/extras.css?v=1", "assets/extras.js?v=1", "assets/logo.webp", "assets/favicon.png",
   "assets/fonts/cairo-arabic-900-normal.woff2", "assets/fonts/cairo-arabic-700-normal.woff2",
   "assets/fonts/tajawal-arabic-700-normal.woff2", "assets/fonts/tajawal-arabic-800-normal.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
