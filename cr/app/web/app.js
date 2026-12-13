@@ -25,12 +25,19 @@
       const idea=document.querySelector("#ideaText");
       const extra=s.closest(".famcard")&&idea&&idea.dataset.set?"\n💡 "+idea.textContent:"";
       const title=document.title,url=SITE+page();
-      const {Share}=P();
-      try{if(Share){await Share.share({title,text:title+extra,url,dialogTitle:"شارك"});return}}catch(err){return}
-      try{await navigator.share({title,text:title+extra,url})}catch(err){}
+      const go=async()=>{const {Share}=P();
+        try{if(Share){await Share.share({title,text:title+extra,url,dialogTitle:"أرسلوا"});return}}catch(err){return}
+        try{await navigator.share({title,text:title+extra,url})}catch(err){}};
+      if(window.crParentGate)window.crParentGate(go);else go();
     }
   },true);
   document.documentElement.classList.add("in-app");
+
+  /* زر الرجوع في أندرويد يغلق النوافذ المفتوحة أولًا */
+  try{const {App}=P();if(App&&App.addListener)App.addListener("backButton",()=>{
+    const open=document.querySelector(".xs-tour,.xs-sheet.on,.sheet.on");
+    if(open){const x=open.querySelector(".xs-skip,.xs-x,.x");if(x){x.click();return}}
+    if(history.length>1)history.back();else App.exitApp&&App.exitApp()})}catch(e){}
 
   /* لمسة اهتزاز خفيفة مثل التطبيقات الأصلية */
   window.appHaptic=function(kind){
@@ -45,7 +52,7 @@
 
   /* هيكل التطبيق: المحتوى يتحرك داخل حاوية، والشريط السفلي ثابت لا يتحرك */
   document.addEventListener("DOMContentLoaded",()=>{
-    const keep=n=>n.nodeType===1&&(n.matches("nav.nav,.sheet,.xs-sheet,.xs-tour,#toast,.toast,.toast2,script")||n.id==="appScroll");
+    const keep=n=>n.nodeType===1&&(n.matches("nav.nav,.sheet,.xs-sheet,.xs-tour,#toast,.toast,.toast2,#conf,script")||n.id==="appScroll");
     const box=document.createElement("div");box.id="appScroll";
     [...document.body.childNodes].forEach(n=>{if(!keep(n))box.appendChild(n)});
     const nav=document.querySelector("nav.nav");

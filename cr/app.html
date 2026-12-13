@@ -7,10 +7,10 @@
 <title>حمّل تطبيق طفل يقرأ</title>
 <meta name="description" content="تطبيق مبادرة طفل يقرأ من روضة الواحة على آيفون وأندرويد">
 <meta property="og:title" content="تطبيق طفل يقرأ">
-<meta property="og:description" content="قصص وألعاب وتلوين بصوت دافئ لأطفالنا">
+<meta property="og:description" content="قصص بصوت دافئ وألعاب وتلوين لأطفالنا">
 <meta property="og:image" content="https://alwaha-kholoud.3li.info/assets/og.jpg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=9">
 <style>
 .ap{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 18px 60px;text-align:center}
 .ap .ic{display:block;margin:0 auto;width:112px;height:112px;border-radius:26px;box-shadow:0 10px 26px rgba(28,72,160,.18)}
@@ -26,10 +26,10 @@
 <main class="ap">
   <img class="ic" src="assets/icon-192.png" alt="تطبيق طفل يقرأ">
   <h1>تطبيق طفل يقرأ</h1>
-  <p>قصص الروضة وألعابها وصفحات التلوين بين يدي طفلك</p>
-  <a class="st" id="ios" href="https://apps.apple.com/app/id6846367101">حمّله من متجر آبل</a>
-  <a class="st off" id="and" href="#">قريبًا على متجر قوقل</a>
-  <a class="web" href="./">أو تصفح الموقع الآن</a>
+  <p>قصص الروضة وألعابها وصفحات التلوين بين يدي طفلكم</p>
+  <a class="st" id="ios" href="https://apps.apple.com/app/id6846367101">حمّلوه من App Store</a>
+  <a class="st off" id="and" href="#">قريبًا على Google Play</a>
+  <a class="web" href="./">أو تصفّحوا الموقع الآن</a>
 </main>
 <script>
 (function(){
@@ -38,7 +38,7 @@
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var and = /Android/i.test(ua);
   var a = document.getElementById("and");
-  if (PLAY) { a.href = PLAY; a.className = "st g"; a.textContent = "حمّله من متجر قوقل"; }
+  if (PLAY) { a.href = PLAY; a.className = "st g"; a.textContent = "حمّلوه من Google Play"; }
   if (ios) location.replace("https://apps.apple.com/app/id6846367101");
   else if (and && PLAY) location.replace(PLAY);
 })();
