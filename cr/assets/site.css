@@ -203,3 +203,34 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:20px 0 6px;fon
 /* منطقة الشريط العلوي في الآيفون */
 .top{padding-top:env(safe-area-inset-top,0px)}
 .sheet{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+
+/* مقاسات أهدأ على شاشة الهاتف */
+.top .wrap{height:54px}
+.brand img{width:38px;height:38px}
+.iconbtn{width:36px;height:36px;border-radius:12px;font-size:17px}
+.sec-h .dot{width:38px;height:38px;border-radius:12px;font-size:19px}
+.sec-h h2{font-size:21px}
+.sec-h small{font-size:13px}
+.btn{font-size:15px;padding:10px 16px;border-radius:15px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.card{padding:12px}
+.about{font-size:15px;padding:12px 14px}
+.scard h3{font-size:22px}
+.cover h1{font-size:26px}
+.feature h3{font-size:19px}
+.fc-body h3{font-size:18px}
+.idea-text{font-size:16px;min-height:52px}
+.step .ic{width:52px;height:52px;border-radius:16px;font-size:26px}
+.tips span{font-size:24px}
+.vid .play span{width:52px;height:52px}
+.cast-row img{height:56px}
+.person .av{width:40px;height:40px;font-size:19px}
+.bnav{gap:8px}
+.bnav .btn{flex:1;max-width:132px;padding:9px 12px}
+.bnav span{font-size:13px;white-space:nowrap}
+.dots{flex-wrap:nowrap;gap:3px}
+.dots i{width:5px;height:5px;flex:none}
+.dots i.on{width:12px}
+.nav{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.nav a{font-size:11px;min-width:52px;padding:3px 6px;border-radius:14px}
+.nav a span{font-size:20px}
