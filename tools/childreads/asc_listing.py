@@ -4,7 +4,8 @@ import jwt
 
 API = "https://api.appstoreconnect.apple.com"
 BUNDLE = "com.eworldq8.childreads"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
+REPLACE_SHOTS = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 _k = os.environ["ASC_KEY_P8"].strip()
 KEY = _k if "BEGIN" in _k else base64.b64decode(_k).decode()
@@ -100,14 +101,14 @@ for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations"
     a = {"description": T["description"], "keywords": T["keywords"], "promotionalText": T["promo"],
          "supportUrl": T["site"], "marketingUrl": T["site"]}
     api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": a}}, ok_fail=True)
-    api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": "تجربة أقرب إلى التطبيقات الأصلية: شريط سفلي ثابت، وتمرير أنعم دون اهتزاز الصفحة، وانتقال هادئ بين الصفحات، واهتزاز خفيف عند اللمس وعند الفوز في الألعاب."}}}, ok_fail=True)
+    api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": "واجهة أهدأ وأكثر ترتيبًا: أزرار وعناوين بمقاسات أنسب لشاشة الهاتف، وقارئ القصة في سطر واحد، وتحديث أسماء فريق المبادرة."}}}, ok_fail=True)
     print("النصوص", loc["attributes"]["locale"])
     # الصور
     sets = api("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?include=appScreenshots")
     have = {s["attributes"]["screenshotDisplayType"]: s for s in sets["data"]}
     done_shots = [x for x in sets.get("included", []) if x["type"] == "appScreenshots"
                   and (x["attributes"].get("assetDeliveryState") or {}).get("state") == "COMPLETE"]
-    if "APP_IPHONE_67" in have and len(done_shots) >= 6:
+    if "APP_IPHONE_67" in have and len(done_shots) >= 6 and not REPLACE_SHOTS:
         print("الصور موجودة"); continue
     if "APP_IPHONE_67" in have:
         api("DELETE", f"/v1/appScreenshotSets/{have['APP_IPHONE_67']['id']}")
