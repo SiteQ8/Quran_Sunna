@@ -27,7 +27,7 @@ function addGear(){
   if(document.getElementById("gearBtn"))return;
   const mute=document.getElementById("muteBtn");if(!mute)return;
   const b=document.createElement("button");
-  b.className="iconbtn";b.id="gearBtn";b.type="button";b.setAttribute("aria-label","الإعدادات");b.innerHTML=ICON.gear;
+  b.className="iconbtn";b.id="gearBtn";b.type="button";b.setAttribute("aria-label","الإعدادات");b.textContent="⚙️";
   b.addEventListener("click",openSettings);
   mute.parentNode.insertBefore(b,mute);
 }

@@ -235,94 +235,31 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:20px 0 6px;fon
 .nav a{font-size:11px;min-width:52px;padding:3px 6px;border-radius:14px}
 .nav a span{font-size:20px}
 
-/* ===================== كتاب مصوّر على ورق ===================== */
-:root{--paper:#FFFDF8;--line:#EADBC4;--line2:#F3E7D3;--r:20px;--r-lg:20px;--r-md:14px;--r-sm:10px;
-  --shadow:none;--lift:0 10px 30px -18px rgba(29,47,85,.35);
-  --coral-ink:#C2452A;--teal-ink:#0E7C71;--violet-ink:#7351C7;
-  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M2 6c5-4 10-4 15 0s10 3 14 0 5-3 7-2' stroke='%231C48A0' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* ===================== تحسينات مع الحفاظ على الطابع الطفولي ===================== */
 html[data-fs="1"]{--fs:1.12}html[data-fs="2"]{--fs:1.25}
-body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:focus-visible{outline:3px solid #1C48A0;outline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn:disabled{opacity:.45;pointer-events:none}
 
-/* نص للقراءة بوزن عادي، ومقاسات تتبع إعداد حجم النص */
-main{font-size:calc(16px*var(--fs,1));line-height:1.75}
-p,li,.about,.idea-text,.hero p,.scard p,.cc p,.step p,.tips p,.acts p,.install p,.feature p,.prints small{font-weight:400}
-.hero p{font:400 calc(17px*var(--fs,1))/1.8 Tajawal;color:var(--ink);max-width:34ch}
-.about,.scard p,.acts p,.week span,.tips p{font-size:calc(16px*var(--fs,1))}
-.step p,.scard .meta,.cc p{font-size:calc(14px*var(--fs,1))}
-.idea-text{font:700 calc(17px*var(--fs,1))/1.7 Tajawal}
-.cover h1{font:900 calc(28px*var(--fs,1))/1.3 Cairo,Tajawal,sans-serif}
-.scard h3{font:700 calc(22px*var(--fs,1))/1.35 Cairo}
-h3,.fc-body h3,.feature h3{font:700 calc(19px*var(--fs,1))/1.4 Cairo,Tajawal,sans-serif}
-.step h4,.tips b,.acts summary{font:700 calc(17px*var(--fs,1))/1.4 Cairo}
-.cc h4{font:700 calc(16px*var(--fs,1))/1.35 Cairo}
-
-/* الرأس */
-.top{border-bottom:1px solid var(--line);background:rgba(255,247,236,.95)}
-.brand b{font:900 18px Cairo}
-.iconbtn{background:transparent;border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:none;width:44px;height:44px;color:var(--blue)}
-.iconbtn svg{display:block;margin:auto}
-.tools-top{gap:6px}
-
-/* عناوين الأقسام: خط فرشاة ثم العنوان، دون مربعات الرموز */
-section{padding-top:32px}
-.sec-h{display:block;position:relative;margin-bottom:16px;padding-inline-end:84px;min-height:56px;scroll-margin-top:72px}
-.sec-h .dot{display:none}
-.sec-h>div::before{content:"";display:block;width:40px;height:10px;margin-bottom:8px;background:var(--wave) no-repeat}
-.sec-h h2{font:700 calc(23px*var(--fs,1))/1.35 Cairo,Tajawal,sans-serif;color:var(--ink)}
-.sec-h small{display:block;font:400 calc(15px*var(--fs,1))/1.5 Tajawal;color:var(--ink2);margin-top:4px}
-.sec-h::after{content:"";position:absolute;inset-inline-end:0;bottom:-6px;width:72px;height:80px;background:no-repeat bottom center/contain}
-.sec-h#stories::after{background-image:url(cast/idea.webp)}
-.sec-h#family::after{background-image:url(cast/lamaa.webp)}
-.sec-h#play::after{background-image:url(cast/ali.webp)}
-
-/* الأزرار: ارتفاع واحد، مسطحة */
-.btn{min-height:48px;height:auto;padding:0 20px;border-radius:var(--r-sm);font:700 calc(16px*var(--fs,1))/1.2 Tajawal;box-shadow:none;background:var(--sun);color:var(--ink);transition:transform .12s,filter .12s}
-.btn:active{transform:translateY(1px);box-shadow:none;filter:brightness(.94)}
-.btn.blue{background:var(--blue);color:#fff}
-.btn.light{background:transparent;color:var(--blue);border:1.5px solid var(--line)}
-.btn:disabled{opacity:.4;pointer-events:none}
-.bnav{gap:8px}
-.bnav .btn{min-height:44px;padding:0 12px;flex:1;max-width:132px;min-width:0}
-.bnav span{font-size:13px;white-space:nowrap;text-align:center;min-width:0}
+/* حجم النص يكبر دون تكبير الصور */
+.hero p{font-size:calc(17px*var(--fs,1))}
+.about,.scard p{font-size:calc(15px*var(--fs,1))}
+.sec-h h2{font-size:calc(21px*var(--fs,1))}
+.sec-h small{font-size:calc(13px*var(--fs,1));display:block;margin-top:3px;line-height:1.45}
+.scard h3{font-size:calc(22px*var(--fs,1))}
+.cover h1{font-size:calc(26px*var(--fs,1))}
+.feature h3{font-size:calc(19px*var(--fs,1))}
+.fc-body h3{font-size:calc(18px*var(--fs,1))}
+.idea-text{font-size:calc(16px*var(--fs,1))}
+.step h4,.cc h4,.tips b{font-size:calc(16px*var(--fs,1))}
+.step p,.tips p,.acts p,.week span{font-size:calc(14px*var(--fs,1))}
+.cc p{font-size:calc(13px*var(--fs,1))}
+.btn{font-size:calc(15px*var(--fs,1))}
 html[data-fs="2"] .bnav span{white-space:normal}
-.dots{flex-wrap:wrap;gap:3px}
 
-/* البطل: الرسم يقود والشعار يتراجع */
-.hero{padding-top:16px}
-.hero .logo{width:132px;animation:none;filter:none}
-.hero .school{background:none;color:var(--blue);font:700 15px Tajawal;padding:0;margin-top:4px}
-.banner{border-radius:var(--r-lg);box-shadow:none;margin-top:24px}
-
-/* بطاقات القصص: رسم على الورق دون صندوق */
-.stories{gap:32px}
-.scard{background:none;box-shadow:none;border-radius:0;overflow:visible}
-.scard .art{border-radius:var(--r-lg)}
-.scard .num{background:var(--paper);box-shadow:none;border-radius:var(--r-sm);font:700 13px Tajawal;padding:4px 10px}
-.scard .body{padding:16px 0 0}
-.scard p{margin:4px 0 12px}
-.scard .go{gap:12px;flex-wrap:wrap}
-.scard .meta{flex:1 1 100%;min-width:0;order:-1}
-.scard .btn{background:none;min-height:44px;padding:0;color:var(--blue);font:700 15px Tajawal}
-.cast-row img{animation:none}
-
-/* بطاقات المحتوى: ورق بحد رفيع */
-.about,.qs,.card,.famcard,.install{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:none}
-.about{padding:16px}
-.cover,.vid,.book,.gal button,.qrbox img{box-shadow:none}
-.cover,.vid{border-radius:var(--r-lg)}
-.cover .t{background:linear-gradient(transparent,rgba(16,30,64,.85) 55%)}
-.cover .t *{text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.jump{scroll-padding-inline:16px}
-.jump a{background:transparent;border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:none;font:700 14px Tajawal;padding:10px 14px}
-
-/* الفيديو: الصورة تملأ الإطار دائمًا */
-.vid{position:relative;aspect-ratio:var(--ar,16/9)}
+/* بطاقة الفيديو: الصورة تملأ الإطار دائمًا */
+.vid{aspect-ratio:var(--ar,16/9)}
 .vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vid .play span{animation:none;box-shadow:0 4px 14px rgba(0,0,0,.2);width:56px;height:56px}
-.feature{background:none;color:var(--ink);padding:0;box-shadow:none;border-radius:0}
-.feature p{color:var(--ink2);opacity:1}
 
 /* صور تبقى كاملة */
 .cover img,.famcard>img,.banner img{object-position:18% 50%}
@@ -333,48 +270,20 @@ html[data-fs="2"] .bnav span{white-space:normal}
 .step .thumb.w{width:112px;aspect-ratio:16/9}
 .step .thumb:after{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
 
-/* البطاقات التفاعلية: لونها يبقى وزخرفتها تذهب */
-.playgrid a,.cc,.prints a,.cols a{box-shadow:none;border:1px solid rgba(29,47,85,.08);border-radius:var(--r-md)}
-.playgrid b{font:700 18px Cairo}
+/* ترتيب وتوازن */
+.sec-h{scroll-margin-top:72px}
 .cc{display:flex;flex-direction:column}
 .cc p{margin-top:auto}
+.scard .go{flex-wrap:wrap;gap:10px}
+.scard .meta{flex:1 1 100%;min-width:0}
+.week b{min-width:96px;white-space:nowrap}
+.jump a{padding:9px 14px}
+.iconbtn{width:40px;height:40px}
+.step .n{filter:saturate(1.15) brightness(.84)}
 
-/* رحلة القصة: ترقيم واحد */
-.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:none}
-.step .n{background:none!important;color:var(--blue);border:1.5px solid currentColor;font:700 13px Tajawal;padding:1px 10px}
-.step .thumb{border-radius:var(--r-sm)}
-.step .ic{display:none}
-
-/* القوائم تصبح أسطرًا */
-.week{gap:0;border-top:1px solid var(--line)}
-.week div{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0}
-.week .we{background:none;color:var(--blue)}
-.week b{font:700 15px Cairo;min-width:96px;white-space:nowrap}
-.tips{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
-.tips div{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:16px 0}
-.tips span{display:none}
-.acts{gap:0;border-top:1px solid var(--line)}
-.acts details{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:6px 0}
-.acts summary{min-height:44px;display:flex;align-items:center}
-
-/* الشكر: سطر هادئ */
-.credits{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:24px 0 0;text-align:start}
-.credits .lg{display:none}
-.credits .school{background:none;color:var(--blue);font:700 15px Tajawal;padding:0}
-.people{grid-template-columns:1fr 1fr;gap:16px 12px}
-.person{background:none!important;padding:0;display:block;text-align:start}
-.person .av{display:none}
-.person small{font:400 13px Tajawal;color:var(--ink2);opacity:1}
-.person b{font:700 17px Cairo}
-footer{font-weight:400}
-
-/* القائمة السفلية: شريط مسطح بمؤشر علوي */
-.nav{border-radius:0;box-shadow:none;border-top:1px solid var(--line);background:rgba(255,250,242,.97)}
-.nav a{border-radius:0;position:relative;font:700 11px Tajawal;min-height:48px;justify-content:center;gap:2px}
-.nav a svg{display:block;width:24px;height:24px}
-.nav a.on{background:none;color:var(--blue)}
-.nav a.on::before{content:"";position:absolute;top:-7px;inset-inline:28%;height:3px;border-radius:0 0 3px 3px;background:var(--blue)}
-
-/* الحركة: يبقى قفز الشخصية عند اللمس فقط */
-.rv{opacity:1;transform:none;transition:none}
-.sheet .box,.toast2{box-shadow:var(--lift)}
+/* مقدمة الموقع: مشاهد القصتين تتحرك بلا صوت، وبالضغط تعمل المقدمة كاملة بالصوت */
+.intro{margin-top:16px}
+.intro video.prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.intro.live video.prev{opacity:1}
+.intro .play{z-index:2}
+.intro .lbl{position:absolute;z-index:2;inset-inline-start:10px;bottom:10px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.94);color:var(--blue);font-weight:800;font-size:calc(13px*var(--fs,1));box-shadow:0 4px 12px rgba(0,0,0,.16)}

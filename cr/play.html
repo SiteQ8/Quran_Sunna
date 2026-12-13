@@ -138,57 +138,24 @@ canvas#cert{width:100%;border-radius:16px;box-shadow:var(--shadow);margin:10px 0
 @keyframes pageIn{from{opacity:.2;transform:scale(1.03)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ===== كتاب مصوّر على ورق (صفحة اللعب) ===== */
-:root{--blue:#1C48A0;--paper:#FFFDF8;--line:#EADBC4;--r:14px;--shadow:none}
+/* ===== تحسينات صفحة اللعب مع الطابع الطفولي ===== */
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid #1C48A0;outline-offset:3px}
-.top{border-bottom:1px solid var(--line)}
-.back{font:900 18px Cairo;min-height:44px}
-.iconbtn{background:transparent;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;color:var(--blue);box-shadow:none}
-.iconbtn svg{display:block;margin:auto}
-.pill{background:var(--blue);min-height:44px;display:inline-flex;align-items:center}
-.tabs{top:calc(56px + env(safe-area-inset-top,0px));-webkit-mask-image:linear-gradient(to left,#000 85%,transparent);mask-image:linear-gradient(to left,#000 85%,transparent)}
-.tabs button{border:1px solid var(--line);background:transparent;border-radius:10px;font:700 15px Tajawal;min-height:44px;box-shadow:none}
-.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.h{display:block;margin:24px 0 16px}
-.h .i{display:none}
-.h>div::before{content:"";display:block;width:40px;height:10px;margin-bottom:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M2 6c5-4 10-4 15 0s10 3 14 0 5-3 7-2' stroke='%231C48A0' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
-.h h2{font:700 23px/1.35 Cairo}.h small{font:400 15px Tajawal;display:block;margin-top:4px}
-.card,.act{background:var(--paper);border:1px solid var(--line);box-shadow:none}
-.gcard{border:1px solid rgba(29,47,85,.08);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:none}
-.gcard h4{font:700 18px Cairo}
-.btn{min-height:48px;padding:0 18px;border-radius:10px;font:700 16px/1.2 Tajawal;box-shadow:none}
-.btn:active{transform:translateY(1px);box-shadow:none;filter:brightness(.94)}
-.btn:disabled{opacity:.4;pointer-events:none}
-.btn.ink{background:var(--blue)}
-.btn.blue{background:var(--blue);color:#fff}
-.btn.light{background:transparent;color:var(--blue);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.blue{background:#1C48A0;color:#fff}
 .replay{margin:6px auto 0;display:flex}
-.mc>div{box-shadow:none;border-radius:12px}
-.mc .front{overflow:hidden;border:1px solid var(--line)}
+.tabs{top:calc(56px + env(safe-area-inset-top,0px))}
+.gcard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.mc .front{overflow:hidden}
 .mc .front img{max-width:100%;max-height:100%}
-.mc .back{background:#FFF7EC url(assets/logo.webp) center/62% no-repeat;border:1.5px solid var(--line);font-size:0}
 .mc.ok .front{box-shadow:0 0 0 4px #5FBF4E inset!important}
 .mem{grid-template-columns:repeat(4,1fr)}
-@media (max-height:740px){.mc{aspect-ratio:1}}
 .qimg{height:min(220px,28dvh)}
 .qimg img{max-height:calc(min(220px,28dvh) - 20px)}
-.opts button{font:700 20px Cairo;border:1.5px solid var(--line);box-shadow:none;min-height:52px}
-.score{font:700 15px Tajawal;box-shadow:none;border:1px solid var(--line)}
-.tools button,.stickers button,.chooser button{box-shadow:none;border:1px solid var(--line);min-height:44px}
-.tools button.on{background:var(--blue)}
-.pal button{width:42px;height:42px}
-.cwrap,.pz,.book{box-shadow:none;border:1px solid var(--line)}
 .cwrap{max-width:max(260px,calc((100dvh - 330px)*.78));margin-inline:auto}
 .bnav .btn{white-space:nowrap;padding:0 12px}
 #bNum{white-space:nowrap;font-size:13px}
 .toast{width:max-content;max-width:86vw}
-.act summary,.acts summary{min-height:44px;padding:10px 0}
-.nav{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
-.nav a{border-radius:0;position:relative;min-height:48px;justify-content:center;gap:2px}
-.nav a svg{display:block;width:24px;height:24px}
-.nav a.on{background:none;color:var(--blue)}
-.nav a.on::before{content:"";position:absolute;top:-7px;inset-inline:28%;height:3px;background:var(--blue);border-radius:0 0 3px 3px}
 html[data-fs="1"] main{font-size:1.12em}html[data-fs="2"] main{font-size:1.25em}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;inset:0}}
 
@@ -238,7 +205,7 @@ input[type=text]{padding:10px;font-size:16px}
 <body>
 <header class="top"><div class="wrap">
   <a class="back" href="./"><img src="assets/logo.webp" alt="شعار مبادرة طفل يقرأ" style="width:44px;height:44px">العب وتعلّم</a>
-  <div style="display:flex;gap:6px"><button class="iconbtn" id="muteBtn" aria-label="كتم الصوت"></button><a class="pill" href="./">روضة الواحة</a></div>
+  <div style="display:flex;gap:6px"><button class="iconbtn" id="muteBtn" aria-label="كتم الصوت">🔊</button><a class="pill" href="./">روضة الواحة</a></div>
 </div></header>
 
 <nav class="tabs" role="tablist" aria-label="أقسام الصفحة">
@@ -387,11 +354,11 @@ input[type=text]{padding:10px;font-size:16px}
 </main>
 
 <nav class="nav" aria-label="التنقل"><ul>
-  <li><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الرئيسية</a></li>
-  <li><a href="idea.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>الفكرة الشقية</a></li>
-  <li><a href="ali.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"/><path d="M12 8v6M9 11h6"/><path d="M9 21v-3h6v3"/></svg>علي</a></li>
-  <li><a href="play.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13.5" r=".8" fill="currentColor"/></svg>العب</a></li>
-  <li><a href="family.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M14 20c0-2.5 1.3-4.5 3-4.5s3.5 2 3.5 4.5"/></svg>الأهل</a></li>
+  <li><a href="./"><span aria-hidden="true">🏠</span>الرئيسية</a></li>
+  <li><a href="idea.html"><span aria-hidden="true">💡</span>الفكرة الشقية</a></li>
+  <li><a href="ali.html"><span aria-hidden="true">🏥</span>علي</a></li>
+  <li><a href="play.html" class="on" aria-current="page"><span aria-hidden="true">🎮</span>العب</a></li>
+  <li><a href="family.html"><span aria-hidden="true">👨‍👩‍👧</span>الأهل</a></li>
 </ul></nav>
 
 <div class="toast" id="toast"></div>
@@ -454,7 +421,7 @@ function nextQ(){if(!$("#g-quiz").classList.contains("on"))return;if(!qDeck.leng
     else if(!b.classList.contains("bad")){b.classList.add("bad");say("try")}}}
 $("#qImg").onclick=()=>{hush();say("who")};
 let vc=null,chain=Promise.resolve(),lastQ="";
-let muted=store.get("mute",false);const mb=$("#muteBtn");const paintMute=()=>{mb.innerHTML=muted?ICO.mute:ICO.sound;mb.setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت");mb.setAttribute("aria-pressed",muted)};paintMute();mb.onclick=()=>{muted=!muted;store.set("mute",muted);paintMute();if(muted)hush();toast(muted?"الصوت مكتوم":"الصوت يعمل")};
+let muted=store.get("mute",false);const mb=$("#muteBtn");const paintMute=()=>{mb.textContent=muted?"🔇":"🔊";mb.setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت");mb.setAttribute("aria-pressed",muted)};paintMute();mb.onclick=()=>{muted=!muted;store.set("mute",muted);paintMute();if(muted)hush();toast(muted?"الصوت مكتوم":"الصوت يعمل")};
 function playClip(k){return new Promise(res=>{if(muted)return res();try{const a=new Audio(`assets/voice/${k}.mp3`);vc=a;let done=false;const fin=()=>{if(!done){done=true;vc=null;res()}};a.onended=fin;a.onerror=fin;a.play().catch(fin);setTimeout(fin,12000)}catch(e){res()}})}
 let gen=0;
 function say(k){if(k==="try"&&lastQ==="try"&&vc)return chain;lastQ=k;const g=gen;chain=chain.then(()=>g===gen?playClip(k):null);return chain}

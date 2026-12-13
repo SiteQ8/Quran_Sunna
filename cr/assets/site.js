@@ -6,7 +6,7 @@ const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let muted=store.get("mute",false);
 const ICO={sound:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',mute:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'};
-const mb=$("#muteBtn");const paintMute=()=>{if(mb){mb.innerHTML=muted?ICO.mute:ICO.sound;mb.setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت");mb.setAttribute("aria-pressed",muted)}};paintMute();
+const mb=$("#muteBtn");const paintMute=()=>{if(mb){mb.textContent=muted?"🔇":"🔊";mb.setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت");mb.setAttribute("aria-pressed",muted)}};paintMute();
 if(mb)mb.onclick=()=>{muted=!muted;store.set("mute",muted);paintMute();if(muted&&cur)cur.pause();toast(muted?"الصوت مكتوم":"الصوت يعمل")};
 
 // story voice clips
@@ -65,4 +65,17 @@ if(book){const N=+book.dataset.pages,dir=book.dataset.dir;let i=0;const im=$("im
   let sx=null,sy=null;book.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
   book.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))show(i+(dx>0?1:-1));sx=null});
   show(0)}
+})();
+
+/* مقدمة الصفحة الرئيسية: مشاهد القصتين تتحرك بلا صوت ما دامت ظاهرة، وبالضغط تعمل المقدمة كاملة بالصوت */
+(function(){
+  const box=document.querySelector(".intro"),v=box&&box.querySelector("video.prev");if(!v)return;
+  const root=document.documentElement,calm=()=>root.classList.contains("rm")||matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seen=false,held=false;
+  const go=()=>{if(held||!seen||calm()||document.hidden)return;if(!v.src)v.src=v.dataset.src;v.play().then(()=>box.classList.add("live")).catch(()=>{})};
+  const stop=()=>{v.pause()};
+  if("IntersectionObserver" in window)new IntersectionObserver(es=>{seen=es[0].isIntersecting;seen?go():stop()},{threshold:.35}).observe(box);else{seen=true;go()}
+  document.addEventListener("visibilitychange",()=>document.hidden?stop():go());
+  new MutationObserver(()=>{if(calm()){stop();box.classList.remove("live")}else go()}).observe(root,{attributes:true,attributeFilter:["class"]});
+  box.addEventListener("click",()=>{held=true;stop();box.classList.remove("live")});
 })();

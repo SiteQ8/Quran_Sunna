@@ -24,13 +24,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="طفل يقرأ">
 <link rel="preload" href="assets/fonts/cairo-arabic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=10">
 <link rel="stylesheet" href="assets/extras.css?v=2">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="./"><img src="assets/logo.webp" alt="شعار مبادرة طفل يقرأ"><b>طفل يقرأ</b></a>
-  <div class="tools-top"><button class="iconbtn" id="muteBtn" aria-label="كتم الصوت"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="iconbtn" data-share aria-label="مشاركة الصفحة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
+  <div class="tools-top"><button class="iconbtn" id="muteBtn" aria-label="كتم الصوت">🔊</button><button class="iconbtn" data-share aria-label="مشاركة الصفحة">📤</button></div>
 </div></header>
 <main class="wrap">
 
@@ -38,9 +38,14 @@
     <h1 class="sr-only">مبادرة طفل يقرأ، روضة الواحة</h1>
     <img class="logo" src="assets/logo.webp" alt="مبادرة طفل يقرأ" width="637" height="640">
     <span class="school">روضة الواحة</span>
-    <div><button class="btn light" style="margin-top:12px" onclick="storyVoice('welcome')">استمعوا إلى الترحيب</button></div>
+    <div><button class="btn light" style="margin-top:12px" onclick="storyVoice('welcome')">🔊 استمعوا إلى الترحيب</button></div>
     <p>في كل قصة رحلة نسمعها فيها ونتحاور ونلوّن مشاهدها ونمثّلها، فاختاروا قصة وتعرّفوا إلى أبطالها.</p>
-    <div class="banner"><img src="assets/art/home-banner.webp" alt="طفلان يقرآن قصة" width="1400" height="781"></div>
+    <div class="vid intro" data-v="intro" data-t="مقدمة مبادرة طفل يقرأ" style="--ar:16/9">
+      <img src="assets/poster/intro.jpg" alt="" width="1280" height="720">
+      <video class="prev" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-src="assets/video/intro-loop.mp4"></video>
+      <div class="play"><span>▶</span></div>
+      <span class="lbl">🔊 شاهدوا المقدمة</span>
+    </div>
   </section>
 
   <section id="stories">
@@ -82,7 +87,7 @@
       <div class="fc-body">
         <h3>فكرة اليوم 💡</h3>
         <p id="ideaText" class="idea-text">اضغطوا الزر، فتختار لكم «الفكرة الشقية» نشاطًا تمارسونه مع طفلكم اليوم</p>
-        <div class="row2"><button class="btn" id="ideaBtn">فكرة جديدة</button><a class="btn blue" href="family.html">ركن الأهل ←</a></div>
+        <div class="row2"><button class="btn" id="ideaBtn">🎲 فكرة جديدة</button><a class="btn blue" href="family.html">ركن الأهل ←</a></div>
       </div>
     </div>
   </section>
@@ -112,8 +117,8 @@
     <footer>أُعدّ بمحبة لأطفال روضة الواحة 💛</footer>
   </section>
 </main>
-<nav class="nav" aria-label="التنقل"><ul><li><a href="./" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الرئيسية</a></li><li><a href="idea.html" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>الفكرة الشقية</a></li><li><a href="ali.html" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"/><path d="M12 8v6M9 11h6"/><path d="M9 21v-3h6v3"/></svg>علي</a></li><li><a href="play.html" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="13.5" r=".8" fill="currentColor"/></svg>العب</a></li><li><a href="family.html" class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M14 20c0-2.5 1.3-4.5 3-4.5s3.5 2 3.5 4.5"/></svg>الأهل</a></li></ul></nav>
-<script src="assets/site.js?v=8"></script>
+<nav class="nav" aria-label="التنقل"><ul><li><a href="./" class="on" aria-current="page"><span aria-hidden="true">🏠</span>الرئيسية</a></li><li><a href="idea.html" class=""><span aria-hidden="true">💡</span>الفكرة الشقية</a></li><li><a href="ali.html" class=""><span aria-hidden="true">🏥</span>علي</a></li><li><a href="play.html" class=""><span aria-hidden="true">🎮</span>العب</a></li><li><a href="family.html" class=""><span aria-hidden="true">👨‍👩‍👧</span>الأهل</a></li></ul></nav>
+<script src="assets/site.js?v=9"></script>
 <script src="assets/extras.js?v=2"></script>
 </body>
 </html>
