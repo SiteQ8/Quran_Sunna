@@ -370,3 +370,10 @@ html.in-app .get{display:none!important}
   .intro .play span,.vid .play span{transform:scale(1.25)}
   .intro .lbl{font-size:15px;padding:8px 14px}
 }
+@media (min-width:768px) and (pointer:coarse){
+  .cc{padding:12px 8px 14px}
+  .cc .ph{height:200px}
+  .cc img{max-height:196px}
+  .cc h4{margin-top:8px}
+  .cc p{margin-top:2px;font-size:calc(14px*var(--fs,1))}
+}
