@@ -318,3 +318,17 @@ html.in-app .get{display:none!important}
 /* الآيباد والشاشات الكبيرة: الصفحة نفسها بمقاس أكبر يناسب يد الطفل */
 @media (min-width:768px) and (pointer:coarse){html{zoom:1.3}}
 @media (min-width:1180px) and (pointer:coarse){html{zoom:1.42}}
+
+/* الآيباد: الصفحة تملأ العرض، والبطاقات في عمودين بدل الفراغ على الجانبين */
+@media (min-width:768px) and (pointer:coarse){
+  .wrap{max-width:none;padding:0 22px}
+  .nav ul{max-width:none}
+  .stories,.steps{grid-template-columns:1fr 1fr;align-items:stretch}
+  .steps .step{height:100%}
+  .cast{grid-template-columns:repeat(3,1fr)}
+  .playgrid{grid-template-columns:repeat(3,1fr)}
+  .gal{grid-template-columns:repeat(3,1fr)}
+  .tips,.prints{grid-template-columns:repeat(3,1fr)}
+  .hero p{max-width:520px}
+  .intro,.app-get,.banner,.famcard,.feature{max-width:none}
+}
