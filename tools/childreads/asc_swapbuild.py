@@ -28,35 +28,32 @@ for _ in range(40):
 import glob, hashlib, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 def replace_shots(loc):
-    REPLACE_SHOTS = True
-    # الصور
-    sets = api("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?include=appScreenshots")
-    have = {s["attributes"]["screenshotDisplayType"]: s for s in sets["data"]}
-    done_shots = [x for x in sets.get("included", []) if x["type"] == "appScreenshots"
-                  and (x["attributes"].get("assetDeliveryState") or {}).get("state") == "COMPLETE"]
-    if "APP_IPHONE_67" in have and len(done_shots) >= 6 and not REPLACE_SHOTS:
-        print("الصور موجودة"); return
-    if "APP_IPHONE_67" in have:
-        api("DELETE", f"/v1/appScreenshotSets/{have['APP_IPHONE_67']['id']}")
-    sid = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
-        "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]["id"]
-    for f in sorted(glob.glob(os.path.join(HERE, "shots", "*.png"))):
-        data = open(f, "rb").read(); name = "childreads-" + os.path.basename(f)
-        shot = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": name, "fileSize": len(data)},
-            "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}}}})["data"]
-        for op in shot["attributes"]["uploadOperations"]:
-            part = data[op["offset"]:op["offset"] + op["length"]]
-            rq = urllib.request.Request(op["url"], data=part, method=op["method"], headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
-            urllib.request.urlopen(rq, timeout=300).read()
-        api("PATCH", f"/v1/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
-            "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
-        for _ in range(120):
-            st = (api("GET", f"/v1/appScreenshots/{shot['id']}")["data"]["attributes"].get("assetDeliveryState") or {}).get("state")
-            if st in ("COMPLETE", "FAILED"): break
-            time.sleep(5)
-        print("صورة", name, st)
+    for DT, FOLDER in (("APP_IPHONE_67", "shots"), ("APP_IPAD_PRO_3GEN_129", "shots_ipad")):
+        files = sorted(glob.glob(os.path.join(HERE, FOLDER, "*.png")))
+        if not files: continue
+        sets = api("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")
+        have = {x["attributes"]["screenshotDisplayType"]: x for x in sets["data"]}
+        if DT in have:
+            api("DELETE", f"/v1/appScreenshotSets/{have[DT]['id']}")
+        sid = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": DT},
+            "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]["id"]
+        for f in files:
+            data = open(f, "rb").read(); name = f"childreads-{FOLDER}-" + os.path.basename(f)
+            shot = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": name, "fileSize": len(data)},
+                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}}}})["data"]
+            for op in shot["attributes"]["uploadOperations"]:
+                part = data[op["offset"]:op["offset"] + op["length"]]
+                rq = urllib.request.Request(op["url"], data=part, method=op["method"], headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+                urllib.request.urlopen(rq, timeout=300).read()
+            api("PATCH", f"/v1/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
+                "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+            for _ in range(120):
+                st = (api("GET", f"/v1/appScreenshots/{shot['id']}")["data"]["attributes"].get("assetDeliveryState") or {}).get("state")
+                if st in ("COMPLETE", "FAILED"): break
+                time.sleep(5)
+            print("صورة", name, st)
 
-WN = "مقدمة متحركة لقصتي الفكرة الشقية وعلي في مستشفى جابر بصوت دافئ، وجولة تعريف عند أول فتح، وإعدادات لحجم النص والتباين العالي وتقليل الحركة، مع مشاركة التطبيق وتقييمه وإرسال الملاحظات، وأزرار وعناوين أنسب لشاشة الهاتف."
+WN = "يعمل التطبيق الآن على الآيباد بصفحات تملأ الشاشة وبطاقات أكبر تناسب الأطفال في الوضعين الطولي والعرضي، مع غلاف جديد لقصة علي يظهر فيه مستشفى جابر الأحمد."
 for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
     api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": WN}}}, ok_fail=True)
 print("ما الجديد حُدّث")
