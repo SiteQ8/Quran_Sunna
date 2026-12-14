@@ -339,3 +339,34 @@ html.in-app .get{display:none!important}
   .wrap{padding:0 14px}
   .stories,.steps,.cast,.playgrid,.gal,.tips,.prints{gap:10px}
 }
+/* الآيباد: أيقونات وشخصيات وصفحات تلوين أكبر */
+@media (min-width:768px) and (pointer:coarse){
+  .top .wrap{height:64px}
+  .brand img{width:50px;height:50px}.brand b{font-size:23px}
+  .iconbtn{width:48px;height:48px;border-radius:16px;font-size:23px}
+  .nav a{font-size:13px;min-width:84px;padding:6px 12px}.nav a span{font-size:30px}
+  .sec-h .dot{width:50px;height:50px;border-radius:15px;font-size:25px}
+  .sec-h h2{font-size:calc(27px*var(--fs,1))}
+  .cc img{max-height:190px}.cc h4{font-size:calc(20px*var(--fs,1))}
+  .jump a{font-size:16px;padding:10px 18px}
+  .prints{grid-template-columns:1fr 1fr}
+  .person .av{width:54px;height:54px;font-size:26px}
+  .step .thumb{width:84px}.step .thumb.w{width:150px}
+  .scard .num{font-size:14px;padding:5px 13px}
+}
+@media (min-width:768px) and (pointer:coarse){
+  .cols{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;overflow:visible}
+  .cols a{width:auto!important;flex:none}
+  .cols img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain}
+  .cols b{font-size:16px}
+}
+@media (min-width:768px) and (pointer:coarse){
+  .step .ic{width:72px;height:72px;border-radius:20px;font-size:36px}
+  .step .n{font-size:15px;padding:3px 12px}
+  .jump a{font-size:17px}
+  .btn{font-size:calc(17px*var(--fs,1))}
+  .app-get .ic{width:60px;height:60px;border-radius:15px}
+  .app-get .stores img,.app-get .soon{height:48px;width:144px}
+  .intro .play span,.vid .play span{transform:scale(1.25)}
+  .intro .lbl{font-size:15px;padding:8px 14px}
+}
