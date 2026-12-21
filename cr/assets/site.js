@@ -72,7 +72,7 @@ if(book){const N=+book.dataset.pages,dir=book.dataset.dir,vk=book.dataset.voice;
 
 // مسابقة القصة
 $$(".squiz").forEach(box=>{let Q;try{Q=JSON.parse($("script",box).textContent)}catch(e){return}let k=0,score=0,busy=false;const body=$(".sq-body",box);
-  const draw=()=>{if(k>=Q.length){body.innerHTML=`<div class="sq-end"><div class="big">🏆</div><h3>أحسنت! جمعت ${AR(score)} من ${AR(Q.length)} نجوم</h3><button class="btn" type="button">🔄 العب مرة أخرى</button></div>`;voice("quiz_win");$("button",body).onclick=()=>{k=0;score=0;draw()};return}
+  const draw=()=>{if(k>=Q.length){body.innerHTML=`<div class="sq-end"><div class="big">🏆</div><h3>أحسنت! جمعت ${AR(score)} من ${AR(Q.length)} نجوم</h3><button class="btn" type="button">🔄 العب مرة أخرى</button></div>`;voice("squiz_win");$("button",body).onclick=()=>{k=0;score=0;draw()};return}
     const q=Q[k];busy=false;
     body.innerHTML=`<div class="sq-top"><span class="sq-n">السؤال ${AR(k+1)} من ${AR(Q.length)}</span><span class="sq-stars">${"⭐".repeat(score)||"&nbsp;"}</span></div>${q.img?`<img class="sq-img" src="${q.img}" alt="">`:""}<h3 class="sq-q">${q.q}</h3><div class="sq-opts">${q.o.map((t,n)=>`<button type="button" data-n="${n}">${t}</button>`).join("")}</div>`;
     $(".sq-opts",body).onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;

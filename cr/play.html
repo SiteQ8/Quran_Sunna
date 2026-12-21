@@ -335,7 +335,7 @@ input[type=text]{padding:10px;font-size:16px}
     <div class="bpick" id="bPick"><button data-b="sun" class="on"><img src="assets/cast/sun.webp" alt=""><span>صديقة الشمس</span></button><button data-b="fish"><img src="assets/cast/fishers.webp" alt=""><span>صيادان في رحلة الأعداد</span></button><button data-b="ali"><img src="assets/cast/ali.webp" alt=""><span>علي في مستشفى جابر</span></button></div>
     <div class="book" id="book"><img id="bookImg" alt=""></div>
     <div class="readme" id="bRead"><button class="btn blue" id="bListen">🔊 اسمعوا الصفحة</button><label class="auto"><input type="checkbox" id="bAuto"> اقلبوا الصفحات وحدها</label></div>
-    <div class="bnav"><button class="btn light" id="bPrev">→ السابقة</button><span id="bNum"></span><button class="btn" id="bNext">التالية ←</button></div>
+    <div class="bnav"><button class="btn light" id="bPrev">→ السابق</button><span id="bNum"></span><button class="btn" id="bNext">التالي ←</button></div>
     <div class="dots" id="bDots"></div>
     <p id="bBy" style="margin:10px 0 0;font-size:13px;color:var(--ink2);font-weight:700;text-align:center"></p>
   </div>
@@ -511,7 +511,7 @@ $("#fYes").onclick=()=>answer(true);$("#fNo").onclick=()=>answer(false);
 /* counting with the fishermen */
 const CNT=["🐟","🐬","☁️","🌸","🦪","⛵","🐚","⭐"];let cS=0,cR=0,cN=0,cBusy=false;
 function newCount(){hush();cS=0;cR=0;$("#cScore").textContent="⭐ ٠";nextCount()}
-function nextCount(){if(cR++>=6){win("رائع! أنت بطل العدّ 🔢","quiz_win");$("#cItems").textContent="🏆";replay($("#cOpts"),newCount);$("#cOpts").onclick=null;return}cBusy=false;
+function nextCount(){if(cR++>=6){win("رائع! أنت بطل العدّ 🔢","squiz_win");$("#cItems").textContent="🏆";replay($("#cOpts"),newCount);$("#cOpts").onclick=null;return}cBusy=false;
   let n;do{n=1+(Math.random()*10|0)}while(n===cN);cN=n;const e=CNT[Math.random()*CNT.length|0];
   $("#cItems").innerHTML=Array.from({length:n},(_,i)=>`<span style="animation-delay:${i*60}ms">${e}</span>`).join("");$("#cItems").setAttribute("aria-label",AR(n));
   const set=new Set([n]);while(set.size<3){const m=1+(Math.random()*10|0);set.add(m)}
@@ -524,7 +524,7 @@ $("#cItems").onclick=()=>{hush();say("g_count")};
 /* seasons with the sun and the sunflower */
 const SEAS=[{k:"summer",n:"الصيف",v:"s_summer"},{k:"autumn",n:"الخريف",v:"s_autumn"},{k:"winter",n:"الشتاء",v:"s_winter"},{k:"spring",n:"الربيع",v:"s_spring"}];let sDeck=[],sS=0,sCur=null,sBusy=false;
 function newSeasons(){hush();sS=0;$("#sScore").textContent="⭐ ٠";sDeck=shuffle([...SEAS]);nextSeason(true)}
-function nextSeason(first){if(!sDeck.length){win("أحسنت! تعرف فصول السنة كلها 🌞","quiz_win");sCur=null;$("#sQ").textContent="أحسنت 🌻";replay($("#sOpts"),newSeasons);$("#sOpts").onclick=null;return}sBusy=false;
+function nextSeason(first){if(!sDeck.length){win("أحسنت! تعرف فصول السنة كلها 🌞","squiz_win");sCur=null;$("#sQ").textContent="أحسنت 🌻";replay($("#sOpts"),newSeasons);$("#sOpts").onclick=null;return}sBusy=false;
   sCur=sDeck.pop();$("#sQ").textContent=`أين فصل ${sCur.n}؟ 🔊`;if(!first)say(sCur.v);
   $("#sOpts").innerHTML=shuffle([...SEAS]).map(x=>`<button data-k="${x.k}" aria-label="فصل ${x.n}"><img src="assets/art/season-${x.k}.webp" alt=""></button>`).join("");
   $("#sOpts").onclick=ev=>{const b=ev.target.closest("button");if(!b||sBusy)return;

@@ -25,7 +25,7 @@
     "index.html":async()=>{await wait(3500);await scroll(500);await wait(800);await scroll(1100);await wait(800);await scroll(0);await tap('a.scard[href="idea.html"]');go("idea.html","idea")},
     "idea.html":async()=>{await wait(2500);await tap('.cc[data-voice="idea"]');await wait(3500);await tap('.cc[data-voice="baker"]');await wait(3500);
       await tap('.step[data-v="idea-show"]');await wait(7000);await tap('.sheet .x');await wait(800);await scroll((document.getElementById('appScroll')||document.body).scrollHeight*0.55);await wait(1500);go("ali.html","ali")},
-    "ali.html":async()=>{await wait(2500);await tap('.cc[data-voice="lamaa"]');await wait(3500);const nx=[...document.querySelectorAll("#book button")].find(b=>b.textContent.includes("التالية"));
+    "ali.html":async()=>{await wait(2500);await tap('.cc[data-voice="lamaa"]');await wait(3500);const nx=[...document.querySelectorAll("#book button")].find(b=>b.textContent.includes("التالي"));
       if(nx){await tap(nx);await wait(1500);await tap(nx);await wait(1500)}go("play.html#games","play")},
     "play.html":async()=>{await wait(3500);await tap('.gcard[data-g="mem"]');await wait(4500);const c=document.querySelectorAll(".mc");if(c[0]){await tap(c[0]);await wait(700);await tap(c[1]);await wait(2000)}
       await tap('#g-mem [data-back]');await wait(1500);await tap('.gcard[data-g="food"]');await wait(6500);await tap('#fYes');await wait(4000);await tap('#g-food [data-back]');await wait(1200);
