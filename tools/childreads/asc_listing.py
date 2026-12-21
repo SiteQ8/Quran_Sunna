@@ -4,7 +4,7 @@ import jwt
 
 API = "https://api.appstoreconnect.apple.com"
 BUNDLE = "com.eworldq8.childreads"
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 REPLACE_SHOTS = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 _k = os.environ["ASC_KEY_P8"].strip()
@@ -101,7 +101,7 @@ for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations"
     a = {"description": T["description"], "keywords": T["keywords"], "promotionalText": T["promo"],
          "supportUrl": T["site"], "marketingUrl": T["site"]}
     api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": a}}, ok_fail=True)
-    api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": "يعمل التطبيق الآن على الآيباد بمقاسات أكبر تناسب الأطفال في الوضعين الطولي والعرضي، مع غلاف جديد لقصة علي يظهر فيه مستشفى جابر الأحمد."}}}, ok_fail=True)
+    api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": "قصتان جديدتان بصوت طفل: صديقة الشمس مع فصول السنة، وصيادان في رحلة الأعداد نعدّ فيها من واحد إلى عشرة، مع مسابقة لكل قصة وشخصيات جديدة وصفحات تلوين ولعبتين جديدتين، ومكتبة تقرأ القصص للأطفال."}}}, ok_fail=True)
     print("النصوص", loc["attributes"]["locale"])
     # الصور: الآيفون ثم الآيباد
     for DT, FOLDER in (("APP_IPHONE_67", "shots"), ("APP_IPAD_PRO_3GEN_129", "shots_ipad")):

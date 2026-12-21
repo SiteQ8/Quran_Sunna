@@ -53,7 +53,7 @@ def replace_shots(loc):
                 time.sleep(5)
             print("صورة", name, st)
 
-WN = "يعمل التطبيق الآن على الآيباد بصفحات تملأ الشاشة وبطاقات أكبر تناسب الأطفال في الوضعين الطولي والعرضي، مع غلاف جديد لقصة علي يظهر فيه مستشفى جابر الأحمد."
+WN = "قصتان جديدتان بصوت طفل: صديقة الشمس مع فصول السنة، وصيادان في رحلة الأعداد نعدّ فيها من واحد إلى عشرة، مع مسابقة لكل قصة وشخصيات جديدة وصفحات تلوين ولعبتين جديدتين، ومكتبة تقرأ القصص للأطفال."
 for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
     api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": WN}}}, ok_fail=True)
 print("ما الجديد حُدّث")
