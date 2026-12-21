@@ -87,6 +87,23 @@ h1,h2,h3,h4{font-family:Cairo,Tajawal,sans-serif;margin:0;line-height:1.35}
 .pz button.sel{outline:4px solid var(--coral);transform:scale(.94)}
 .pz.done{gap:0}.pz.done button{border-radius:0}
 
+.cnt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:150px;align-content:center;background:#E8F6FF;border-radius:22px;padding:14px;margin-bottom:12px;font-size:44px;line-height:1}
+.cnt span{animation:pop .35s both}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nums button{border:0;border-radius:20px;padding:12px 0;font:900 40px Cairo;background:#fff;box-shadow:var(--shadow);cursor:pointer;color:var(--ink)}
+.nums button.good{background:#C9F0B4}.nums button.bad{background:#FFD0C7;animation:shake .4s}
+.seas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seas button{border:4px solid transparent;border-radius:20px;padding:0;overflow:hidden;background:#fff;box-shadow:var(--shadow);cursor:pointer;aspect-ratio:16/10}
+.seas img{width:100%;height:100%;object-fit:cover;display:block}
+.seas button.good{border-color:#5DBB3F}.seas button.bad{border-color:#F2785A;animation:shake .4s}
+.chooser button.wide{width:112px}
+.bpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.bpick button{border:3px solid transparent;border-radius:18px;background:#FFF8EA;padding:6px 4px;cursor:pointer;display:grid;justify-items:center;gap:2px;font:800 13px Cairo;color:var(--ink);box-shadow:var(--shadow)}
+.bpick button.on{border-color:var(--coral);background:#fff}
+.bpick img{height:52px;width:auto;object-fit:contain}
+.readme{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px}
+.readme .auto{font:800 15px Cairo;display:flex;align-items:center;gap:6px;cursor:pointer}
+.readme input{width:22px;height:22px;accent-color:var(--coral)}
 /* canvases */
 .cwrap{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow);overflow:hidden;touch-action:none}
 .cwrap canvas{display:block;width:100%;height:auto;touch-action:none}
@@ -232,6 +249,8 @@ input[type=text]{padding:10px;font-size:16px}
       <button class="gcard" data-g="quiz" style="background:#DDF0FF"><img src="assets/cast/lamaa.webp" alt=""><h4>من أنا؟</h4><p>تعرّف على الشخصية</p></button>
       <button class="gcard" data-g="puz" style="background:#FFE4D2"><img src="assets/cast/germs.webp" alt=""><h4>ركّب الصورة</h4><p>رتّب قطع صورة من القصة</p></button>
       <button class="gcard" data-g="food" style="background:#E6F7DA"><img src="assets/cast/ali.webp" alt=""><h4>طبق علي الصحي</h4><p>اختر الطعام الذي يقوّي الجسم</p></button>
+      <button class="gcard" data-g="count" style="background:#DDF4FF"><img src="assets/cast/fishers.webp" alt=""><h4>عُدّ مع الصيادين</h4><p>كم تشاهد؟ اختر الرقم الصحيح</p></button>
+      <button class="gcard" data-g="seasons" style="background:#FFF3C4"><img src="assets/cast/sun.webp" alt=""><h4>فصول السنة</h4><p>مع الشمس وصديقتها الزهرة</p></button>
     </div>
   </div>
 
@@ -264,6 +283,22 @@ input[type=text]{padding:10px;font-size:16px}
       <div class="plate"><span>طبق علي</span><div id="fPlate"></div></div>
     </div>
   </div>
+  <div class="stage" id="g-count">
+    <div class="row" style="justify-content:space-between;margin:10px 0"><button class="btn light" data-back>→ رجوع</button><span class="score" id="cScore">⭐ ٠</span></div>
+    <div class="card" style="text-align:center">
+      <h3 style="margin-bottom:8px">كم تشاهد؟ 🔊</h3>
+      <div class="cnt" id="cItems" role="img"></div>
+      <div class="nums" id="cOpts"></div>
+    </div>
+  </div>
+
+  <div class="stage" id="g-seasons">
+    <div class="row" style="justify-content:space-between;margin:10px 0"><button class="btn light" data-back>→ رجوع</button><span class="score" id="sScore">⭐ ٠</span></div>
+    <div class="card" style="text-align:center">
+      <h3 style="margin-bottom:10px" id="sQ">أين فصل الصيف؟ 🔊</h3>
+      <div class="seas" id="sOpts"></div>
+    </div>
+  </div>
 </section>
 
 <!-- COLORING -->
@@ -277,7 +312,7 @@ input[type=text]{padding:10px;font-size:16px}
     <button id="colUndo">↩️ تراجع</button><button id="colClear">🗑️ مسح</button><button id="colSave">💾 حفظ</button>
   </div>
   <div class="card" style="margin-top:14px">
-    <div class="bookcard"><img src="assets/coloring/kids-1.png" alt=""><div><h3>اطبع كتاب التلوين</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">كل الصفحات في ملف واحد جاهز للطباعة</p><a class="btn ink" href="assets/coloring/coloring-book.pdf" download>⬇️ تحميل PDF</a></div></div>
+    <div class="bookcard"><img src="assets/coloring/kids-1.png" alt=""><div><h3>اطبع كتاب التلوين</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">كل الصفحات في ملف واحد جاهز للطباعة</p><span class="row" style="gap:6px"><a class="btn ink" href="assets/coloring/coloring-book.pdf" download>⬇️ الكتاب الأول</a><a class="btn ink" href="assets/coloring/sun-book.pdf" download>⬇️ صديقة الشمس</a><a class="btn ink" href="assets/coloring/fish-book.pdf" download>⬇️ الصيادان</a></span></div></div>
   </div>
 </section>
 
@@ -297,11 +332,12 @@ input[type=text]{padding:10px;font-size:16px}
 <section class="pane" id="p-books">
   <div class="h"><div class="i" style="background:#DDF0FF">📚</div><div><h2>مكتبة القصص</h2><small>اقرأ القصة صفحة صفحة</small></div></div>
   <div class="card">
-    <h3 style="margin-bottom:8px">علي في مستشفى جابر</h3>
-    <div class="book" id="book"><img id="bookImg" alt="صفحة من قصة علي في مستشفى جابر"></div>
+    <div class="bpick" id="bPick"><button data-b="sun" class="on"><img src="assets/cast/sun.webp" alt=""><span>صديقة الشمس</span></button><button data-b="fish"><img src="assets/cast/fishers.webp" alt=""><span>صيادان في رحلة الأعداد</span></button><button data-b="ali"><img src="assets/cast/ali.webp" alt=""><span>علي في مستشفى جابر</span></button></div>
+    <div class="book" id="book"><img id="bookImg" alt=""></div>
+    <div class="readme" id="bRead"><button class="btn blue" id="bListen">🔊 اسمعوا الصفحة</button><label class="auto"><input type="checkbox" id="bAuto"> اقلب الصفحات وحدها</label></div>
     <div class="bnav"><button class="btn light" id="bPrev">→ السابقة</button><span id="bNum"></span><button class="btn" id="bNext">التالية ←</button></div>
     <div class="dots" id="bDots"></div>
-    <p style="margin:10px 0 0;font-size:13px;color:var(--ink2);font-weight:700;text-align:center">تأليف منى المرشاد، وتصميم وإخراج شيماء الصومالي، وإعداد الفيديو المعلمة خلود العنزي</p>
+    <p id="bBy" style="margin:10px 0 0;font-size:13px;color:var(--ink2);font-weight:700;text-align:center"></p>
   </div>
   <div class="card bookcard">
     <img src="assets/cast/idea.webp" alt="" style="width:90px">
@@ -309,7 +345,7 @@ input[type=text]{padding:10px;font-size:16px}
   </div>
   <div class="card bookcard">
     <img src="assets/coloring/idea-1.png" alt="" style="width:90px;border-radius:12px">
-    <div><h3>كتاب التلوين</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">٨ صفحات من أصدقاء القصص</p><a class="btn ink" href="assets/coloring/coloring-book.pdf" download>حمّلوا الكتاب</a></div>
+    <div><h3>كتاب التلوين</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">صفحات من أصدقاء القصص الأربع</p><a class="btn ink" href="assets/coloring/coloring-book.pdf" download>حمّلوا الكتاب</a></div>
   </div>
 </section>
 
@@ -359,8 +395,7 @@ input[type=text]{padding:10px;font-size:16px}
 
 <nav class="nav" aria-label="التنقل"><ul>
   <li><a href="./"><span aria-hidden="true">🏠</span>الرئيسية</a></li>
-  <li><a href="idea.html"><span aria-hidden="true">💡</span>الفكرة الشقية</a></li>
-  <li><a href="ali.html"><span aria-hidden="true">🏥</span>علي</a></li>
+  <li><a href="stories.html"><span aria-hidden="true">📚</span>القصص</a></li>
   <li><a href="play.html" class="on" aria-current="page"><span aria-hidden="true">🎮</span>العب</a></li>
   <li><a href="family.html"><span aria-hidden="true">👨‍👩‍👧</span>الأهل</a></li>
 </ul></nav>
@@ -373,7 +408,7 @@ const ICO={sound:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" st
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const CH=[{k:"idea",n:"الفكرة الشقية",c:"#FFF0C2"},{k:"baker",n:"الخباز",c:"#FFE4D2"},{k:"tailor",n:"الخياط",c:"#E8F1FF"},{k:"ali",n:"علي",c:"#DDF0FF"},{k:"lamaa",n:"لمعة",c:"#D9F4FF"},{k:"germs",n:"الجراثيم",c:"#E6F7DA"}];
+const CH=[{k:"idea",n:"الفكرة الشقية",c:"#FFF0C2"},{k:"baker",n:"الخباز",c:"#FFE4D2"},{k:"tailor",n:"الخياط",c:"#E8F1FF"},{k:"ali",n:"علي",c:"#DDF0FF"},{k:"lamaa",n:"لمعة",c:"#D9F4FF"},{k:"germs",n:"الجراثيم",c:"#E6F7DA"},{k:"sun",n:"الشمس",c:"#FFF3C4"},{k:"flower",n:"الزهرة",c:"#FFF8D6"},{k:"birds",n:"العصافير",c:"#E8F1FF"},{k:"fishers",n:"الصيادان",c:"#DDF4FF"},{k:"dolphin",n:"الدلفين",c:"#D9F4FF"},{k:"pearl",n:"اللؤلؤة",c:"#FFF0E6"}];
 const img=k=>k==="hero"?"assets/logo.webp":`assets/cast/${k}.webp`;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -393,27 +428,27 @@ function replay(el,fn,label){el.innerHTML=`<button class="btn blue replay" type=
 const PRAISE=["wow","nice","great"];let prI=0;const praise=()=>say(PRAISE[prI++%PRAISE.length]);
 
 /* tabs */
-function openPane(p){if(typeof hush==="function")hush();$$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p));$$(".pane").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));if(p==="color")initColor();if(p==="draw")initDraw();if(p==="books")showPage(bookI);if(p==="acts")drawCert();({games:"g_hub",color:"col_intro",draw:"draw_intro",books:"book_intro"})[p]&&say(({games:"g_hub",color:"col_intro",draw:"draw_intro",books:"book_intro"})[p]);scrollTo({top:0})}
+function openPane(p){if(typeof hush==="function")hush();if(typeof stopRead==="function")stopRead();$$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p));$$(".pane").forEach(x=>x.classList.toggle("on",x.id==="p-"+p));if(p==="color")initColor();if(p==="draw")initDraw();if(p==="books")showPage(bookI);if(p==="acts")drawCert();({games:"g_hub",color:"col_intro",draw:"draw_intro",books:"book_intro"})[p]&&say(({games:"g_hub",color:"col_intro",draw:"draw_intro",books:"book_intro"})[p]);scrollTo({top:0})}
 $$(".tabs button").forEach(b=>b.onclick=()=>{openPane(b.dataset.p);history.replaceState(null,"","#"+b.dataset.p)});
 
 /* game stages */
 function stage(id){hush();$$("#p-games .stage").forEach(s=>s.classList.toggle("on",s.id==="g-"+id));scrollTo({top:0})}
-$$(".gcard").forEach(c=>c.onclick=()=>{const g=c.dataset.g;({mem:newMem,quiz:newQuiz,puz:newPuz,food:newFood})[g]();stage(g);hush();say("g_"+g);if(g==="quiz")say("who");if(g==="food"&&cur)say(cur[2])});
+$$(".gcard").forEach(c=>c.onclick=()=>{const g=c.dataset.g;({mem:newMem,quiz:newQuiz,puz:newPuz,food:newFood,count:newCount,seasons:newSeasons})[g]();stage(g);hush();say("g_"+g);if(g==="quiz")say("who");if(g==="seasons"&&sCur)say(sCur.v);if(g==="food"&&cur)say(cur[2])});
 $$("[data-back]").forEach(b=>b.onclick=()=>{hush();stage("hub");say("g_hub")});
 
 /* memory */
 let open=[],tries=0,matched=0;
-function newMem(){hush();const set=shuffle([...CH,...CH]);tries=matched=0;open=[];$("#memScore").textContent="المحاولات ٠";
+function newMem(){hush();const pick=shuffle([...CH]).slice(0,6),set=shuffle([...pick,...pick]);tries=matched=0;open=[];$("#memScore").textContent="المحاولات ٠";
   $("#mem").innerHTML=set.map(c=>`<div class="mc" data-k="${c.k}"><div class="back">⭐</div><div class="front" style="background:${c.c}"><img src="${img(c.k)}" alt="${c.n}"></div></div>`).join("")}
 $("#mem").onclick=e=>{const c=e.target.closest(".mc");if(!c||c.classList.contains("f")||open.length>1)return;c.classList.add("f");beep(520,.06);open.push(c);
   if(open.length===2){tries++;$("#memScore").textContent="المحاولات "+AR(tries);const[a,b]=open;
-    if(a.dataset.k===b.dataset.k){setTimeout(()=>{a.classList.add("ok");b.classList.add("ok");beep(880,.15);sparkle(a);sparkle(b);open=[];if(++matched===CH.length){hush();win("رائع! وجدت كل الأصدقاء 🎉","mem_win")}else{hush();say(a.dataset.k)}},350)}
+    if(a.dataset.k===b.dataset.k){setTimeout(()=>{a.classList.add("ok");b.classList.add("ok");beep(880,.15);sparkle(a);sparkle(b);open=[];if(++matched===6){hush();win("رائع! وجدت كل الأصدقاء 🎉","mem_win")}else{hush();say(a.dataset.k)}},350)}
     else setTimeout(()=>{a.classList.add("no");b.classList.add("no");setTimeout(()=>{a.classList.remove("f","no");b.classList.remove("f","no");open=[]},450)},650)}};
 $("#memNew").onclick=newMem;
 
 /* quiz */
 let qs=0,qDeck=[];
-function newQuiz(){hush();qs=0;$("#qScore").textContent="⭐ ٠";qDeck=shuffle([...CH]);nextQ()}
+function newQuiz(){hush();qs=0;$("#qScore").textContent="⭐ ٠";qDeck=shuffle([...CH]).slice(0,6);nextQ()}
 let qBusy=false;
 function nextQ(){if(!$("#g-quiz").classList.contains("on"))return;if(!qDeck.length){win("ممتاز! 🌟","quiz_win");$(".qimg").style.background="#FFF0C2";$("#qImg").src=img("hero");replay($("#qOpts"),newQuiz);$("#qOpts").onclick=null;return}qBusy=false;
   const c=qDeck.pop(),others=shuffle(CH.filter(x=>x.k!==c.k)).slice(0,2),opts=shuffle([c,...others]);
@@ -433,7 +468,7 @@ function after(p,fn){const g=gen;return p.then(()=>{if(g===gen)fn()})}
 function hush(){gen++;if(vc){vc.pause();vc.onended&&vc.onended()}chain=Promise.resolve();lastQ=""}
 
 /* puzzle */
-const PZ=["assets/book/ali/13.webp","assets/book/ali/30.webp","assets/book/ali/06.webp","assets/book/ali/34.webp"];let pzI=0,pzSel=null;
+const PZ=["assets/art/pz-sun.webp","assets/art/pz-fish.webp","assets/book/ali/13.webp","assets/art/pz-fish2.webp","assets/book/ali/30.webp","assets/book/ali/06.webp","assets/book/ali/34.webp"];let pzI=0,pzSel=null;
 function newPuz(){const src=PZ[pzI++%PZ.length];let order=shuffle([...Array(9).keys()]);while(order.every((v,i)=>v===i))order=shuffle(order);
   const el=$("#pz");el.classList.remove("done");el.innerHTML=order.map(p=>`<button data-p="${p}" style="background-image:url(${src});background-position:${(p%3)*50}% ${Math.floor(p/3)*50}%"></button>`).join("");pzSel=null;markPz()}
 $("#pz").onclick=e=>{const b=e.target.closest("button");if(!b||$("#pz").classList.contains("done"))return;
@@ -453,6 +488,30 @@ function answer(y){if(fBusy||!cur)return;fBusy=true;hush();let v;if(y===!!cur[1]
 $("#fItem").onclick=()=>{if(cur){hush();say(cur[2])}};
 $("#fYes").onclick=()=>answer(true);$("#fNo").onclick=()=>answer(false);
 
+/* counting with the fishermen */
+const CNT=["🐟","🐬","☁️","🌸","🦪","⛵","🐚","⭐"];let cS=0,cR=0,cN=0,cBusy=false;
+function newCount(){hush();cS=0;cR=0;$("#cScore").textContent="⭐ ٠";nextCount()}
+function nextCount(){if(cR++>=6){win("رائع! أنت بطل العدّ 🔢","quiz_win");$("#cItems").textContent="🏆";replay($("#cOpts"),newCount);$("#cOpts").onclick=null;return}cBusy=false;
+  let n;do{n=1+(Math.random()*10|0)}while(n===cN);cN=n;const e=CNT[Math.random()*CNT.length|0];
+  $("#cItems").innerHTML=Array.from({length:n},(_,i)=>`<span style="animation-delay:${i*60}ms">${e}</span>`).join("");$("#cItems").setAttribute("aria-label",AR(n));
+  const set=new Set([n]);while(set.size<3){const m=1+(Math.random()*10|0);set.add(m)}
+  $("#cOpts").innerHTML=shuffle([...set]).map(m=>`<button data-n="${m}">${AR(m)}</button>`).join("");
+  $("#cOpts").onclick=ev=>{const b=ev.target.closest("button");if(!b||cBusy)return;
+    if(+b.dataset.n===n){cBusy=true;hush();b.classList.add("good");cS++;$("#cScore").textContent="⭐ "+AR(cS);beep(880,.15);sparkle(b);praise();setTimeout(()=>{if(cBusy&&$("#g-count").classList.contains("on"))nextCount()},1300)}
+    else if(!b.classList.contains("bad")){b.classList.add("bad");say("try")}}}
+$("#cItems").onclick=()=>{hush();say("g_count")};
+
+/* seasons with the sun and the sunflower */
+const SEAS=[{k:"summer",n:"الصيف",v:"s_summer"},{k:"autumn",n:"الخريف",v:"s_autumn"},{k:"winter",n:"الشتاء",v:"s_winter"},{k:"spring",n:"الربيع",v:"s_spring"}];let sDeck=[],sS=0,sCur=null,sBusy=false;
+function newSeasons(){hush();sS=0;$("#sScore").textContent="⭐ ٠";sDeck=shuffle([...SEAS]);nextSeason(true)}
+function nextSeason(first){if(!sDeck.length){win("أحسنت! تعرف فصول السنة كلها 🌞","quiz_win");sCur=null;$("#sQ").textContent="أحسنت 🌻";replay($("#sOpts"),newSeasons);$("#sOpts").onclick=null;return}sBusy=false;
+  sCur=sDeck.pop();$("#sQ").textContent=`أين فصل ${sCur.n}؟ 🔊`;if(!first)say(sCur.v);
+  $("#sOpts").innerHTML=shuffle([...SEAS]).map(x=>`<button data-k="${x.k}" aria-label="فصل ${x.n}"><img src="assets/art/season-${x.k}.webp" alt=""></button>`).join("");
+  $("#sOpts").onclick=ev=>{const b=ev.target.closest("button");if(!b||sBusy)return;
+    if(b.dataset.k===sCur.k){sBusy=true;hush();b.classList.add("good");sS++;$("#sScore").textContent="⭐ "+AR(sS);beep(880,.15);sparkle(b);praise();setTimeout(()=>{if(sBusy&&$("#g-seasons").classList.contains("on"))nextSeason()},1400)}
+    else if(!b.classList.contains("bad")){b.classList.add("bad");say("try")}}}
+$("#sQ").onclick=()=>{if(sCur){hush();say(sCur.v)}};
+
 /* palettes */
 const CN=["أحمر","برتقالي","أصفر","أخضر فاتح","أخضر","سماوي","أزرق","بنفسجي","وردي","بني","خوخي","أبيض","رمادي","أسود"];
 const COLORS=["#E53935","#FB8C00","#FDD835","#7CB342","#2E7D32","#29B6F6","#1E88E5","#5E35B1","#EC407A","#8D6E63","#FFCCBC","#FFFFFF","#9E9E9E","#212121"];
@@ -461,29 +520,29 @@ function pos(cv,e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left
 function download(cv,name){cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},"image/png")}
 
 /* coloring */
-const PAGES=["idea-1","idea-2","idea-3","idea-4","ali-1","ali-2","ali-3","kids-1"];
+const PAGES=["idea-1","idea-2","idea-3","idea-4","ali-1","ali-2","ali-3","kids-1","sun-1","sun-2","sun-3","sun-4","sun-5","sun-6","sun-7","sun-8","fish-1","fish-2","fish-3","fish-4","fish-5","fish-6","fish-7","fish-8","fish-9","fish-10"];let CW=900,CH2=1200;const isWide=p=>/^(sun|fish)-/.test(p);
 let colInit=false,ccv,cctx,lcv,lctx,lineMask,colColor=COLORS[0],colTool="fill",colHist=[],curPage;
 function initColor(){if(colInit)return;colInit=true;ccv=$("#colCanvas");cctx=ccv.getContext("2d",{willReadFrequently:true});lcv=$("#colLines");lctx=lcv.getContext("2d");
-  $("#colPages").innerHTML=PAGES.map((p,i)=>`<button data-p="${p}" class="${i?"":"on"}"><img src="assets/coloring/${p}.png" alt=""></button>`).join("");
+  $("#colPages").innerHTML=PAGES.map((p,i)=>`<button data-p="${p}" class="${i?"":"on"}${isWide(p)?" wide":""}"><img src="assets/coloring/${p}.png" alt=""></button>`).join("");
   $("#colPages").onclick=e=>{const b=e.target.closest("button");if(!b)return;$$("#colPages button").forEach(x=>x.classList.toggle("on",x===b));loadPage(b.dataset.p)};
   palette($("#colPal"),c=>colColor=c);
   $$("[data-ct]").forEach(b=>b.onclick=()=>{$$("[data-ct]").forEach(x=>x.classList.toggle("on",x===b));colTool=b.dataset.ct});
   $("#colUndo").onclick=()=>{if(colHist.length)cctx.putImageData(colHist.pop(),0,0)};
-  $("#colClear").onclick=()=>{pushCol();cctx.fillStyle="#fff";cctx.fillRect(0,0,900,1200)};
-  $("#colSave").onclick=()=>{const t=document.createElement("canvas");t.width=900;t.height=1200;const x=t.getContext("2d");x.drawImage(ccv,0,0);x.drawImage(lcv,0,0);download(t,"تلويني.png");win("حُفظ تلوينك 🎨","col_saved")};
+  $("#colClear").onclick=()=>{pushCol();cctx.fillStyle="#fff";cctx.fillRect(0,0,CW,CH2)};
+  $("#colSave").onclick=()=>{const t=document.createElement("canvas");t.width=CW;t.height=CH2;const x=t.getContext("2d");x.drawImage(ccv,0,0);x.drawImage(lcv,0,0);download(t,"تلويني.png");win("حُفظ تلوينك 🎨","col_saved")};
   let drawing=false,last;
   ccv.addEventListener("pointerdown",e=>{const p=pos(ccv,e);if(colTool==="fill"){pushCol();fill(p.x|0,p.y|0,colColor);beep(700,.05)}else{pushCol();drawing=true;last=p;dot(p)}});
   ccv.addEventListener("pointermove",e=>{if(!drawing)return;const p=pos(ccv,e);cctx.lineCap="round";cctx.lineWidth=colTool==="erase"?40:22;cctx.strokeStyle=colTool==="erase"?"#fff":colColor;cctx.beginPath();cctx.moveTo(last.x,last.y);cctx.lineTo(p.x,p.y);cctx.stroke();last=p});
   addEventListener("pointerup",()=>drawing=false);
   function dot(p){cctx.fillStyle=colTool==="erase"?"#fff":colColor;cctx.beginPath();cctx.arc(p.x,p.y,colTool==="erase"?20:11,0,7);cctx.fill()}
-  const want=new URLSearchParams(location.search).get("p");const start=PAGES.includes(want)?want:PAGES[0];$$("#colPages button").forEach(x=>x.classList.toggle("on",x.dataset.p===start));loadPage(start)}
-function pushCol(){colHist.push(cctx.getImageData(0,0,900,1200));if(colHist.length>15)colHist.shift()}
-function loadPage(p){curPage=p;const im=new Image();im.onload=()=>{cctx.fillStyle="#fff";cctx.fillRect(0,0,900,1200);
-  const t=document.createElement("canvas");t.width=900;t.height=1200;const x=t.getContext("2d");x.drawImage(im,0,0,900,1200);const d=x.getImageData(0,0,900,1200);
-  lineMask=new Uint8Array(900*1200);const out=lctx.createImageData(900,1200);
+  const want=new URLSearchParams(location.search).get("p");const start=PAGES.includes(want)?want:PAGES[0];$$("#colPages button").forEach(x=>x.classList.toggle("on",x.dataset.p===start));const sb=$(`#colPages button[data-p="${start}"]`);if(sb)sb.scrollIntoView({inline:"center",block:"nearest"});loadPage(start)}
+function pushCol(){colHist.push(cctx.getImageData(0,0,CW,CH2));if(colHist.length>15)colHist.shift()}
+function loadPage(p){curPage=p;const im=new Image();im.onload=()=>{CW=isWide(p)?1200:900;CH2=isWide(p)?675:1200;if(ccv.width!==CW||ccv.height!==CH2){ccv.width=lcv.width=CW;ccv.height=lcv.height=CH2}cctx.fillStyle="#fff";cctx.fillRect(0,0,CW,CH2);
+  const t=document.createElement("canvas");t.width=CW;t.height=CH2;const x=t.getContext("2d");x.drawImage(im,0,0,CW,CH2);const d=x.getImageData(0,0,CW,CH2);
+  lineMask=new Uint8Array(CW*CH2);const out=lctx.createImageData(CW,CH2);
   for(let i=0;i<lineMask.length;i++){const v=d.data[i*4];if(v<128){lineMask[i]=1;out.data[i*4+3]=255}}
   lctx.putImageData(out,0,0);colHist=[]};im.src=`assets/coloring/${p}.png`}
-function fill(x,y,hex){if(lineMask[y*900+x]){let f=null;for(let r=2;r<=24&&!f;r+=2)for(let a=0;a<16&&!f;a++){const xx=Math.round(x+r*Math.cos(a*Math.PI/8)),yy=Math.round(y+r*Math.sin(a*Math.PI/8));if(xx>=0&&yy>=0&&xx<900&&yy<1200&&!lineMask[yy*900+xx])f=[xx,yy]}if(!f)return;x=f[0];y=f[1]}const W=900,H=1200,id=cctx.getImageData(0,0,W,H),d=id.data;
+function fill(x,y,hex){if(lineMask[y*CW+x]){let f=null;for(let r=2;r<=24&&!f;r+=2)for(let a=0;a<16&&!f;a++){const xx=Math.round(x+r*Math.cos(a*Math.PI/8)),yy=Math.round(y+r*Math.sin(a*Math.PI/8));if(xx>=0&&yy>=0&&xx<CW&&yy<CH2&&!lineMask[yy*CW+xx])f=[xx,yy]}if(!f)return;x=f[0];y=f[1]}const W=CW,H=CH2,id=cctx.getImageData(0,0,W,H),d=id.data;
   const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
   const seen=new Uint8Array(W*H),st=[x,y];
   while(st.length){const yy=st.pop(),xx=st.pop();let lx=xx;while(lx>0&&!lineMask[yy*W+lx-1]&&!seen[yy*W+lx-1])lx--;let rx=xx;while(rx<W-1&&!lineMask[yy*W+rx+1]&&!seen[yy*W+rx+1])rx++;
@@ -511,12 +570,20 @@ function seg(a,b){dctx.lineCap=dctx.lineJoin="round";dctx.lineWidth=drTool==="bi
 function pushDr(){drHist.push(dctx.getImageData(0,0,900,1100));if(drHist.length>15)drHist.shift()}
 
 /* book */
-const BOOK=36;let bookI=0;
-$("#bDots").innerHTML=Array.from({length:BOOK},()=>"<i></i>").join("");
-function showPage(i){bookI=Math.max(0,Math.min(BOOK-1,i));const im=$("#bookImg");im.src=`assets/book/ali/${String(bookI+1).padStart(2,"0")}.webp`;im.style.animation="none";void im.offsetWidth;im.style.animation="";
+const BOOKS={sun:{n:11,v:1,t:"صديقة الشمس",by:"تأليف وإخراج أ. مريم علي الحربي، والتدقيق اللغوي أ. يوسف سالم حسين، وتحرير القصة أ. ناصر الدوسري وأ. شيماء القلاف، والتحريك وتطوير الموقع والتطبيق الأستاذة خلود غازي العنزي"},
+ fish:{n:12,v:1,t:"صيادان في رحلة الأعداد",by:"تأليف ناصر الدوسري، وإخراج خيرية طارش، وتحرير القصة أ. ناصر الدوسري وأ. شيماء القلاف، والتدقيق اللغوي أ. يوسف سالم حسين، والتحريك وتطوير الموقع والتطبيق الأستاذة خلود غازي العنزي"},
+ ali:{n:36,v:0,t:"علي في مستشفى جابر",by:"تأليف منى المرشاد، وتصميم وإخراج شيماء الصومالي، وإعداد الفيديو المعلمة خلود العنزي"}};
+let bk="sun",BOOK=11,bookI=0,bAudio=null;const pad=n=>String(n).padStart(2,"0");
+function stopRead(){if(bAudio){bAudio.onended=null;bAudio.pause();bAudio=null}}
+function readPage(){stopRead();if(muted||!BOOKS[bk].v)return;hush();const a=new Audio(`assets/voice/read/${bk}${pad(bookI+1)}.mp3`);bAudio=a;a.onended=()=>{bAudio=null;if($("#bAuto").checked&&bookI<BOOK-1&&$("#p-books").classList.contains("on"))setTimeout(()=>{if($("#bAuto").checked){showPage(bookI+1);readPage()}},700)};a.play().catch(()=>{})}
+function pickBook(k){stopRead();bk=k;BOOK=BOOKS[k].n;bookI=0;showPage.ended=0;$("#bDots").innerHTML=Array.from({length:BOOK},()=>"<i></i>").join("");$("#bBy").textContent=BOOKS[k].by;$("#bRead").hidden=!BOOKS[k].v;$("#bookImg").alt="صفحة من قصة "+BOOKS[k].t;$$("#bPick button").forEach(b=>b.classList.toggle("on",b.dataset.b===k));showPage(0)}
+$("#bPick").onclick=e=>{const b=e.target.closest("button");if(b)pickBook(b.dataset.b)};
+$("#bListen").onclick=readPage;$("#bAuto").onchange=()=>{if($("#bAuto").checked)readPage();else stopRead()};
+function showPage(i){bookI=Math.max(0,Math.min(BOOK-1,i));const im=$("#bookImg");im.src=`assets/book/${bk}/${pad(bookI+1)}.webp`;im.style.animation="none";void im.offsetWidth;im.style.animation="";
   $("#bNum").textContent=`صفحة ${AR(bookI+1)} من ${AR(BOOK)}`;$$("#bDots i").forEach((d,k)=>d.classList.toggle("on",k===bookI));
-  const pre=new Image();pre.src=`assets/book/ali/${String(Math.min(BOOK,bookI+2)).padStart(2,"0")}.webp`;$("#bPrev").disabled=bookI===0;$("#bNext").disabled=bookI===BOOK-1;if(bookI===BOOK-1&&!showPage.ended){showPage.ended=1;win("النهاية 📖")}}
-$("#bNext").onclick=()=>{showPage(bookI+1);beep(600,.05)};$("#bPrev").onclick=()=>showPage(bookI-1);
+  const pre=new Image();pre.src=`assets/book/${bk}/${pad(Math.min(BOOK,bookI+2))}.webp`;$("#bPrev").disabled=bookI===0;$("#bNext").disabled=bookI===BOOK-1;if(bookI===BOOK-1&&!showPage.ended&&!$("#bAuto").checked){showPage.ended=1;win("النهاية 📖")}}
+pickBook(new URLSearchParams(location.search).get("b")in BOOKS?new URLSearchParams(location.search).get("b"):"sun");
+$("#bNext").onclick=()=>{showPage(bookI+1);beep(600,.05);if(bAudio)readPage()};$("#bPrev").onclick=()=>{showPage(bookI-1);if(bAudio)readPage()};
 let sx=null,sy=null;$("#book").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 $("#book").addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))showPage(bookI+(dx>0?1:-1));sx=null});
 

@@ -6,7 +6,7 @@ WWW = APP / "www"
 if WWW.exists():
     shutil.rmtree(WWW)
 WWW.mkdir()
-for name in ["index.html", "idea.html", "ali.html", "play.html", "family.html", "privacy.html"]:
+for name in ["index.html", "idea.html", "ali.html", "sun.html", "fish.html", "stories.html", "play.html", "family.html", "privacy.html"]:
     shutil.copy(SITE / name, WWW / name)
 shutil.copytree(SITE / "assets", WWW / "assets")
 shutil.copy(APP / "web" / "app.js", WWW / "assets" / "app.js")

@@ -56,15 +56,29 @@ $$(".rv").forEach(el=>io.observe(el));
 
 // book reader
 const book=$("#book");
-if(book){const N=+book.dataset.pages,dir=book.dataset.dir;let i=0;const im=$("img",book);
+if(book){const N=+book.dataset.pages,dir=book.dataset.dir,vk=book.dataset.voice;let i=0;const im=$("img",book),auto=$("#bAuto");
   $("#bDots").innerHTML=Array.from({length:N},()=>"<i></i>").join("");
-  const show=k=>{i=Math.max(0,Math.min(N-1,k));im.src=`${dir}/${String(i+1).padStart(2,"0")}.webp`;im.style.animation="none";void im.offsetWidth;im.style.animation="";
+  const pad=n=>String(n).padStart(2,"0");
+  const read=()=>{if(!vk||muted)return;voice(`read/${vk}${pad(i+1)}`);if(cur)cur.onended=()=>{if(auto&&auto.checked&&i<N-1)setTimeout(()=>{if(auto.checked){show(i+1);read()}},700)}};
+  const show=k=>{i=Math.max(0,Math.min(N-1,k));im.src=`${dir}/${pad(i+1)}.webp`;im.style.animation="none";void im.offsetWidth;im.style.animation="";
     $("#bNum").textContent=`صفحة ${AR(i+1)} من ${AR(N)}`;$$("#bDots i").forEach((d,k)=>d.classList.toggle("on",k===i));
-    new Image().src=`${dir}/${String(Math.min(N,i+2)).padStart(2,"0")}.webp`;$("#bPrev").disabled=i===0;$("#bNext").disabled=i===N-1};
-  $("#bNext").onclick=()=>show(i+1);$("#bPrev").onclick=()=>show(i-1);
+    new Image().src=`${dir}/${pad(Math.min(N,i+2))}.webp`;$("#bPrev").disabled=i===0;$("#bNext").disabled=i===N-1};
+  const go=d=>{const playing=cur&&!cur.paused&&vk;show(i+d);if(playing||(auto&&auto.checked))read()};
+  $("#bNext").onclick=()=>go(1);$("#bPrev").onclick=()=>go(-1);
+  const L=$("#bListen");if(L)L.onclick=read;if(auto)auto.onchange=()=>{if(auto.checked)read();else if(cur)cur.pause()};
   let sx=null,sy=null;book.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  book.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))show(i+(dx>0?1:-1));sx=null});
+  book.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))go(dx>0?1:-1);sx=null});
   show(0)}
+
+// مسابقة القصة
+$$(".squiz").forEach(box=>{let Q;try{Q=JSON.parse($("script",box).textContent)}catch(e){return}let k=0,score=0,busy=false;const body=$(".sq-body",box);
+  const draw=()=>{if(k>=Q.length){body.innerHTML=`<div class="sq-end"><div class="big">🏆</div><h3>أحسنت! جمعت ${AR(score)} من ${AR(Q.length)} نجوم</h3><button class="btn" type="button">🔄 العب مرة أخرى</button></div>`;voice("quiz_win");$("button",body).onclick=()=>{k=0;score=0;draw()};return}
+    const q=Q[k];busy=false;
+    body.innerHTML=`<div class="sq-top"><span class="sq-n">السؤال ${AR(k+1)} من ${AR(Q.length)}</span><span class="sq-stars">${"⭐".repeat(score)||"&nbsp;"}</span></div>${q.img?`<img class="sq-img" src="${q.img}" alt="">`:""}<h3 class="sq-q">${q.q}</h3><div class="sq-opts">${q.o.map((t,n)=>`<button type="button" data-n="${n}">${t}</button>`).join("")}</div>`;
+    $(".sq-opts",body).onclick=e=>{const b=e.target.closest("button");if(!b||busy)return;
+      if(+b.dataset.n===q.a){busy=true;b.classList.add("good");score++;voice(["wow","nice","great"][k%3]);setTimeout(()=>{k++;draw()},1300)}
+      else if(!b.classList.contains("bad")){b.classList.add("bad");voice("try")}}};
+  draw()});
 })();
 
 /* مقدمة الصفحة الرئيسية: مشاهد القصتين تتحرك بلا صوت ما دامت ظاهرة، وبالضغط تعمل المقدمة كاملة بالصوت */
