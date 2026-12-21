@@ -57,6 +57,20 @@ WN = "قصتان جديدتان بصوت طفل: صديقة الشمس مع فص
 for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
     api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": WN}}}, ok_fail=True)
 print("ما الجديد حُدّث")
+exec("T = {" + src.split("T = {")[1].split("\n}\n")[0] + "\n}")
+for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
+    api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"description": T["description"], "keywords": T["keywords"], "promotionalText": T["promo"]}}}, ok_fail=True)
+print("الوصف والكلمات حُدّثت")
+try:
+    rd = api("GET", f"/v1/appStoreVersions/{VID}/appStoreReviewDetail", ok_fail=True)
+    if rd and rd.get("data"):
+        api("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["data"]["id"], "attributes": {"notes": open(os.path.join(HERE, "review_notes.txt"), encoding="utf-8").read().strip()}}}, ok_fail=True)
+        print("ملاحظات المراجعة حُدّثت")
+    for inf in api("GET", f"/v1/apps/{APP}/appInfos")["data"]:
+        for il in api("GET", f"/v1/appInfos/{inf['id']}/appInfoLocalizations")["data"]:
+            api("PATCH", f"/v1/appInfoLocalizations/{il['id']}", {"data": {"type": "appInfoLocalizations", "id": il["id"], "attributes": {"subtitle": T["subtitle"]}}}, ok_fail=True)
+except Exception as e:
+    print("تخطّي", e)
 for loc in api("GET", f"/v1/appStoreVersions/{VID}/appStoreVersionLocalizations")["data"]:
     replace_shots(loc)
 
