@@ -409,3 +409,4 @@ html.in-app .get{display:none!important}
 @media (min-width:768px) and (pointer:coarse){.sq-opts{grid-template-columns:repeat(3,1fr)}.sq-img{max-height:420px}}
 @keyframes pop{from{transform:scale(.85);opacity:.3}to{transform:none;opacity:1}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.rights li.us{flex-direction:column;gap:2px}

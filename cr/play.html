@@ -334,10 +334,18 @@ input[type=text]{padding:10px;font-size:16px}
   <div class="card">
     <div class="bpick" id="bPick"><button data-b="sun" class="on"><img src="assets/cast/sun.webp" alt=""><span>صديقة الشمس</span></button><button data-b="fish"><img src="assets/cast/fishers.webp" alt=""><span>صيادان في رحلة الأعداد</span></button><button data-b="ali"><img src="assets/cast/ali.webp" alt=""><span>علي في مستشفى جابر</span></button></div>
     <div class="book" id="book"><img id="bookImg" alt=""></div>
-    <div class="readme" id="bRead"><button class="btn blue" id="bListen">🔊 اسمعوا الصفحة</button><label class="auto"><input type="checkbox" id="bAuto"> اقلب الصفحات وحدها</label></div>
+    <div class="readme" id="bRead"><button class="btn blue" id="bListen">🔊 اسمعوا الصفحة</button><label class="auto"><input type="checkbox" id="bAuto"> اقلبوا الصفحات وحدها</label></div>
     <div class="bnav"><button class="btn light" id="bPrev">→ السابقة</button><span id="bNum"></span><button class="btn" id="bNext">التالية ←</button></div>
     <div class="dots" id="bDots"></div>
     <p id="bBy" style="margin:10px 0 0;font-size:13px;color:var(--ink2);font-weight:700;text-align:center"></p>
+  </div>
+  <div class="card bookcard">
+    <img src="assets/cast/sun.webp" alt="" style="width:90px">
+    <div><h3>صديقة الشمس</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">شخصيات ومسابقة وتلوين</p><a class="btn" href="sun.html">▶️ ادخلوا القصة</a></div>
+  </div>
+  <div class="card bookcard">
+    <img src="assets/cast/fishers.webp" alt="" style="width:90px">
+    <div><h3>صيادان في رحلة الأعداد</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">نعدّ من واحد إلى عشرة</p><a class="btn" href="fish.html">▶️ ادخلوا القصة</a></div>
   </div>
   <div class="card bookcard">
     <img src="assets/cast/idea.webp" alt="" style="width:90px">
@@ -367,6 +375,8 @@ input[type=text]{padding:10px;font-size:16px}
     <div class="chk" id="chk">
       <label><input type="checkbox">شاهدت قصة علي في مستشفى جابر</label>
       <label><input type="checkbox">شاهدت قصة الفكرة الشقية</label>
+      <label><input type="checkbox">سمعت قصة صديقة الشمس</label>
+      <label><input type="checkbox">عددت مع الصيادين من واحد إلى عشرة</label>
       <label><input type="checkbox">حكيت القصة لأهلي</label>
       <label><input type="checkbox">لوّنت صفحة من كتاب التلوين</label>
       <label><input type="checkbox">لعبت لعبة الذاكرة</label>
@@ -377,7 +387,13 @@ input[type=text]{padding:10px;font-size:16px}
 
   <div class="act" style="background:#FFE9E1">
     <h3>💬 أسئلة بعد القصة</h3>
-    <p style="margin:4px 0 0;font-weight:700">اسألوا الطفل بعد أن يشاهد القصة</p>
+    <p style="margin:4px 0 0;font-weight:700">اسألوا الطفل بعد أن يشاهد القصة أو يسمعها</p>
+    <details><summary>صديقة الشمس</summary><ol>
+      <li>من صديقة الشمس في القصة؟</li><li>لماذا شعرت الشمس والزهرة بالوحدة في البداية؟</li><li>ماذا حدث للشمس في فصل الخريف؟</li><li>كيف عرفت الزهرة أن الشمس ستعود؟</li><li>من صديقك الذي تشتاق إليه حين يغيب؟</li>
+    </ol></details>
+    <details><summary>صيادان في رحلة الأعداد</summary><ol>
+      <li>كم صيادًا كان في المركب؟</li><li>ماذا وجدنا في المحارة البيضاء؟</li><li>كم دلفينًا لعب حول المركب؟</li><li>ماذا قدّم الطفل للصياد حين عاد من البحر؟</li><li>عدّ معنا الأطباق على مائدة العائلة: كم طبقًا؟</li>
+    </ol></details>
     <details><summary>علي في مستشفى جابر</summary><ol>
       <li>إلى أين ذهب عليٌّ لمّا مرض؟</li><li>ما اسم قطرة الدواء البطلة؟</li><li>ماذا فعلت لمعة داخل جسم عليٍّ؟</li><li>ماذا أكل عليٌّ ليصبح قويًّا؟</li><li>ما الطعام الصحي الذي تحبه أنت؟</li>
     </ol></details>
@@ -615,6 +631,6 @@ const h=location.hash.slice(1);if(["games","color","draw","books","acts"].includ
 newMem();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<script src="assets/extras.js?v=2"></script>
+<script src="assets/extras.js?v=3"></script>
 </body>
 </html>
