@@ -91,3 +91,4 @@ for _ in range(10):
     time.sleep(20)
 print("التقديم:", "تم" if done else "لم يتم")
 print("حالة النسخة", api("GET", f"/v1/appStoreVersions/{VID}")["data"]["attributes"]["appStoreState"])
+# Mon Dec 21 16:36:33 UTC 2026
