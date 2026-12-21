@@ -36,7 +36,7 @@ listing = {"language": LANG, "title": "طفل يقرأ",
            "fullDescription": open(HERE + "description.txt", encoding="utf-8").read().strip()}
 DETAILS = {"defaultLanguage": LANG, "contactEmail": "site@hotmail.com",
            "contactWebsite": "https://alwaha-kholoud.3li.info/", "contactPhone": "+96551153554"}
-notes = [{"language": LANG, "text": "مقدمة متحركة لقصتي الفكرة الشقية وعلي في مستشفى جابر بصوت دافئ، وجولة تعريف عند أول فتح، وإعدادات لحجم النص والتباين العالي وتقليل الحركة، مع مشاركة التطبيق وتقييمه وإرسال الملاحظات، وأزرار وعناوين أنسب لشاشة الهاتف."}]
+notes = [{"language": LANG, "text": "قصتان جديدتان بصوت طفل: صديقة الشمس مع فصول السنة، وصيادان في رحلة الأعداد نعدّ فيها من واحد إلى عشرة، مع مسابقة لكل قصة وشخصيات جديدة وصفحات تلوين ولعبتين جديدتين، ومكتبة تقرأ القصص للأطفال."}]
 
 
 def publish(status):
@@ -66,7 +66,7 @@ def publish(status):
         plan = [(TRACK, "completed")] if status == "internal-only" else [(TRACK, "completed"), ("alpha", status)]
         for track, st in plan:
             if not call("PUT", f"{API}/edits/{E}/tracks/{track}", json={"track": track, "releases": [
-                    {"name": "1.0.2 تجريبي", "versionCodes": [str(code)], "status": st, "releaseNotes": notes}]}):
+                    {"name": "1.0.4 تجريبي", "versionCodes": [str(code)], "status": st, "releaseNotes": notes}]}):
                 return False
             print("track", track, st)
     if call("POST", f"{API}/edits/{E}:commit") is None:
