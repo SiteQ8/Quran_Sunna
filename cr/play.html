@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="العب وتعلّم | مبادرة طفل يقرأ">
 <meta property="og:description" content="ألعاب وتلوين ورسم وكتب وفعاليات لأطفال روضة الواحة">
-<meta property="og:image" content="https://alwaha-kholoud.3li.info/assets/og.jpg">
+<meta property="og:image" content="https://alwaha-kholoud.3li.info/assets/og4.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://alwaha-kholoud.3li.info/play.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -352,6 +352,10 @@ input[type=text]{padding:10px;font-size:16px}
     <div><h3>الفكرة الشقية</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">شاهدوا عرض القصة ومسرح العرائس</p><a class="btn" href="idea.html">▶️ ادخلوا القصة</a></div>
   </div>
   <div class="card bookcard">
+    <img src="assets/cast/ali.webp" alt="" style="width:90px">
+    <div><h3>علي في مستشفى جابر</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">القصة المتحركة وكتاب مصوّر</p><a class="btn" href="ali.html">▶️ ادخلوا القصة</a></div>
+  </div>
+  <div class="card bookcard">
     <img src="assets/coloring/idea-1.png" alt="" style="width:90px;border-radius:12px">
     <div><h3>كتاب التلوين</h3><p style="margin:4px 0 10px;color:var(--ink2);font-weight:700">صفحات من أصدقاء القصص الأربع</p><a class="btn ink" href="assets/coloring/coloring-book.pdf" download>حمّلوا الكتاب</a></div>
   </div>
@@ -604,12 +608,12 @@ let sx=null,sy=null;$("#book").addEventListener("touchstart",e=>{sx=e.touches[0]
 $("#book").addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))showPage(bookI+(dx>0?1:-1));sx=null});
 
 /* certificate */
-const certImgs={};["hero","idea","lamaa","ali"].forEach(k=>{const i=new Image();i.onload=()=>drawCert();i.src=img(k);certImgs[k]=i});
+const certImgs={};["hero","idea","sun","fishers"].forEach(k=>{const i=new Image();i.onload=()=>drawCert();i.src=img(k);certImgs[k]=i});
 function drawCert(){const c=$("#cert"),x=c.getContext("2d"),W=1200,H=850,name=$("#certName").value.trim()||"اسم الطفل";
   x.fillStyle="#FFF6E6";x.fillRect(0,0,W,H);
   x.lineWidth=18;x.strokeStyle="#FFC23D";rr(x,24,24,W-48,H-48,40);x.stroke();x.lineWidth=4;x.strokeStyle="#F2785A";rr(x,52,52,W-104,H-104,30);x.stroke();
   const ci=certImgs;const d=(k,X,Y,S)=>{const i=ci[k];if(i&&i.complete&&i.naturalWidth){const s=S/Math.max(i.width,i.height);x.drawImage(i,X,Y,i.width*s,i.height*s)}};
-  d("idea",90,80,150);d("lamaa",980,90,140);d("ali",980,540,220);d("hero",80,560,220);
+  d("idea",90,80,150);d("sun",960,70,170);d("fishers",930,540,250);d("hero",80,560,220);
   x.textAlign="center";x.direction="rtl";x.fillStyle="#1F3354";
   x.font="900 74px Cairo, Tajawal";x.fillText("شهادة القارئ الصغير",W/2,190);
   x.font="800 34px Tajawal";x.fillStyle="#5A6782";x.fillText("تُمنح هذه الشهادة إلى",W/2,280);
