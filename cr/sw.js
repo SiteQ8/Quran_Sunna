@@ -1,5 +1,5 @@
 // يحفظ صفحات الموقع وصوره على الهاتف ليفتح بسرعة ويعمل دون إنترنت، عدا الفيديوهات
-const V = "childreads-v29";
+const V = "childreads-v30";
 const CORE = ["./", "index.html", "idea.html", "ali.html", "sun.html", "fish.html", "stories.html", "play.html", "family.html",
   "assets/site.css?v=22", "assets/site.js?v=12", "assets/extras.css?v=2", "assets/extras.js?v=3", "assets/logo.webp", "assets/favicon.png",
   "assets/fonts/cairo-arabic-900-normal.woff2", "assets/fonts/cairo-arabic-700-normal.woff2",
