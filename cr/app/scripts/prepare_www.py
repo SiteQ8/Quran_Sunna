@@ -39,5 +39,13 @@ for f in WWW.glob("*.html"):
 
 js = WWW / "assets" / "site.js"
 s = js.read_text(encoding="utf-8").replace('navigator.serviceWorker.register("sw.js")', "Promise.resolve()")
+# في نسخة أندرويد يُشغَّل الفيلمان الطويلان من الموقع حتى يبقى حجم الحزمة ضمن الحد المسموح
+if os.environ.get("STREAM_FILMS"):
+    for n in ("sun-animated", "fish-animated"):
+        f = WWW / "assets" / "video" / (n + ".mp4")
+        if f.exists(): f.unlink()
+    W = "${/^(sun|fish)-animated$/.test(%s)?'https://alwaha-kholoud.3li.info/':''}assets/video/${%s}.mp4"
+    s = s.replace('src="assets/video/${v.dataset.v}.mp4"', 'src="' + W % ("v.dataset.v", "v.dataset.v") + '"')
+    s = s.replace('src="assets/video/${h}.mp4"', 'src="' + W % ("h", "h") + '"')
 js.write_text(s, encoding="utf-8")
 print("www جاهز:", sum(1 for _ in WWW.rglob("*") if _.is_file()), "ملف")
