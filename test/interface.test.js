@@ -6325,13 +6325,13 @@ test('the site serves its own pages, and the app does not answer for them', () =
 
 test('the privacy policy covers the android app and is reachable from it', () => {
   const policy = fs.readFileSync(path.join(DOCS, 'privacy.html'), 'utf8');
-  ['الإشعارات', 'المنبّه الدقيق', 'الإقلاع', 'الاهتزاز', 'الموقع الجغرافي'].forEach(function (perm) {
+  ['الإشعارات', 'المنبه الدقيق', 'الإقلاع', 'الاهتزاز', 'الموقع الجغرافي'].forEach(function (perm) {
     assert.ok(policy.indexOf(perm) !== -1, 'the policy should name the permission: ' + perm);
   });
   /* every permission the package asks for is spoken for */
   const manifest = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   const asked = [...manifest.matchAll(/android\.permission\.([A-Z_]+)/g)].map((m) => m[1]);
-  const spokenFor = { INTERNET: true, POST_NOTIFICATIONS: 'الإشعارات', SCHEDULE_EXACT_ALARM: 'المنبّه الدقيق', USE_EXACT_ALARM: 'المنبّه الدقيق', RECEIVE_BOOT_COMPLETED: 'الإقلاع', VIBRATE: 'الاهتزاز', ACCESS_FINE_LOCATION: 'الموقع الجغرافي', ACCESS_COARSE_LOCATION: 'الموقع الجغرافي', FOREGROUND_SERVICE: 'تشغيل في الخلفية', FOREGROUND_SERVICE_MEDIA_PLAYBACK: 'تشغيل في الخلفية' };
+  const spokenFor = { INTERNET: true, POST_NOTIFICATIONS: 'الإشعارات', SCHEDULE_EXACT_ALARM: 'المنبه الدقيق', USE_EXACT_ALARM: 'المنبه الدقيق', RECEIVE_BOOT_COMPLETED: 'الإقلاع', VIBRATE: 'الاهتزاز', ACCESS_FINE_LOCATION: 'الموقع الجغرافي', ACCESS_COARSE_LOCATION: 'الموقع الجغرافي', FOREGROUND_SERVICE: 'تشغيل في الخلفية', FOREGROUND_SERVICE_MEDIA_PLAYBACK: 'تشغيل في الخلفية' };
   asked.forEach(function (p) { assert.ok(spokenFor[p], 'the policy says nothing about ' + p); });
   const html = fs.readFileSync(path.join(DOCS, 'index.html'), 'utf8');
   assert.ok(html.indexOf('<a href="privacy.html">سياسة الخصوصية</a>') !== -1, 'and the app links to it');
@@ -9555,7 +9555,7 @@ test('the page that explains the app stands on its own and stays reachable', () 
 
   /* every screenshot it shows is a file that is actually here, with its size
      declared so the page does not jump while they load */
-  const imgs = [...intro.matchAll(/<img\s[^>]*>/g)].map((m) => m[0]);
+  const imgs = [...intro.matchAll(/<img\s[^>]*src="screens\/[^>]*>/g)].map((m) => m[0]);
   assert.ok(imgs.length >= 6, 'it shows the app, not just describes it');
   for (const tag of imgs) {
     const src = /src="([^"]+)"/.exec(tag)[1];

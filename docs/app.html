@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>حمّل سُنّتي</title>
-<meta name="description" content="حمّل سُنّتي على هاتفك من متجر آبل أو Google Play، مجاناً بلا إعلانات ويعمل بلا إنترنت.">
+<title>سنتي على هاتفك</title>
+<meta name="description" content="سنتي مصحف ومواقيت وأذكار وسنن، تنزله من متجر آبل أو Google Play مجانا وبلا إعلانات، ويعمل بلا إنترنت.">
 <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10161a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<meta property="og:title" content="سُنّتي · مصحف ومواقيت وأذكار">
-<meta property="og:description" content="حمّل سُنّتي على هاتفك من متجر آبل أو Google Play، مجاناً بلا إعلانات ويعمل بلا إنترنت.">
+<meta property="og:title" content="سنتي: مصحف ومواقيت وأذكار">
+<meta property="og:description" content="سنتي مصحف ومواقيت وأذكار وسنن، تنزله من متجر آبل أو Google Play مجانا وبلا إعلانات، ويعمل بلا إنترنت.">
 <meta property="og:image" content="https://sunnati.3li.info/icons/play-1024.png">
 <meta property="og:url" content="https://sunnati.3li.info/app">
 <meta property="og:type" content="website">
@@ -85,6 +85,8 @@
   .get a:hover{background:var(--accent-deep); border-color:var(--accent-deep); color:var(--on-accent)}
   .get svg{width:1.15em; height:1.15em; fill:currentColor}
   .get small{display:block; width:100%; text-align:center; color:var(--ink-3); font-size:.85rem; margin-top:.3rem}
+  .more{list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:.25rem 1.75rem; margin:clamp(2.2rem,7vw,3.5rem) 0 0; padding:0}
+  .more a{display:inline-flex; align-items:center; min-height:44px; color:var(--accent); font-size:.95rem; text-decoration-thickness:1px; text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -94,7 +96,7 @@
 <div class="wrap">
   <header>
     <h1 class="mark">سُنّتي</h1>
-    <p class="sub">مصحف ومواقيت وأذكار وسنن، حمّله على هاتفك</p>
+    <p class="sub">مصحف ومواقيت وأذكار وسنن على هاتفك</p>
     <div class="get">
       <a href="https://apps.apple.com/app/id6814355836">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.05 12.54c-.02-2.4 1.96-3.55 2.05-3.6-1.12-1.63-2.86-1.86-3.48-1.89-1.48-.15-2.89.87-3.64.87-.75 0-1.91-.85-3.14-.83-1.61.02-3.1.94-3.93 2.38-1.68 2.91-.43 7.22 1.2 9.58.8 1.16 1.75 2.46 3 2.41 1.21-.05 1.66-.78 3.12-.78 1.46 0 1.87.78 3.14.76 1.3-.02 2.12-1.18 2.91-2.34.92-1.34 1.3-2.64 1.32-2.71-.03-.01-2.53-.97-2.55-3.85zM14.8 5.1c.66-.81 1.11-1.93.99-3.05-.95.04-2.11.64-2.8 1.44-.61.71-1.15 1.85-1.01 2.94 1.07.08 2.16-.54 2.82-1.33z"/></svg>
@@ -105,10 +107,15 @@
         Google Play
       </a>
       <a class="ghost" href="./">
-        افتحه في المتصفّح
+        افتحه في المتصفح
       </a>
-      <small>والنسخة في المتصفّح تعمل أيضاً وتُثبَّت على الشاشة الرئيسية</small>
+      <small>ونسخة المتصفح تعمل أيضا، ويمكنك إضافتها إلى الشاشة الرئيسية</small>
     </div>
+    <ul class="more">
+      <li><a href="intro.html">شاشات التطبيق</a></li>
+      <li><a href="about/">عن سنتي</a></li>
+      <li><a href="privacy.html">سياسة الخصوصية</a></li>
+    </ul>
   </header>
 </div>
 

@@ -210,6 +210,7 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/verse-video.css">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
 <!-- What shows while the app wakes. Written inline and styled inline so it
@@ -1272,7 +1273,7 @@
     <div class="card-head"><h2>صدقة جارية</h2></div>
     <p class="setting-note">التطبيق مجاني بلا إعلانات ولا تتبع، فمن انتفع به فليدع لوالديّ ولمن ساهم فيه.</p>
   </div>
-  <p class="foot"><a href="intro.html">عن سُنّتي</a> · <a href="privacy.html">سياسة الخصوصية</a><br>علي العنزي · <a href="https://3li.info">3li.info</a><br><span id="about-version"></span></p>
+  <p class="foot"><a href="intro.html">عن سُنّتي</a> · <a href="privacy.html">سياسة الخصوصية</a> · <a class="sq-l" href="about/" translate="no"><span data-l="ar" lang="ar">من أعد سنتي</span><span data-l="en" lang="en">Who made Sunnati</span></a><br>علي العنزي · <a href="https://3li.info">3li.info</a><br><span id="about-version"></span></p>
 </section>
 
 </main>
@@ -1306,6 +1307,19 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- The note of a first visit, opened by js/notice.js once the opening has
+     gone. It is here in both languages and is never sent through a table. -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np" translate="no">
+  <div class="sq-in">
+    <img src="icons/icon-144.png" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">سنتي عمل مستقل لعلي العنزي ولا يمثل جهة رسمية، ونص المصحف فيه برواية حفص عن عاصم، والأذكار من حصن المسلم، والأحاديث من الأربعين النووية، أما المواقيت فتحسب فلكيا والمعتمد عند الاختلاف تقويم بلدك، والأحكام الشرعية يسأل عنها أهل العلم.</span><span data-l="en" lang="en" dir="ltr">Sunnati is independent work by Ali AlEnezi and speaks for no official body. The Quran text follows the narration of Hafs from Asim, the adhkar come from Hisn al-Muslim and the hadiths from the Forty of al-Nawawi. Prayer times are calculated, so your country’s calendar comes first when they differ. Questions of religious ruling belong to scholars.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+    </div>
+  </div>
+</dialog>
 
 <!-- The walkthrough, over the real home screen: the light falls on what each
      step speaks of and the rest is dimmed. Filled and placed by app.js. -->
@@ -1394,5 +1408,6 @@
 <script src="js/mushaf.js"></script>
 <script src="js/verse-video.js"></script>
 <script src="js/app.js"></script>
+<script src="js/notice.js"></script>
 </body>
 </html>

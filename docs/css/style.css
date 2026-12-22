@@ -2002,6 +2002,14 @@ html.touring .banner { visibility: hidden; }
 .tour-skip:active { transform: scale(.97); }
 .tour-next { height: 44px; min-height: 44px; padding: 0 var(--s5); }
 
+/* the note of a first visit wears the same card, by day and by night */
+#sq-notice {
+  --bg: var(--raised); --ink: inherit; --soft: var(--ink-2); --edge: var(--line);
+  --accent: var(--accent-solid); --accent-ink: inherit; --on: var(--on-accent);
+  font-family: var(--ui); border-radius: var(--r-lg);
+}
+#sq-notice .sq-btn { border-radius: var(--r-sm); }
+
 /* the share, rate, help and letter buttons of the settings sit beside their
    words, in the middle of the row rather than at its top */
 .setting > .setting-act { align-self: center; }
