@@ -319,6 +319,11 @@ self.addEventListener('fetch', function (event) {
      the adhan and the salawat it had put by were never answered offline. */
   if (url.origin !== location.origin && (/\.mp3$/i.test(url.pathname) || /(^|\.)qurango\.net$/.test(url.hostname))) return;
 
+  /* The film on the page about the app is watched online. Safari asks for it in
+     pieces and would not play the whole file this worker keeps, so the browser
+     fetches it by itself. */
+  if (url.origin === location.origin && /\/about\/[^?]*\.mp4$/i.test(url.pathname)) return;
+
   /* The mosques map draws OpenStreetMap tiles. A tile once seen is kept in its
      own store and served from it, so the map a reader has opened before comes
      up without the network and does not throw its tiles away on every app
