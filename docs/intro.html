@@ -78,7 +78,7 @@
   .get a.ghost{background:transparent; color:var(--accent)}
   .get a:hover{background:#7d2323; border-color:#7d2323; color:#fffdf8}
   .get svg{width:1.15em; height:1.15em; fill:currentColor}
-  .get small{display:block; width:100%; text-align:center; color:var(--ink-3); font-size:.85rem; margin-top:.3rem}
+  .get small{display:block; width:100%; text-align:center; text-wrap:balance; color:var(--ink-3); font-size:.85rem; margin-top:.3rem}
 
   /* اليوم: الخيط والعقد */
   .day{position:relative; padding-bottom:clamp(3rem,9vw,5rem)}
@@ -105,7 +105,7 @@
     .hour, .hour:nth-child(even){grid-template-columns:1fr; gap:1.6rem; text-align:start}
     .hour:nth-child(even) .shot{order:0}
     /* على الهاتف لا تملأ الصورة الشاشة كلها */
-    .shot{max-width:15rem; margin-inline:auto}
+    .hour .shot{max-width:15rem; margin-inline:auto}
   }
 
   .when{
@@ -155,14 +155,14 @@
   .plain p:last-child{margin-bottom:0}
 
   /* الذيل */
-  footer{border-block-start:1px solid var(--line); padding:2.6rem 0 3.4rem; text-align:center}
+  footer{border-block-start:1px solid var(--line); padding:2.6rem clamp(1.1rem,4vw,2.5rem) 3.4rem; text-align:center}
   footer p{margin:0 0 .5rem; color:var(--ink-3); font-size:.92rem}
   footer a{color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px}
   .ends{list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:.25rem 1.75rem; margin:0 0 .75rem; padding:0}
   .ends a{display:inline-flex; align-items:center; min-height:44px; font-size:.95rem}
   .sadaqa{
     font-family:'Amiri',serif; font-size:1.15rem; color:var(--ink-2);
-    max-width:26rem; margin:0 auto 1.4rem; line-height:1.9;
+    max-width:26rem; margin:0 auto 1.4rem; line-height:1.9; text-wrap:balance;
   }
 </style>
 <link rel="stylesheet" href="about/guide.css">
@@ -197,7 +197,7 @@
       <a class="ghost" href="https://sunnati.3li.info/">
         افتحه في المتصفح
       </a>
-      <small>ونسخة المتصفح تعمل أيضا، ويمكنك إضافتها إلى الشاشة الرئيسية</small>
+      <small>نسخة المتصفح تعمل بلا تثبيت، ويمكنك إضافتها إلى الشاشة الرئيسية.</small>
     </div>
   </header>
 
