@@ -11772,11 +11772,11 @@ test('the store apps ask to be rated once, on the seventh day the app is opened,
   assert.strictEqual(win.Store.get('usedDays'), 1, 'the opening itself counts the day');
   h.countDay();
   assert.strictEqual(win.Store.get('usedDays'), 1, 'once a day however often it is opened');
-  for (let d = 2; d <= 6; d++) { win.__setNow(new Date(2026, 9, d, 9, 0, 0)); h.countDay(); }
-  assert.strictEqual(win.Store.get('usedDays'), 6);
+  for (let d = 2; d <= 3; d++) { win.__setNow(new Date(2026, 9, d, 9, 0, 0)); h.countDay(); }
+  assert.strictEqual(win.Store.get('usedDays'), 3);
   win.App.banner.hide();
-  assert.strictEqual(h.maybeAskRating(), false, 'not before the seventh day');
-  win.__setNow(new Date(2026, 9, 7, 21, 0, 0));
+  assert.strictEqual(h.maybeAskRating(), false, 'not before the fourth day');
+  win.__setNow(new Date(2026, 9, 4, 21, 0, 0));
   h.countDay();
   /* a banner already up is left alone */
   win.App.banner.show('وصل تحديث للتطبيق');
@@ -11787,7 +11787,33 @@ test('the store apps ask to be rated once, on the seventh day the app is opened,
   assert.strictEqual(doc.getElementById('banner-text').textContent, 'إن نفعك سُنّتي فقيّمه في المتجر، فتقييمك يدلّ غيرك عليه');
   assert.strictEqual(doc.getElementById('banner-act').textContent, 'قيّمه');
   win.App.banner.hide();
-  assert.strictEqual(h.maybeAskRating(), false, 'and never again');
+  assert.strictEqual(h.maybeAskRating(), false, 'not again the same week');
+  /* again on the thirtieth and the ninetieth day, and then never */
+  win.Store.set('usedDays', 30);
+  assert.strictEqual(h.maybeAskRating(), true);
+  win.App.banner.hide();
+  win.Store.set('usedDays', 90);
+  assert.strictEqual(h.maybeAskRating(), true);
+  win.App.banner.hide();
+  win.Store.set('usedDays', 400);
+  assert.strictEqual(h.maybeAskRating(), false, 'three times at most');
+  /* whoever went to the store from it is left alone */
+  const went = boot({ bridge: { pageReady: function () {} } });
+  went.win.Store.setMany({ usedDays: 40, rateAsked: true });
+  went.win.App.banner.hide();
+  assert.strictEqual(went.win.App.helpers.maybeAskRating(), false);
+  /* the iPhone app shows the store's own stars, and only when something was finished */
+  let stars = 0;
+  const ios = boot({ bridge: { platform: function () { return 'ios'; }, requestReview: function () { stars++; } } });
+  ios.win.Store.set('usedDays', 5);
+  ios.win.App.banner.hide();
+  assert.strictEqual(ios.win.App.helpers.maybeAskRating(), false, 'not on opening');
+  assert.strictEqual(ios.win.App.helpers.maybeAskRating(true), 'stars');
+  assert.strictEqual(stars, 1);
+  assert.strictEqual(ios.doc.getElementById('banner').hidden, true, 'no notice of the page over the stars');
+  assert.strictEqual(ios.win.App.helpers.maybeAskRating(true), false);
+  /* a picture goes out with the app's name and address under it */
+  assert.strictEqual(win.App.helpers.cardWords(), 'سُنّتي\nhttps://sunnati.3li.info/');
   /* a browser has no store to be rated in */
   const web = boot();
   web.win.Store.set('usedDays', 30);

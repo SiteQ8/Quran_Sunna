@@ -134,6 +134,9 @@
     usedDays: 0,
     usedOn: '',
     rateAsked: false,
+    /* how many times the app has asked by itself, which it does three times
+       at most, some weeks apart */
+    rateShown: 0,
     /* whether the browser's own offer to install, and on an android phone the
        app on Google Play, have been put to the reader, each once at most. A
        setting that is not named here is dropped when the page is next loaded,

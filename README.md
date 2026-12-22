@@ -13,7 +13,7 @@
 
 مصحف ومواقيت وأذكار وسنن في جهازك، تعمل كلها بلا إنترنت بعد أول زيارة، بلا حساب ولا إعلانات ولا تتبع.
 
-![الإصدار](https://img.shields.io/badge/الإصدار-8.87.161-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
+![الإصدار](https://img.shields.io/badge/الإصدار-8.87.162-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
 
 يعمل في المتصفح على [sunnati.3li.info](https://sunnati.3li.info/)، وهو على [متجر آبل](https://apps.apple.com/app/id6814355836) و[Google Play](https://play.google.com/store/apps/details?id=com.eworldq8.sunnati).
 

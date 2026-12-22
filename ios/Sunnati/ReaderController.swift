@@ -3,6 +3,7 @@ import WebKit
 import UserNotifications
 import AVFoundation
 import WidgetKit
+import StoreKit
 
 /* wrapped so the app still builds where WidgetKit is missing */
 enum WidgetCentre {
@@ -101,6 +102,7 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
         setSalawatEvery: call('setSalawatEvery'),
         setSalawatSilent: call('setSalawatSilent'),
         shareText: call('shareText'),
+        requestReview: call('requestReview'),
         shareImage: call('shareImage'),
         shareImageWithText: call('shareImageWithText'),
         videoBegin: call('videoBegin'),
@@ -343,6 +345,17 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       adhanClip = plain
       fajrClip = fajr
       Notifier.shared.replace(adhanEnabled ? prayerReminders() : [], prefix: "adhan-")
+
+    /* the store's own stars, over the app, when the page judges the moment
+       right; Apple decides whether the sheet is shown, and shows it three
+       times a year at most */
+    case "requestReview":
+      guard let scene = view.window?.windowScene else { return }
+      if #available(iOS 16.0, *) {
+        AppStore.requestReview(in: scene)
+      } else {
+        SKStoreReviewController.requestReview(in: scene)
+      }
 
     case "shareText":
       guard let text = args.first as? String else { return }

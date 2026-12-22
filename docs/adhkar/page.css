@@ -1,0 +1,78 @@
+/* The adhkar pages wear what the app wears: its paper, its sadu band, its red
+   and its faces, the same as the privacy page, so a reader who arrives from a
+   search and then opens the app does not feel he changed places. */
+:root {
+  --paper: #f6f4ee; --raised: #fffdf8; --ink: #16241c; --ink-2: #3d4a44;
+  --ink-3: #6b7873; --line: #e4e0d6; --accent: #9c2b2b; --accent-ink: #8f2323;
+  --gold: #b08833; --wash: #f1ede3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10161a; --raised: #172128; --ink: #ede9e1; --ink-2: #c3ccc7;
+    --ink-3: #8f9b95; --line: #263139; --accent: #ff6969; --accent-ink: #ff8080;
+    --gold: #bb9036; --wash: #1c272e;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; padding: 0 16px 56px; line-height: 1.9;
+  font-family: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', system-ui, sans-serif;
+  background-color: var(--paper); color: var(--ink);
+  background-image:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 9px, transparent 9px 18px);
+  background-size: 100% 26px; background-repeat: repeat-x; background-position: 0 0;
+}
+.wrap { max-width: 40rem; margin: 0 auto; }
+a { color: var(--accent-ink); text-underline-offset: 3px; }
+
+.crumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 40px 0 0; }
+.crumbs a { text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.brand { gap: 10px; color: var(--ink) !important; font-size: 1.1rem; }
+.brand img { border-radius: 9px; }
+
+header { padding: 20px 0 4px; }
+h1 { font-size: 1.7rem; line-height: 1.5; margin: 0; text-wrap: balance; }
+.lead { color: var(--ink-3); margin: 2px 0 0; }
+
+.invite {
+  background: var(--raised); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px 18px; margin: 18px 0; text-align: center;
+}
+.invite-line { margin: 0 0 12px; color: var(--ink-2); text-wrap: balance; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.badges a { display: inline-flex; min-height: 44px; }
+.badges img { height: 44px; width: auto; display: block; }
+.open { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-size: .95rem; }
+
+.list { list-style: none; margin: 0; padding: 0; counter-reset: dhikr; }
+.dhikr {
+  counter-increment: dhikr;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px 20px; margin: 12px 0;
+}
+.text {
+  font-family: 'Amiri', 'Noto Naskh Arabic', serif; font-size: 1.4rem; line-height: 2.15;
+  margin: 0; overflow-wrap: break-word;
+}
+.note { margin: 0 0 4px; color: var(--ink-3); font-size: .95rem; }
+.meta {
+  display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline;
+  margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
+  color: var(--ink-3); font-size: .95rem; line-height: 1.8;
+}
+.count { color: var(--accent-ink); font-weight: 700; white-space: nowrap; }
+.count::before { content: counter(dhikr) " · "; color: var(--ink-3); font-weight: 400; }
+
+.group h2, .more h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+.links, .more ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.links a, .more a {
+  display: flex; align-items: center; min-height: 48px; padding: 8px 14px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 14px;
+  text-decoration: none; color: var(--ink); line-height: 1.6;
+}
+.links a:hover, .more a:hover { border-color: var(--gold); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+footer { margin-top: 32px; color: var(--ink-3); font-size: .95rem; text-align: center; }
+footer p { margin: 6px 0; }

@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.87.161';
+  var VERSION = '8.87.162';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -5192,11 +5192,18 @@
 
   function shareVerseCard(s, a) {
     var meta = surahMeta(s);
-    return sharePicture(verseCard(s, a), 'ayah-' + s + '-' + a + '.png', 'سورة ' + (meta ? meta.ar : '') + ' آية ' + ar(a));
+    return sharePicture(verseCard(s, a), 'ayah-' + s + '-' + a + '.png', 'سورة ' + (meta ? meta.ar : '') + ' آية ' + ar(a), cardWords());
+  }
+
+  /* A picture is sent with the app's name and address under it, so whoever
+     receives it can reach the app with a touch; the mark drawn on the card
+     cannot be touched. */
+  function cardWords() {
+    return tongue('سُنّتي') + '\n' + LINKS.web;
   }
 
   function shareTextCard(heading, text, filename, source) {
-    return sharePicture(textCard(heading, text, null, source), filename, heading);
+    return sharePicture(textCard(heading, text, null, source), filename, heading, cardWords());
   }
 
   function sharePicture(drawing, name, title, words) {
@@ -7209,7 +7216,7 @@
     renderHisnChapter();
     if (left - 1 === 0) {
       var p = Store.hisnProgress(chapter.id, items.length);
-      if (p.done === items.length) toast('أتممت ' + chapter.t);
+      if (p.done === items.length) { toast('أتممت ' + chapter.t); askAfterDone(); }
     }
   }
 
@@ -7229,7 +7236,7 @@
     renderTodayMeter();
     if (left - 1 === 0) {
       var p = Store.azkarProgress(key, def.items.length);
-      if (p.done === def.items.length) toast('أتممت ' + def.title);
+      if (p.done === def.items.length) { toast('أتممت ' + def.title); askAfterDone(); }
     }
   }
 
@@ -12089,25 +12096,45 @@
     return openOutside(feedbackUrl());
   }
 
-  /* Each day the app is opened is counted once, and on the seventh it asks,
-     once and never again, whether the reader would rate it. Only inside the
-     store apps, where there is a store to rate it in, and never over anything
-     the reader is in the middle of. */
+  /* Each day the app is opened is counted once. On the fourth the app asks
+     whether the reader would rate it, and again on the thirtieth and the
+     ninetieth if he has not gone to the store from it: three times at most.
+     The iPhone app shows the store's own stars over the page, which Apple
+     itself shows three times a year at most, and only at a moment of
+     completion (a list of adhkar finished), never on opening; the android
+     app shows the notice that leads to its store. Only inside the store
+     apps, where there is a store to rate it in, and never over anything the
+     reader is in the middle of. */
   function countDay() {
     var today = Store.dayKey(new Date());
     if (Store.get('usedOn') === today) return;
     Store.setMany({ usedOn: today, usedDays: (+Store.get('usedDays') || 0) + 1 });
   }
 
-  function maybeAskRating() {
-    if (Store.get('rateAsked') || !bridge()) return false;
-    if ((+Store.get('usedDays') || 0) < 7) return false;
+  var RATE_ON = [4, 30, 90];
+
+  function maybeAskRating(moment) {
+    var app = bridge();
+    if (Store.get('rateAsked') || !app) return false;
+    var shown = +Store.get('rateShown') || 0;
+    if (shown >= RATE_ON.length) return false;
+    if ((+Store.get('usedDays') || 0) < RATE_ON[shown]) return false;
+    var stars = typeof app.requestReview === 'function';
+    if (stars && moment !== true) return false;
     if (tour.open || skyview.open) return false;
     if (!$('banner') || !$('banner').hidden) return false;
     if ($('sheet') && $('sheet').classList.contains('is-open')) return false;
-    Store.set('rateAsked', true);
+    Store.set('rateShown', shown + 1);
+    if (stars) {
+      try { app.requestReview(); return 'stars'; } catch (e) { /* the notice, then */ }
+    }
     showBanner('إن نفعك سُنّتي فقيّمه في المتجر، فتقييمك يدلّ غيرك عليه', 'قيّمه', rateApp);
     return true;
+  }
+
+  /* a moment after something was finished, so the toast that says so is read first */
+  function askAfterDone() {
+    window.setTimeout(function () { maybeAskRating(true); }, 2600);
   }
 
   /* ---------------- the walkthrough ---------------- */
@@ -12783,7 +12810,7 @@
       remindInPage: remindInPage, askToRemind: askToRemind, clockText: clockText, daysOf: daysOf, inARow: inARow,
       timetableText: timetableText, settleAzkar: settleAzkar, restoreTasbih: restoreTasbih, setSleep: setSleep,
       shareApp: shareApp, shareWords: shareWords, rateApp: rateApp, storeLink: storeLink, sendFeedback: sendFeedback,
-      feedbackUrl: feedbackUrl, openOutside: openOutside, links: LINKS, countDay: countDay, maybeAskRating: maybeAskRating,
+      feedbackUrl: feedbackUrl, openOutside: openOutside, links: LINKS, countDay: countDay, maybeAskRating: maybeAskRating, cardWords: cardWords,
       offerPlay: offerPlay, onAndroidWeb: onAndroidWeb, offerArabic: offerArabic,
       checkAppUpdate: checkAppUpdate, olderThan: olderThan, newsSteps: NEWS,
       cameBefore: cameBefore, firstOpenToday: firstOpenToday, openingState: opening, maybeStartTour: maybeStartTour, startTour: startTour, stepTour: stepTour, endTour: endTour,
