@@ -1,70 +1,120 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>About Sunnati</title>
-<meta name="description" content="Sunnati is an app for the phone and the browser with the whole Quran, prayer times, adhkar, the qibla and the sunan of the day. It works offline after the first visit.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sunnati | The sunnahs of this hour and the time left to prayer</title>
+<meta name="description" content="The Quran, prayer times and adhkar on your phone, without ads.">
 <meta name="author" content="Ali AlEnezi">
 <link rel="canonical" href="https://sunnati.3li.info/about/en/">
-<link rel="alternate" hreflang="en" href="https://sunnati.3li.info/about/en/">
 <link rel="alternate" hreflang="ar" href="https://sunnati.3li.info/about/">
+<link rel="alternate" hreflang="en" href="https://sunnati.3li.info/about/en/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="About Sunnati">
-<meta property="og:description" content="Sunnati is an app for the phone and the browser with the whole Quran, prayer times, adhkar, the qibla and the sunan of the day. It works offline after the first visit.">
+<meta property="og:title" content="Sunnati | The sunnahs of this hour and the time left to prayer">
+<meta property="og:description" content="The Quran, prayer times and adhkar on your phone, without ads.">
 <meta property="og:url" content="https://sunnati.3li.info/about/en/">
-<meta property="og:image" content="https://sunnati.3li.info/about/share.jpg">
+<meta property="og:image" content="https://sunnati.3li.info/about/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e2ecf5">
 <link rel="icon" type="image/svg+xml" href="../mark.svg">
-<link rel="stylesheet" href="../about.css">
+<link rel="stylesheet" href="../page.css">
+<script src="../film.js" defer></script>
+<script src="../sky.js" defer></script>
+<!-- /head -->
 </head>
 <body>
-<a class="skip" href="#main">Skip to the content</a>
-<header class="top">
-  <div class="wrap">
-    <a class="mark" href="../../"><img src="../mark.svg" width="44" height="44" alt=""><span>Sunnati</span></a>
-    <div class="ends">
-      <a class="lang" href="../" lang="ar" hreflang="ar">العربية</a>
-      <a class="open" href="../../">Open Sunnati</a>
-    </div>
-  </div>
+<a class="skip" href="#day">Skip to the times and sunnahs of the day</a>
+<header>
+  <nav><a class="go" href="../../">Open Sunnati</a><a lang="ar" hreflang="ar" href="../">العربية</a></nav>
+  <h1>Sunnati</h1>
+  <p class="ask"><span>The adhan of Fajr has sounded. How long until the iqamah,</span> <span>what is sunnah in this hour, and what do you say after the prayer?</span></p>
 </header>
-<main id="main">
-  <section class="head">
-    <div class="wrap">
-      <div class="say">
-        <h1>About <span class="name">Sunnati</span></h1>
-        <p class="lead">Sunnati is an app for the phone and the browser with the whole Quran, prayer times, adhkar, the qibla and the sunan of the day. It works offline after the first visit.</p>
-        <p class="lead">Its Quran text was compared letter by letter with the Tanzil edition, and the tests hold its fingerprint, so they fail if a single mark changes.</p>
-        <p class="actions"><a class="btn" href="../../">Open Sunnati</a></p>
-      </div>
-      <div class="stage alone">
-        <a class="screen" href="../../" tabindex="-1" aria-hidden="true"><img src="../shot-en.webp" width="1200" height="750" alt=""></a>
-      </div>
-    </div>
-  </section>
-  <section class="who" aria-labelledby="author">
-    <div class="wrap">
-      <div class="who-head">
-        <img class="who-face" src="../author.webp" width="440" height="440" alt="Ali AlEnezi" loading="lazy">
-        <h2 id="author">Ali AlEnezi</h2>
-        <p>Senior security architect in Kuwait</p>
-        <p><a href="https://3li.info" rel="author" dir="ltr">3li.info</a></p>
-      </div>
-      <dl class="who-facts"><div><dt>Security architecture</dt><dd>Leads security architecture at one of the largest financial institutions in Kuwait.</dd></div><div><dt>Committees</dt><dd>Chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.</dd></div><div><dt>Board</dt><dd>A former board member of one of the largest information technology companies in Kuwait.</dd></div><div><dt>Education</dt><dd>Two master’s degrees from Kuwait University, in information technology and in library and information science.</dd></div><div><dt>Research</dt><dd><a href="https://www.researchgate.net/publication/384449388">Published papers on applying security controls in Kuwait.</a></dd></div><div><dt>Tools</dt><dd><a href="https://github.com/SiteQ8">Cybersecurity tools for the Arabian Gulf, with their code on GitHub.</a></dd></div></dl>
-    </div>
-  </section>
+<main>
+<figure class="film">
+  <video src="../flow-en.mp4" poster="../flow-en.jpg" data-phone="../flow-en-phone" width="1000" height="660" loop muted playsinline preload="metadata" aria-label="Ten seconds of Sunnati after the adhan of Fajr in Kuwait: the time left to the iqamah, two sunnahs ticked, then the adhkar after the prayer with their counts"></video>
+  <figcaption>5:24 in the morning in Kuwait. The time left to the iqamah, two sunnahs ticked, then the adhkar after the prayer with a count for each.</figcaption>
+  <button type="button" hidden></button>
+</figure>
+
+<figure class="verse">
+  <blockquote lang="ar" dir="rtl">﴿أَقِمِ ٱلصَّلَوٰةَ لِدُلُوكِ ٱلشَّمْسِ إِلَىٰ غَسَقِ ٱلَّيْلِ وَقُرْءَانَ <span class="nb">ٱلْفَجْرِ ۖ</span> إِنَّ قُرْءَانَ ٱلْفَجْرِ كَانَ مَشْهُودًۭا﴾</blockquote>
+  <p class="mean" lang="en">Establish prayer at the decline of the sun [from its meridian] until the darkness of the night<sup>767</sup> and [also] the Qur’ān [i.e., recitation] of dawn.<sup>768</sup> Indeed, the recitation of dawn is ever witnessed.</p>
+  <p class="note"><sup>767</sup> i.e., the period which includes the ẓuhr, aṣr, maghrib, and ʿishā’ prayers.</p><p class="note"><sup>768</sup> i.e., the fajr prayer, in which the recitation of the Qur’ān is prolonged.</p>
+  <figcaption>Al-Isra 17:78. Meaning and notes by Saheeh International, from QuranEnc.com, as in the app.</figcaption>
+</figure>
+
+<section class="day" id="day">
+<div class="say"><h2>What you see at each prayer</h2>
+<p>The paintings are the app’s own: one shore, under the sky of each hour. Below every sky is how many sunnahs the first screen lists then, and one line of that list.</p></div>
+<ol class="skies">
+  <li class="fajr">
+    <h3>Fajr</h3>
+    <p class="at"><time data-at="0"><b>5:13</b> <i>AM</i></time></p>
+    <div class="shore"><img src="../../img/sky/fajr.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>10 sunnahs, from waking up until sunrise</p><p class="one">Staying seated in the place of prayer until the sun rises</p></div>
+  </li>
+  <li class="dhuhr">
+    <h3>Dhuhr</h3>
+    <p class="at"><time data-at="2"><b>11:46</b> <i>AM</i></time></p>
+    <div class="shore"><img src="../../img/sky/noon.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>5 sunnahs, from noon until Asr</p><p class="one">The regular Sunnah is four rak'ahs before it and two after it</p></div>
+  </li>
+  <li class="asr">
+    <h3>Asr</h3>
+    <p class="at"><time data-at="3"><b>2:36</b> <i>PM</i></time></p>
+    <div class="shore"><img src="../../img/sky/afternoon.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>4 sunnahs, from the Asr prayer until sunset</p><p class="one">The evening adhkar, whose time begins after Asr</p></div>
+  </li>
+  <li class="maghrib">
+    <h3>Maghrib</h3>
+    <p class="at"><time data-at="4"><b>4:54</b> <i>PM</i></time></p>
+    <div class="shore"><img src="../../img/sky/sunset.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>6 sunnahs, from sunset until Isha</p><p class="one">Two rak'ahs after Maghrib at home</p></div>
+  </li>
+  <li class="isha">
+    <h3>Isha</h3>
+    <p class="at"><time data-at="5"><b>6:16</b> <i>PM</i></time></p>
+    <div class="shore"><img src="../../img/sky/night.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>9 sunnahs, from the Isha prayer until bedtime</p><p class="one">Two rak'ahs after Isha, then Witr, even if only one rak'ah</p></div>
+  </li>
+</ol>
+<p class="when">Kuwait on <span data-day>Tuesday 22 December 2026</span>, <span data-printed>from the Al-Ojeiri calendar</span><span data-reckoned hidden>calculated by the app</span>. Between Fajr and Dhuhr the screen turns to the 4 sunnahs of Duha.</p>
+</section>
+
+<section class="from">
+<h2>Where the times and the texts come from</h2>
+<dl>
+<div><dt>Prayer times</dt><dd>In Kuwait they are the Al-Ojeiri calendar’s, day by day. Anywhere else your phone works them out by one of 16 methods, and you choose which. Checked against a public service in 12 cities on four dates, they agreed to the minute, except that Asr was sometimes a minute apart. Where your country’s calendar differs, follow it.</dd></div>
+<div><dt>The Quran</dt><dd>Hafs from Asim, in the Uthmani script. All 6,236 verses match the Tanzil edition letter by letter, and the tests hold a fingerprint of the text, so they fail if one vowel mark changes.</dd></div>
+<div><dt>The sunnahs</dt><dd>A book by Sheikh Abdullah ibn Humoud al-Furaih, Al-Minah al-Aliyyah fi Bayan as-Sunan al-Yawmiyyah.</dd></div>
+<div><dt>Adhkar and hadiths</dt><dd>Hisn al-Muslim, each dhikr with its count and its source, and the Forty of al-Nawawi. The English under them comes from HisnMuslim.com and HadeethEnc.com.</dd></div>
+</dl>
+</section>
+
+<section class="get">
+<h2>Where to get it</h2>
+<p>It is free and sells nothing. It speaks Arabic and ten other languages, and the Quran, the hadiths and the adhkar keep their Arabic text in all of them.</p>
+<ul>
+<li><a href="https://apps.apple.com/app/id6814355836">App Store</a> <span>iPhone and iPad</span></li>
+<li><a href="https://play.google.com/store/apps/details?id=com.eworldq8.sunnati">Google Play</a> <span>Android 8 and later</span></li>
+<li><a href="../../">In the browser</a> <span>Nothing to install. You can add it to your home screen</span></li>
+</ul>
+</section>
+
+<section class="no">
+<h2>What it does not do</h2>
+<p>It gives no rulings. Those belong to scholars.</p>
+<p>It asks for no account, email or phone number, and there are no ads and no tracking. Your location leaves the phone only when you open the map of nearby mosques.</p>
+<p>Recitation, radio and that map need the internet, and so does the tafsir until you download it. The rest works without a connection after your first visit.</p>
+<p>What you tick stays on your phone. If you delete the app it goes too, unless you saved it to a file first.</p>
+</section>
 </main>
-<footer class="foot">
-  <div class="wrap">
-    <div><h2>Disclaimer</h2><p>Sunnati is independent work by Ali AlEnezi and speaks for no official body. The Quran text follows the narration of Hafs from Asim, the adhkar come from Hisn al-Muslim and the hadiths from the Forty of al-Nawawi. Prayer times are calculated, so your country’s calendar comes first when they differ. Questions of religious ruling belong to scholars.</p></div>
-    <ul>
-      <li><a href="../../">Home</a></li>
-      <li><a href="../../privacy-en.html">Privacy policy</a></li>
-      <li><a href="https://github.3li.info">All the tools</a></li>
-    </ul>
-  </div>
+<footer>
+<p class="dua">If the app helps you, please make dua for my parents and for everyone who contributed to it.</p>
+<p>Sunnati is the work of <a href="https://3li.info">Ali AlEnezi</a>, a senior security architect in Kuwait and the author of <a href="https://cyberingulf.3li.info/">Cybersecurity in the Gulf</a>. It is independent and speaks for no official body.</p>
+<p class="ways"><a href="../../privacy-en.html">Privacy policy</a> <a href="https://github.3li.info">His other tools</a> <a lang="ar" hreflang="ar" href="../">العربية</a></p>
 </footer>
 </body>
 </html>

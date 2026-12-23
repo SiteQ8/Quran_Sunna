@@ -1,24 +1,30 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="Sunnati">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> سنتي
 
-# سنتي
+<!-- film -->
+![Ten seconds of Sunnati after the adhan of Fajr in Kuwait: the time left to the iqamah, two sunnahs ticked, then the adhkar after the prayer with their counts](docs/about/flow-en.gif)
+
+The Quran, prayer times and adhkar on your phone, without ads.
+
+**[Open it](https://sunnati.3li.info/)** | [How it works](https://sunnati.3li.info/about/en/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
 <div dir="rtl">
 
-مصحف ومواقيت وأذكار وسنن في جهازك، تعمل كلها بلا إنترنت بعد أول زيارة، بلا حساب ولا إعلانات ولا تتبع.
+## بالعربية
+
+<!-- film-ar -->
+![عشر ثوان من سنتي بعد أذان الفجر في الكويت، ما بقي على الإقامة، ثم التأشير على سنتين، ثم أذكار ما بعد الصلاة بأعدادها](docs/about/flow.gif)
+
+القرآن ومواقيت الصلاة والأذكار في هاتفك، من غير إعلانات.
+
+**[افتحها](https://sunnati.3li.info/)** | [شرحها](https://sunnati.3li.info/about/)
+<!-- /film-ar -->
+
+يعمل بلا إنترنت بعد أول زيارة، ولا يطلب حسابا ولا يتتبعك، وهو على [متجر آبل](https://apps.apple.com/app/id6814355836) و[Google Play](https://play.google.com/store/apps/details?id=com.eworldq8.sunnati).
 
 ![الإصدار](https://img.shields.io/badge/الإصدار-8.87.163-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
 
-يعمل في المتصفح على [sunnati.3li.info](https://sunnati.3li.info/)، وهو على [متجر آبل](https://apps.apple.com/app/id6814355836) و[Google Play](https://play.google.com/store/apps/details?id=com.eworldq8.sunnati).
-
 <p align="center">
-  <img src="docs/screens/home.png" width="230" alt="الشاشة الرئيسية وفيها ما بقي على الصلاة ومواقيت اليوم">
   <img src="docs/screens/page.png" width="230" alt="صفحة من المصحف">
   <img src="docs/screens/tracker.png" width="230" alt="سنن اليوم وسجل الأيام">
 </p>
@@ -149,19 +155,17 @@ node tools/review-ui.js           # التباين ومقاسات الأزرار
 </div>
 
 <!-- about -->
-## About
+## In English
 
-Sunnati is an app for the phone and the browser with the whole Quran, prayer times, adhkar, the qibla and the sunan of the day. It works offline after the first visit. It is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. Its Quran text was compared letter by letter with the Tanzil edition, and the tests hold its fingerprint, so they fail if a single mark changes.
+Sunnati is an app for the phone and the browser with the whole Quran, prayer times, adhkar, the qibla and the sunnahs of the day. It speaks Arabic and ten other languages and works offline after the first visit. This page is in Arabic, and [the page about the app](https://sunnati.3li.info/about/en/) says the rest in English.
+
+Sunnati is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <div dir="rtl">
 
-## عن الأداة
+## عن سنتي
 
-سنتي تطبيق للهاتف والمتصفح، فيه المصحف كاملا ومواقيت الصلاة والأذكار والقبلة وسنن اليوم، ويعمل بلا إنترنت بعد أول زيارة.
-
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت.
-
-قورن نص المصحف في سنتي حرفا بحرف بنسخة مشروع تنزيل، وحفظت بصمته مع الاختبارات فلا تنجح إن تغيرت فيه حركة واحدة.
+سنتي من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 </div>
 <!-- /about -->

@@ -1,70 +1,118 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>عن سنتي</title>
-<meta name="description" content="سنتي تطبيق للهاتف والمتصفح، فيه المصحف كاملا ومواقيت الصلاة والأذكار والقبلة وسنن اليوم، ويعمل بلا إنترنت بعد أول زيارة.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>سنتي | سنن هذه الساعة وما بقي على الصلاة</title>
+<meta name="description" content="القرآن ومواقيت الصلاة والأذكار في هاتفك، من غير إعلانات.">
 <meta name="author" content="علي العنزي">
 <link rel="canonical" href="https://sunnati.3li.info/about/">
 <link rel="alternate" hreflang="ar" href="https://sunnati.3li.info/about/">
 <link rel="alternate" hreflang="en" href="https://sunnati.3li.info/about/en/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="عن سنتي">
-<meta property="og:description" content="سنتي تطبيق للهاتف والمتصفح، فيه المصحف كاملا ومواقيت الصلاة والأذكار والقبلة وسنن اليوم، ويعمل بلا إنترنت بعد أول زيارة.">
+<meta property="og:title" content="سنتي | سنن هذه الساعة وما بقي على الصلاة">
+<meta property="og:description" content="القرآن ومواقيت الصلاة والأذكار في هاتفك، من غير إعلانات.">
 <meta property="og:url" content="https://sunnati.3li.info/about/">
-<meta property="og:image" content="https://sunnati.3li.info/about/share.jpg">
+<meta property="og:image" content="https://sunnati.3li.info/about/share-ar.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e2ecf5">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="about.css">
+<link rel="stylesheet" href="page.css">
+<script src="film.js" defer></script>
+<script src="sky.js" defer></script>
+<!-- /head -->
 </head>
 <body>
-<a class="skip" href="#main">انتقل إلى المحتوى</a>
-<header class="top">
-  <div class="wrap">
-    <a class="mark" href="../"><img src="mark.svg" width="44" height="44" alt=""><span>سنتي</span></a>
-    <div class="ends">
-      <a class="lang" href="en/" lang="en" hreflang="en">English</a>
-      <a class="open" href="../">افتح سنتي</a>
-    </div>
-  </div>
+<a class="skip" href="#day">انتقل إلى مواقيت اليوم وسننه</a>
+<header>
+  <nav><a class="go" href="../">افتح سنتي</a><a lang="en" hreflang="en" href="en/">English</a></nav>
+  <h1>سنتي</h1>
+  <p class="ask"><span>أذن الفجر، فكم بقي على الإقامة،</span> <span>وما سنن هذه الساعة، وماذا تقول بعد السلام؟</span></p>
 </header>
-<main id="main">
-  <section class="head">
-    <div class="wrap">
-      <div class="say">
-        <h1>عن <span class="name">سنتي</span></h1>
-        <p class="lead">سنتي تطبيق للهاتف والمتصفح، فيه المصحف كاملا ومواقيت الصلاة والأذكار والقبلة وسنن اليوم، ويعمل بلا إنترنت بعد أول زيارة.</p>
-        <p class="lead">قورن نص المصحف في سنتي حرفا بحرف بنسخة مشروع تنزيل، وحفظت بصمته مع الاختبارات فلا تنجح إن تغيرت فيه حركة واحدة.</p>
-        <p class="actions"><a class="btn" href="../">افتح سنتي</a></p>
-      </div>
-      <div class="stage alone">
-        <a class="screen" href="../" tabindex="-1" aria-hidden="true"><img src="shot-ar.webp" width="1200" height="750" alt=""></a>
-      </div>
-    </div>
-  </section>
-  <section class="who" aria-labelledby="author">
-    <div class="wrap">
-      <div class="who-head">
-        <img class="who-face" src="author.webp" width="440" height="440" alt="علي العنزي" loading="lazy">
-        <h2 id="author">علي العنزي</h2>
-        <p>مهندس وقيادي في أمن المعلومات في الكويت</p>
-        <p><a href="https://3li.info" rel="author" dir="ltr">3li.info</a></p>
-      </div>
-      <dl class="who-facts"><div><dt>هندسة الأمن</dt><dd>يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت.</dd></div><div><dt>اللجان</dt><dd>يرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.</dd></div><div><dt>مجلس الإدارة</dt><dd>عضو سابق في مجلس إدارة إحدى كبرى شركات تقنية المعلومات في الكويت.</dd></div><div><dt>التعليم</dt><dd>درجتا ماجستير من جامعة الكويت في تقنية المعلومات وفي علم المكتبات والمعلومات.</dd></div><div><dt>الأبحاث</dt><dd><a href="https://www.researchgate.net/publication/384449388">أوراق منشورة عن تطبيق الضوابط الأمنية في المؤسسات الكويتية.</a></dd></div><div><dt>الأدوات</dt><dd><a href="https://github.com/SiteQ8">أدوات في الأمن السيبراني تخدم دول الخليج العربي، وشيفرتها منشورة على GitHub.</a></dd></div></dl>
-    </div>
-  </section>
+<main>
+<figure class="film">
+  <video src="flow.mp4" poster="flow.jpg" data-phone="flow-phone" width="1000" height="660" loop muted playsinline preload="metadata" aria-label="عشر ثوان من سنتي بعد أذان الفجر في الكويت، ما بقي على الإقامة، ثم التأشير على سنتين، ثم أذكار ما بعد الصلاة بأعدادها"></video>
+  <figcaption>الساعة 5:24 فجرا في الكويت، وفي الشاشة ما بقي على الإقامة، ثم سنتان أديتهما، ثم أذكار ما بعد الصلاة ولكل ذكر عدده.</figcaption>
+  <button type="button" hidden></button>
+</figure>
+
+<figure class="verse">
+  <blockquote lang="ar" dir="rtl">﴿أَقِمِ ٱلصَّلَوٰةَ لِدُلُوكِ ٱلشَّمْسِ إِلَىٰ غَسَقِ ٱلَّيْلِ وَقُرْءَانَ <span class="nb">ٱلْفَجْرِ ۖ</span> إِنَّ قُرْءَانَ ٱلْفَجْرِ كَانَ مَشْهُودًۭا﴾</blockquote>
+  <figcaption>سورة الإسراء، الآية 78</figcaption>
+</figure>
+
+<section class="day" id="day">
+<div class="say"><h2>ما يظهر لك عند كل صلاة</h2>
+<p>هذه لوحات التطبيق نفسه، شاطئ واحد تتبدل سماؤه من الفجر إلى الليل، وتحت كل سماء ما تعرضه الشاشة الرئيسية في ساعتها.</p></div>
+<ol class="skies">
+  <li class="fajr">
+    <h3>الفجر</h3>
+    <p class="at"><time data-at="0"><b>5:13</b> <i>ص</i></time></p>
+    <div class="shore"><img src="../img/sky/fajr.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>10 سنن من الاستيقاظ إلى شروق الشمس، منها</p><p class="one">الجلوس في المصلى حتى تطلع الشمس</p></div>
+  </li>
+  <li class="dhuhr">
+    <h3>الظهر</h3>
+    <p class="at"><time data-at="2"><b>11:46</b> <i>ص</i></time></p>
+    <div class="shore"><img src="../img/sky/noon.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>5 سنن من الزوال إلى العصر، منها</p><p class="one">السنة الراتبة أربع ركعات قبلها وركعتان بعدها</p></div>
+  </li>
+  <li class="asr">
+    <h3>العصر</h3>
+    <p class="at"><time data-at="3"><b>2:36</b> <i>م</i></time></p>
+    <div class="shore"><img src="../img/sky/afternoon.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>4 سنن من صلاة العصر إلى غروب الشمس، منها</p><p class="one">أذكار المساء، ووقتها يبدأ بعد العصر</p></div>
+  </li>
+  <li class="maghrib">
+    <h3>المغرب</h3>
+    <p class="at"><time data-at="4"><b>4:54</b> <i>م</i></time></p>
+    <div class="shore"><img src="../img/sky/sunset.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>6 سنن من غروب الشمس إلى العشاء، منها</p><p class="one">ركعتان بعد المغرب في البيت</p></div>
+  </li>
+  <li class="isha">
+    <h3>العشاء</h3>
+    <p class="at"><time data-at="5"><b>6:16</b> <i>م</i></time></p>
+    <div class="shore"><img src="../img/sky/night.webp" width="960" height="538" alt="" loading="lazy"></div>
+    <div class="sea"><p>9 سنن من صلاة العشاء إلى النوم، منها</p><p class="one">ركعتان بعد العشاء، ثم الوتر ولو بركعة</p></div>
+  </li>
+</ol>
+<p class="when">مواقيت الكويت يوم <span data-day>الثلاثاء 22 ديسمبر 2026</span> <span data-printed>كما نشرها تقويم العجيري</span><span data-reckoned hidden>كما يحسبها التطبيق</span>، وبين الفجر والظهر تظهر سنن الضحى وعددها 4.</p>
+</section>
+
+<section class="from">
+<h2>من أين يأتي ما فيه</h2>
+<dl>
+<div><dt>المواقيت</dt><dd>مواقيت الكويت من تقويم العجيري يوما بيوم، وما سواها يحسبه جهازك بواحدة من 16 طريقة تختارها، وقد قورن الحساب بخدمة عامة في 12 مدينة على أربعة تواريخ فوافقها إلى الدقيقة، إلا العصر فقد يفرق دقيقة، فإن خالف تقويم بلدك فخذ بتقويم بلدك.</dd></div>
+<div><dt>نص المصحف</dt><dd>رواية حفص عن عاصم بالرسم العثماني، وقورن بنسخة مشروع تنزيل حرفا بحرف في 6236 آية فطابقها، وللنص بصمة محفوظة في اختبارات التطبيق، فإن تغيرت حركة واحدة سقط الاختبار.</dd></div>
+<div><dt>السنن</dt><dd>من كتاب «المنح العلية في بيان السنن اليومية» للشيخ عبدالله بن حمود الفريح.</dd></div>
+<div><dt>الأذكار والأحاديث</dt><dd>الأذكار من حصن المسلم ولكل ذكر عدده ومصدره، والأحاديث من الأربعين النووية.</dd></div>
+</dl>
+</section>
+
+<section class="get">
+<h2>أين تجده</h2>
+<p>مجاني ولا يشترى فيه شيء، ويتكلم العربية وعشر لغات أخرى، أما القرآن والحديث والأذكار فتبقى بنصها العربي في كل لغة.</p>
+<ul>
+<li><a href="https://apps.apple.com/app/id6814355836">متجر آبل</a> <span>لآيفون وآيباد</span></li>
+<li><a href="https://play.google.com/store/apps/details?id=com.eworldq8.sunnati">Google Play</a> <span>لأندرويد 8 وما بعده</span></li>
+<li><a href="../">المتصفح</a> <span>بلا تثبيت، ولك أن تضيفه إلى شاشة هاتفك</span></li>
+</ul>
+</section>
+
+<section class="no">
+<h2>ما لا يفعله</h2>
+<p>لا يفتي، فالأحكام الشرعية يسأل عنها أهل العلم.</p>
+<p>لا يطلب حسابا ولا بريدا ولا رقم هاتف، وليس فيه إعلان ولا تتبع، وموقعك لا يخرج من جهازك إلا إذا فتحت خريطة المساجد القريبة بنفسك.</p>
+<p>التلاوة والإذاعات وتلك الخريطة تحتاج إلى الإنترنت، ومثلها التفسير حتى تنزله، أما المصحف والمواقيت والقبلة والأذكار والسنن فتعمل بلا شبكة بعد أول زيارة.</p>
+<p>ما تؤشر عليه يبقى في جهازك وحده، فإن حذفت التطبيق ذهب معه، إلا أن تخرجه في ملف قبل ذلك.</p>
+</section>
 </main>
-<footer class="foot">
-  <div class="wrap">
-    <div><h2>تنويه</h2><p>سنتي عمل مستقل لعلي العنزي ولا يمثل جهة رسمية، ونص المصحف فيه برواية حفص عن عاصم، والأذكار من حصن المسلم، والأحاديث من الأربعين النووية، أما المواقيت فتحسب فلكيا والمعتمد عند الاختلاف تقويم بلدك، والأحكام الشرعية يسأل عنها أهل العلم.</p></div>
-    <ul>
-      <li><a href="../">الصفحة الرئيسية</a></li>
-      <li><a href="../privacy.html">سياسة الخصوصية</a></li>
-      <li><a href="https://github.3li.info">كل الأدوات</a></li>
-    </ul>
-  </div>
+<footer>
+<p class="dua">التطبيق صدقة جارية، فمن انتفع به فليدع لوالدي ولمن ساهم فيه.</p>
+<p>سنتي من عمل <a href="https://3li.info">علي العنزي</a>، وهو مهندس وقيادي في أمن المعلومات في الكويت ومؤلف <a href="https://gulfcyber.3li.info/">«المرجع الخليجي الشامل في الأمن السيبراني»</a>، والتطبيق عمل مستقل لا يمثل جهة رسمية.</p>
+<p class="ways"><a href="../privacy.html">سياسة الخصوصية</a> <a href="../adhkar/">الأذكار مكتوبة</a> <a href="https://github.3li.info/ar/">أدواته الأخرى</a> <a lang="en" hreflang="en" href="en/">English</a></p>
 </footer>
 </body>
 </html>

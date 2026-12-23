@@ -1,0 +1,115 @@
+@font-face{font-family:"El Messiri";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/el-messiri-arabic-600-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"El Messiri";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/el-messiri-arabic-700-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"El Messiri";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/el-messiri-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"El Messiri";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/el-messiri-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/plex-arabic-400-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/plex-arabic-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/plex-arabic-500-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/plex-arabic-500-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/plex-arabic-600-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex Arabic";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/plex-arabic-600-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Amiri Quran";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/amiri-quran-400-arabic.woff2") format("woff2")}
+
+/* One shore, five prayers. The ground is the pale sky of a clear morning, the ink the blue of the night that comes after isha. */
+:root{--air:#e2ecf5;--ink:#0b1f45;--soft:#34476c;--gut:clamp(20px,5vw,88px);--read:"Plex Arabic",system-ui,sans-serif;--head:"El Messiri","Plex Arabic",serif}
+*{box-sizing:border-box}
+html{background:var(--air);color:var(--ink);font:400 clamp(17px,.25vw + 16px,20px)/1.68 var(--read);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+[lang=ar]{line-height:1.95}
+body{margin:0;overflow-x:clip}
+h1,h2,h3,p,figure,ol,ul,dl,dd,blockquote{margin:0;padding:0}
+ol,ul{list-style:none}
+p,dd{text-wrap:pretty}
+h1,h2,h3{font-family:var(--head)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.26em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #b8361f;outline-offset:3px}
+.skip{position:absolute;inset-inline-start:-999px}
+.skip:focus{inset-inline-start:10px;top:10px;z-index:9;background:var(--ink);color:#fff;padding:10px 16px}
+
+header{padding:20px var(--gut) 0;text-align:center}
+nav{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+.go:hover{background:#1b3a77}
+h1{margin-top:.02em;font-weight:700;font-size:clamp(84px,11.5vw,176px);line-height:1.12}
+[lang=en] h1{font-size:clamp(76px,10.6vw,164px);letter-spacing:-.02em}
+.ask{max-width:34em;margin:clamp(6px,1vw,14px) auto clamp(24px,2.8vw,40px);font-weight:500;font-size:clamp(20px,1.75vw,27px);line-height:1.6;text-wrap:balance}
+[lang=ar] .ask{margin-top:clamp(26px,3.3vw,54px);line-height:1.8}
+.ask span{display:inline-block}
+
+.film{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:start;max-width:calc(1000px + 2*var(--gut));margin:auto;padding-inline:var(--gut)}
+.film video{grid-column:1/-1;display:block;width:100%;height:auto;background:#f5f3ee}
+.film figcaption{color:var(--soft)}
+.film button{width:48px;height:48px;border:0;background:var(--ink);cursor:pointer;display:grid;place-items:center}
+.film button[hidden]{display:none}
+.film button::before{content:"";border-block:8px solid transparent;border-left:13px solid #fff;margin-left:3px}
+.film button.on::before{width:12px;height:14px;border:0;border-inline:4px solid #fff;margin:0}
+
+.verse{max-width:calc(1060px + 2*var(--gut));margin:clamp(72px,8.6vw,140px) auto;padding-inline:var(--gut);text-align:center}
+.verse blockquote{font:400 clamp(29px,3.4vw,52px)/2.2 "Amiri Quran",serif;text-wrap:balance}
+.verse figcaption{margin-top:14px;color:var(--soft)}
+.mean{max-width:40em;margin:18px auto 0}
+.note{max-width:46em;margin:10px auto 0;font-size:.86em;color:var(--soft)}
+.note + .note{margin-top:0}
+.nb{white-space:nowrap}
+.verse sup{font-size:max(13px,.7em);line-height:0}
+
+/* the shore, five times: on a wide screen one horizon runs through all five, on a phone the minaret stands in one line */
+.say{max-width:46em;margin:auto;padding-inline:var(--gut);text-align:center}
+h2{font-weight:700;font-size:clamp(30px,3.3vw,50px);line-height:1.35;text-wrap:balance}
+.say p,.when{text-wrap:balance}
+.say p{margin-top:.5em}
+.skies{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:clamp(30px,3.4vw,54px)}
+.skies li{--on:#fff;display:grid;grid-template-rows:subgrid;grid-row:span 4;color:var(--on)}
+.skies h3,.at{background:var(--sky);padding-inline:clamp(16px,1.7vw,30px)}
+.skies h3{padding-top:clamp(20px,2.2vw,38px);font-weight:600;font-size:clamp(25px,2vw,33px);line-height:1.4}
+.at{font-family:var(--head);line-height:1.2}
+.at b{font-weight:700;font-size:clamp(40px,4.5vw,74px)}
+.at i{font:500 clamp(17px,1.3vw,21px) var(--read)}
+.shore{position:relative;aspect-ratio:4/5;overflow:hidden;background:linear-gradient(var(--sky) 50%,var(--sea) 0)}
+.shore img{display:block;width:100%;height:100%;object-fit:cover;object-position:94.4% 50%;scale:1.4;transform-origin:50% 58.3%;-webkit-mask-image:linear-gradient(transparent 17%,#000 36%,#000 74%,transparent 88%);mask-image:linear-gradient(transparent 17%,#000 36%,#000 74%,transparent 88%)}
+.sea{background:var(--sea);padding:6px clamp(16px,1.7vw,30px) clamp(26px,2.6vw,44px);line-height:1.62}
+[lang=ar] .sea{line-height:1.8}
+.one{position:relative;margin-top:12px;padding-inline-start:32px;font-weight:600}
+.one::before{content:"";position:absolute;inset-inline-start:0;top:.36em;width:19px;height:19px;border:2px solid;border-radius:5px}
+.fajr{--sky:#2560b6;--sea:#3a6cb0}
+.dhuhr{--sky:#84b9e6;--sea:#8dbfcb}
+.asr{--sky:#729fc2;--sea:#719fa6}
+.maghrib{--sky:#41518d;--sea:#4a5579}
+.isha{--sky:#07215a;--sea:#03204f}
+.skies .dhuhr,.skies .asr{--on:#071736}
+.when{margin:18px auto 0;padding-inline:var(--gut);max-width:52em;text-align:center;color:var(--soft)}
+
+.from,.get,.no,footer{max-width:calc(1000px + 2*var(--gut));margin:clamp(76px,8.4vw,136px) auto 0;padding-inline:var(--gut)}
+dl{margin-top:clamp(18px,2vw,30px);border-bottom:1px solid #9db2cc}
+dl div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 28px;padding-block:20px 22px;border-top:1px solid #9db2cc}
+dt{font-family:var(--head);font-weight:600;font-size:1.3em;line-height:1.5}
+.get p{max-width:44em;margin-top:.6em}
+.get ul{margin-top:20px}
+.get li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;padding-block:8px}
+.get a{font-family:var(--head);font-weight:600;font-size:clamp(27px,2.6vw,38px);line-height:1.5}
+.get span{color:var(--soft)}
+.no p{max-width:44em;margin-top:.8em}
+footer{margin-top:clamp(56px,6vw,96px);margin-bottom:56px}
+.dua{margin-bottom:1.4em;font-family:var(--head);font-weight:600;font-size:clamp(22px,2vw,30px);line-height:1.6;text-wrap:balance}
+footer p{max-width:44em}
+.ways{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:14px}
+
+@media (max-width:1080px){
+  .skies{grid-template-columns:minmax(0,1fr)}
+  .skies li{grid-template-rows:auto;grid-template-columns:auto 1fr;grid-row:auto}
+  .skies h3,.at{display:flex;align-items:flex-end;padding-block:18px 0}
+  .skies h3{font-size:30px;line-height:1.5}
+  .at{justify-content:flex-end;line-height:1}
+  .at time{display:flex;align-items:baseline;gap:8px;padding-bottom:6px}
+  .shore,.sea{grid-column:1/-1}
+  .shore{aspect-ratio:auto;height:clamp(176px,30vw,280px)}
+  .shore img{object-position:74.5% 56%;transform-origin:74.5% 59%;scale:1.3;-webkit-mask-image:linear-gradient(transparent 12%,#000 34%,#000 74%,transparent 88%);mask-image:linear-gradient(transparent 12%,#000 34%,#000 74%,transparent 88%)}
+  .sea{padding-bottom:26px}
+}
+@media (max-width:760px){
+  .film{padding-inline:0}
+  .film figcaption{padding-inline-start:var(--gut)}
+  .film button{margin-inline-end:var(--gut)}
+  dl div{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){.film video{aspect-ratio:390/488}}

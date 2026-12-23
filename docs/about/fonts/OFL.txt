@@ -1,3 +1,4 @@
+El Messiri: Copyright 2015 The El Messiri Project Authors (https://github.com/Gue3bara/El-Messiri)
 Alexandria: Copyright 2022 The Alexandria Project Authors (https://github.com/Gue3bara/Alexandria)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
