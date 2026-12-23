@@ -6368,7 +6368,7 @@ test('the chosen adhan is handed to the app so it sounds with the app closed', (
   assert.ok(given.length >= 1);
   assert.ok(/audio\/adhan\/jazi\.mp3$/.test(given[given.length - 1][0]), 'the ordinary one');
   assert.ok(/-fajr\.mp3$/.test(given[given.length - 1][1]), 'and the fajr one beside it');
-  const sound = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/AdhanSound.java'), 'utf8');
+  const sound = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/AdhanService.java'), 'utf8');
   assert.ok(sound.indexOf('USAGE_ALARM') !== -1, 'sounded on the alarm stream, so it is heard while the phone rests');
   const receiver = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/AdhanReceiver.java'), 'utf8');
   assert.ok(receiver.indexOf('CHANNEL_SILENT') !== -1, 'the notification keeps quiet when the app raises the adhan itself');
@@ -7273,13 +7273,13 @@ test('the adhan can arrive silent, as every other reminder can', () => {
      that has had an earlier version keeps whatever that version set. Silence
      goes on a channel of its own, made new, that neither sounds nor buzzes:
      a buzz is a sound to anyone holding the phone. */
-  assert.ok(/quiet \? CHANNEL_HUSH : own \? CHANNEL_SILENT : CHANNEL/.test(recv),
+  assert.ok(/if \(!sounded\) post\(context, shown, words, "adhan", quiet \? CHANNEL_HUSH : CHANNEL\)/.test(recv),
     'silence has its own channel');
   const hush = /new NotificationChannel\(CHANNEL_HUSH[\s\S]*?createNotificationChannel/.exec(recv);
   assert.ok(hush, 'and that channel is made');
   assert.ok(hush[0].indexOf('setSound(null, null)') !== -1, 'with no sound');
   assert.ok(hush[0].indexOf('enableVibration(false)') !== -1, 'and no buzz');
-  assert.ok(recv.indexOf('if (own && !quiet)') !== -1, 'and no recording is played over it');
+  assert.ok(recv.indexOf('boolean sounded = !quiet && AdhanService.start(') !== -1, 'and no recording is played over it');
 
   /* nor does the hear button sound a muadhin the reader has turned off */
   const app2 = fs.readFileSync(path.join(DOCS, 'js', 'app.js'), 'utf8');
@@ -12965,4 +12965,27 @@ test('every Android widget offers itself to the lock screen as well as the home 
   });
   assert.strictEqual(infos.length, 18, 'nine widgets, each in both folders');
   infos.forEach(function (x) { assert.ok(/android:widgetCategory="home_screen\|keyguard"/.test(x)); });
+});
+
+test('the muadhin is sounded from the foreground at every prayer, and a refusal rings the tone', () => {
+  /* The recording was started by the alarm's receiver and left to play under
+     a notice that was silent on purpose. With the app away the system froze
+     or silenced it, so the adhan was heard only when the app was awake. */
+  const dir = path.join(__dirname, '..', 'android/app/src/main');
+  const java = (f) => fs.readFileSync(path.join(dir, 'java/com/eworldq8/sunnati', f), 'utf8');
+  const recv = java('AdhanReceiver.java');
+  const service = java('AdhanService.java');
+  const manifest = fs.readFileSync(path.join(dir, 'AndroidManifest.xml'), 'utf8');
+  assert.ok(/boolean sounded = !quiet && AdhanService\.start\(context, fajr, shown, words\);/.test(recv));
+  assert.ok(recv.indexOf('AdhanSound.play') === -1 && java('AdhanSound.java').indexOf('MediaPlayer') === -1,
+    'nothing is sounded from the receiver itself any more');
+  assert.ok(/android:name="\.AdhanService"\s+android:exported="false"\s+android:foregroundServiceType="mediaPlayback"/.test(manifest));
+  assert.ok(service.indexOf('context.startForegroundService(play)') !== -1 && service.indexOf('FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK') !== -1);
+  assert.ok(/catch \(Exception e\) \{\s+Log\.w\("sunnati", "adhan service not started", e\);\s+return false;/.test(service),
+    'a refused start is reported, so the caller rings the tone');
+  assert.strictEqual((service.match(/ring\(\);/g) || []).length, 2, 'and a refusal or a broken recording inside rings it too');
+  assert.ok(/AdhanReceiver\.post\(this,[\s\S]*?AdhanReceiver\.CHANNEL\);/.test(service), 'on the channel that sounds');
+  assert.ok(service.indexOf('setAction(ACTION_STOP)') !== -1 && service.indexOf('R.string.playerStop') !== -1, 'the reader can stop it');
+  /* every prayer takes the same road: nothing in it asks which prayer it is, but for the fajr's own recording */
+  assert.ok(!/isha|العشاء/.test(service));
 });

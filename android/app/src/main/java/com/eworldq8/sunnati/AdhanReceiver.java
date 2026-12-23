@@ -134,9 +134,6 @@ public final class AdhanReceiver extends BroadcastReceiver {
             String name = intent.getStringExtra(AdhanScheduler.EXTRA_NAME);
             if (name != null && !name.isEmpty() && AdhanScheduler.enabled(context)) {
                 boolean fajr = name.indexOf("الفجر") >= 0;
-                /* the chosen adhan is sounded through the alarm stream, and the
-                   channel is told to keep quiet so the two do not overlap */
-                boolean own = AdhanSound.have(context, fajr);
                 /* the reader may have asked for no sound at all, in which case
                    neither the recording nor the channel's tone is used */
                 boolean quiet = context.getSharedPreferences("sunnati_adhan", Context.MODE_PRIVATE)
@@ -144,10 +141,17 @@ public final class AdhanReceiver extends BroadcastReceiver {
                 /* the words in the reader's language when the page gave them */
                 String title = intent.getStringExtra(AdhanScheduler.EXTRA_TITLE);
                 String body = intent.getStringExtra(AdhanScheduler.EXTRA_BODY);
-                post(context, title != null && !title.isEmpty() ? title : "حان وقت " + name,
-                    body != null && !body.isEmpty() ? body : "الله أكبر، حيّ على الصلاة", "adhan",
-                    quiet ? CHANNEL_HUSH : own ? CHANNEL_SILENT : CHANNEL);
-                if (own && !quiet) AdhanSound.play(context, fajr);
+                String shown = title != null && !title.isEmpty() ? title : "حان وقت " + name;
+                String words = body != null && !body.isEmpty() ? body : "الله أكبر، حيّ على الصلاة";
+                /* The chosen muadhin is sounded by a service in the foreground,
+                   which carries the adhan's notice itself. Started from here
+                   and left to play, the recording was frozen or silenced with
+                   the app away, under a notice that was silent on purpose, and
+                   the prayer came with no sound at all. Where there is no
+                   recording, or the system will not have the service, the
+                   notice rings the phone's own tone. */
+                boolean sounded = !quiet && AdhanService.start(context, fajr, shown, words);
+                if (!sounded) post(context, shown, words, "adhan", quiet ? CHANNEL_HUSH : CHANNEL);
             }
         } catch (Exception e) {
             Log.w("sunnati", "adhan not shown", e);

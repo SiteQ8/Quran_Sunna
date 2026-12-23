@@ -170,5 +170,11 @@
             android:name=".AudioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"/>
+        <!-- the muadhin's recording at the prayer, sounded from the foreground
+             so the system neither freezes nor silences it with the app away -->
+        <service
+            android:name=".AdhanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"/>
     </application>
 </manifest>
