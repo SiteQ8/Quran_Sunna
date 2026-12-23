@@ -31,7 +31,7 @@ names_from_values() {  # $1 = tag, e.g. string
   echo 'package com.eworldq8.sunnati;'
   echo 'public final class R {'
   ID=1
-  for KIND in drawable raw mipmap xml layout anim; do
+  for KIND in drawable raw mipmap xml layout anim font; do
     echo "  public static final class $KIND {"
     for N in $(names_from_files "$KIND"); do
       echo "    public static final int $N = $ID;"
@@ -47,6 +47,14 @@ names_from_values() {  # $1 = tag, e.g. string
     done
     echo '  }'
   done
+  # the ids the layouts declare, which the widgets name: without them every
+  # R.id failed here, and the gate was red whatever the wrapper said
+  echo '  public static final class id {'
+  for N in $(grep -rho '@+id/[A-Za-z0-9_]*' "$RES" 2>/dev/null | sed 's/@+id\///' | sort -u); do
+    echo "    public static final int $N = $ID;"
+    ID=$((ID + 1))
+  done
+  echo '  }'
   echo '}'
 } > "$SDK/gen/com/eworldq8/sunnati/R.java"
 cat > "$SDK/gen/com/eworldq8/sunnati/BuildConfig.java" <<'B'
@@ -64,8 +72,7 @@ command -v javac >/dev/null 2>&1 || {
 javac -Xlint:all -Werror -d "$SDK/out" --release 17 \
   -cp "$SDK/android-36/android.jar" \
   "$SDK/gen/com/eworldq8/sunnati/R.java" "$SDK/gen/com/eworldq8/sunnati/BuildConfig.java" \
-  "$HERE"/android/app/src/main/java/com/eworldq8/sunnati/*.java >"$SDK/javac.log" 2>&1
-STATUS=$?
+  "$HERE"/android/app/src/main/java/com/eworldq8/sunnati/*.java >"$SDK/javac.log" 2>&1 && STATUS=0 || STATUS=$?
 
 grep -v "^warning: \[options\]" "$SDK/javac.log" || true
 
