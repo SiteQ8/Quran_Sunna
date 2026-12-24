@@ -203,7 +203,10 @@ let placed = '';
 for (const face of [now, ...faces.filter((f) => f !== now)].filter(Boolean).slice(0, 14)) {
   if (placed) break;
   if (face !== now) { const said = told(surface + "set-watchface --ecn component '" + face + "'"); if (!/result=1/.test(said)) { console.log('      ' + face + ': ' + said.slice(0, 140)); continue; } await wait(2500); }
+  /* a place takes the last thing it is given, so none is given it twice: the
+     short text in the small ones, and the long only if there is no other */
   for (const [slot, type] of [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4]]) {
+    if (type === 4 && placed) break;
     const said = told(surface + "set-complication --ecn component '" + APP + '/' + APP + ".watch.NextFace' --ecn watchface '" + face + "' --ei slot " + slot + ' --ei type ' + type);
     if (/result=1/.test(said)) { placed += (placed ? ', ' : '') + slot + ':' + type; } else if (!placed && slot === 0) console.log('      ' + face.split('.').pop() + ' ' + slot + ': ' + said.slice(0, 170));
   }
@@ -214,9 +217,11 @@ await wait(7000);
 picture('face');
 if (now) say(!!placed, 'the coming prayer stands on a face');
 if (placed) {
-  /* and it was the app that was asked for it */
-  const log = sh("dumpsys activity services " + APP + " 2>/dev/null | grep -c 'NextFace' || true");
-  console.log('      asked: ' + log);
+  /* and once more with the light of the watch full on it */
+  sh('input keyevent KEYCODE_WAKEUP');
+  await wait(3000);
+  picture('face-awake');
+  console.log(sh("logcat -d | grep -iE 'NextFace|sunnati.*omplication|omplication.*sunnati' | tail -8 || true"));
 }
 
 const fell = sh("logcat -d -b crash | grep -A 12 'Process: " + APP + "' || true");

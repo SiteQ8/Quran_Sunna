@@ -57,8 +57,11 @@ jobs:
           ANDROID_AVD_HOME: ${{ runner.temp }}/avd
           IMAGE: ${{ inputs.image }}
         run: |
-          mkdir -p "$ANDROID_AVD_HOME"
+          mkdir -p "$ANDROID_AVD_HOME" ~/.android
           sudo chmod 666 /dev/kvm
+          # the newest images let in only a machine whose key they were started
+          # with, so the key is made before them
+          [ -f ~/.android/adbkey ] || adb keygen ~/.android/adbkey
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n watch -d wearos_large_round -k "system-images;$IMAGE"
           nohup "$ANDROID_HOME/emulator/emulator" -avd watch -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swangle_indirect -memory 2048 -cores 2 > emulator.log 2>&1 &
