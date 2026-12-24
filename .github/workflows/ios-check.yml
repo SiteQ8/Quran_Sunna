@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       only:
-        description: 'اختبار واحد من ios/Look، مثل test2Count'
+        description: 'بعض اختبارات ios/Look، مثل test1Allow test2Count'
         default: ''
       watch:
         description: 'ابنِ تطبيق الساعة وصوّر شاشاته'
@@ -83,14 +83,19 @@ jobs:
             if xcrun simctl list devices available | grep -q "$want ("; then PHONE="$want"; break; fi
           done
           echo "::notice::$PHONE"
+          xcrun simctl boot "$PHONE" || true
           set -o pipefail
           xcodebuild test -project Sunnati.xcodeproj -scheme Look -destination "platform=iOS Simulator,name=$PHONE" \
-            ${ONLY:+-only-testing:Look/LookTests/$ONLY} \
+            -parallel-testing-enabled NO $(for t in $ONLY; do echo "-only-testing:Look/LookTests/$t"; done) \
             -resultBundlePath "$RUNNER_TEMP/look.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 \
             | tee "$RUNNER_TEMP/build.log" | grep -E "error:|Test Case|BUILD|TEST|^LOOK" || true
           mkdir -p "$RUNNER_TEMP/look"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/look.xcresult" --output-path "$RUNNER_TEMP/look" || true
           ls "$RUNNER_TEMP/look" | head -40
+          # what the app itself wrote down of anything the phone refused it
+          xcrun simctl spawn "$PHONE" log show --last 45m --style compact \
+            --predicate 'process == "Sunnati" AND (eventMessage CONTAINS "sunnati" OR subsystem CONTAINS "AlarmKit")' 2>/dev/null \
+            | grep -v "^Timestamp" | cut -c1-400 | tail -40 | sed 's/^/LOG /' || true
 
       - name: احفظ الصور
         if: always() && inputs.look

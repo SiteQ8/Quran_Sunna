@@ -70,6 +70,8 @@ final class LookTests: XCTestCase {
     sleep(1)
     toLock()
     keep(name + "-3-lock")
+    /* asked once more at the second card, and answered for good */
+    answer(["Always Allow", "السماح دائمًا"])
   }
 
   /* the widgets are drawn by a part of the app that takes its time the first
@@ -89,16 +91,19 @@ final class LookTests: XCTestCase {
   func test2Count() {
     open("App.go('tasbih');for(var i=0;i<27;i++)App.helpers.countTasbih()")
     leave("count")
-    /* the button on the card, and the count it leaves in the app */
-    for word in ["Count one", "أضف تسبيحة"] where board.buttons[word].firstMatch.waitForExistence(timeout: 3) {
-      let add = board.buttons[word].firstMatch
-      add.tap()
-      sleep(2)
-      add.tap()
-      sleep(3)
-      break
-    }
+    /* the button on the card, and the count it leaves in the app. The lock
+       screen does not always name what is on a card, and then it is pressed
+       where it is seen. */
+    let named = board.buttons["Count one"].firstMatch
+    let add = named.waitForExistence(timeout: 3) ? named.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+      : board.coordinate(withNormalizedOffset: CGVector(dx: 0.152, dy: 0.8))
+    print("LOOK the button is", named.exists ? "named" : "pressed where it is seen")
+    add.tap()
+    sleep(3)
     keep("count-4-added")
+    add.tap()
+    sleep(3)
+    keep("count-4-added-two")
     XCUIDevice.shared.press(.home)
     sleep(2)
     XCUIApplication().activate()

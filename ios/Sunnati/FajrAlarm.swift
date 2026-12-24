@@ -24,7 +24,13 @@ enum FajrAlarm {
     switch AlarmManager.shared.authorizationState {
     case .authorized: return true
     case .denied: return false
-    default: return ((try? await AlarmManager.shared.requestAuthorization()) ?? .denied) == .authorized
+    default:
+      do { return try await AlarmManager.shared.requestAuthorization() == .authorized } catch {
+        /* the phone would not even ask: the page says that no alarm is set, and
+           the reason is kept where a report of a fault carries it */
+        NSLog("sunnati alarm: not asked, %@", String(describing: error))
+        return false
+      }
     }
   }
 
@@ -67,7 +73,10 @@ enum FajrAlarm {
       let alarm = AlarmManager.AlarmConfiguration<FajrAlarmMetadata>.alarm(
         schedule: .fixed(at), attributes: about, sound: voice)
       /* the phone keeps only so many for an app, and the nearest are set first */
-      guard (try? await AlarmManager.shared.schedule(id: id, configuration: alarm)) != nil else { break }
+      do { _ = try await AlarmManager.shared.schedule(id: id, configuration: alarm) } catch {
+        NSLog("sunnati alarm: %d set, then %@", standing.count, String(describing: error))
+        break
+      }
       standing[stamp(at)] = id.uuidString
       d.set(standing, forKey: kept)
     }
