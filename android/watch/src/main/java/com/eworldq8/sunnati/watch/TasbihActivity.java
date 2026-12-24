@@ -36,8 +36,8 @@ public final class TasbihActivity extends Screen {
         int size = Kit.dp(this, 48);
         FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(size, size, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         at.bottomMargin = Math.round(getResources().getDisplayMetrics().heightPixels * 0.065f);
-        /* a margin on one side moves it half as far to the other */
-        if (side < 0) at.rightMargin = size; else at.leftMargin = size;
+        int half = size / 2 + Kit.dp(this, 2);
+        if (side < 0) at.setMarginEnd(half); else at.setMarginStart(half);
         return at;
     }
 

@@ -71,11 +71,13 @@ abstract class Screen extends Activity implements SharedPreferences.OnSharedPref
         column.setGravity(Gravity.CENTER_HORIZONTAL);
         int side = Math.round(tall * 0.055f);
         column.setPadding(side, top, side, Math.round(tall * 0.3f));
+        column.setClipToPadding(false);
         ScrollView scroll = new ScrollView(this);
         scroll.setFocusable(true);
         scroll.setFocusableInTouchMode(true);
         scroll.setDefaultFocusHighlightEnabled(false);
-        scroll.setClipToPadding(false);
+        /* beside the crown, whichever way the page reads */
+        scroll.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
         scroll.addView(column, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(scroll, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         /* the crown turns whatever has the focus */

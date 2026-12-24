@@ -128,6 +128,8 @@ for (let done = 0; done < touches; done += some) {
   if (done === some) picture('dhikr-later');
 }
 await wait(900);
+/* a touch now and then is lost to the picture that is taken under it */
+for (let i = 0; i < 5 && !stands(ar.words.done); i++) { sh('input tap ' + wide / 2 + ' ' + Math.round(tall * 0.5)); await wait(700); }
 picture('done');
 say(stands(ar.words.done), 'a list read to its end says so', touches + ' touches');
 sh('input tap ' + wide / 2 + ' ' + tall / 2); await wait(1200);
@@ -137,6 +139,7 @@ for (let i = 0; i < 3; i++) { scroll(true); await wait(500); }
 picture('long-dhikr-lower');
 await back(); await back();
 
+picture('lower');
 await tap(ar.words.qibla, 'the qibla');
 picture('qibla');
 /* laid flat and turned to it: the needle of Kuwait is some three degrees off */
@@ -145,7 +148,7 @@ try {
   adb('emu', 'sensor', 'set', 'acceleration', '0:0:9.81');
   adb('emu', 'sensor', 'set', 'magnetic-field', [-30 * Math.sin(h), 30 * Math.cos(h), -30].map((v) => v.toFixed(2)).join(':'));
 } catch (e) { console.log('      the needle could not be turned: ' + e.message.split('\n')[0]); }
-await wait(6000);
+await wait(9000);
 picture('qibla-facing');
 say(stands(ar.words.facing), 'turned to the qibla, it says so', (seen()[0] || {}).name);
 await back();
@@ -187,9 +190,21 @@ picture('small-dhikr');
 sh('wm size reset');
 await wait(2000);
 
-/* what the face of the watch would be given, as far as the system lets it be asked */
-const debug = sh('am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation current-watchface 2>&1 || true');
-console.log('      the face now: ' + debug.split('\n').pop());
+/* the coming prayer on the face of the watch, in whichever of its places takes
+   it: a developer's way in, which not every image has */
+const surface = 'am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation ';
+const face = (/watch face=\[([^\]]+)\]/.exec(sh(surface + 'current-watchface 2>&1 || true')) || [])[1];
+console.log('      the face now: ' + (face || 'not told'));
+if (face) {
+  for (const [slot, type] of [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [0, 4], [1, 4]]) {
+    const said = sh(surface + "set-complication --ecn component '" + APP + '/' + APP + ".watch.NextFace' --ecn watchface '" + face + "' --ei slot " + slot + ' --ei type ' + type + ' 2>&1 || true');
+    console.log('      place ' + slot + ' kind ' + type + ': ' + said.split('\n').pop().slice(0, 160));
+  }
+  sh('input keyevent KEYCODE_HOME');
+  await wait(6000);
+  picture('face');
+  console.log(sh("dumpsys activity services " + APP + " | grep -E 'ServiceRecord|lastActivity' | head -6 || true"));
+}
 
 const fell = sh("logcat -d -b crash | grep -A 12 'Process: " + APP + "' || true");
 say(!fell, 'nothing fell', fell ? fell.slice(0, 1500) : undefined);

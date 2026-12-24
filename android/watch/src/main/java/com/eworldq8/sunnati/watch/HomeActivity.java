@@ -55,6 +55,7 @@ public final class HomeActivity extends Screen {
         }
         LinearLayout column = column(0);
         next = new Dial(this, d.rtl);
+        next.more();
         LinearLayout.LayoutParams whole = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, tall);
         whole.setMarginStart(-column.getPaddingStart());
         whole.setMarginEnd(-column.getPaddingEnd());

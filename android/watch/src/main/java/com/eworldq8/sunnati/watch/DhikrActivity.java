@@ -1,6 +1,7 @@
 package com.eworldq8.sunnati.watch;
 
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -40,6 +41,9 @@ public final class DhikrActivity extends Screen {
         if (at >= list.items.size()) { done(tall); return; }
         Adhkar.Dhikr one = list.items.get(at);
         LinearLayout column = column(Math.round(tall * 0.11f));
+        /* a short one stands in the middle of the glass, a long one scrolls */
+        column.setPadding(column.getPaddingLeft(), column.getPaddingTop(), column.getPaddingRight(), Math.round(tall * 0.13f));
+        column.setGravity(Gravity.CENTER);
         column.setMinimumHeight(tall);
         column.addView(Kit.text(this, d, d.figures(at + 1) + " " + d.word("of") + " " + d.figures(list.items.size()), 12, false, Kit.QUIET));
         TextView words = Kit.text(this, null, one.text, 17, false, Kit.WHITE);
@@ -51,7 +55,6 @@ public final class DhikrActivity extends Screen {
         LinearLayout.LayoutParams ball = new LinearLayout.LayoutParams(Kit.dp(this, 52), Kit.dp(this, 52));
         ball.topMargin = Kit.dp(this, 10);
         column.addView(number, ball);
-        column.setBackground(Kit.touched(this, 0xFF000000, 0));
         column.setOnClickListener(v -> said(one));
         column.setContentDescription(one.text + " " + number.getText());
     }

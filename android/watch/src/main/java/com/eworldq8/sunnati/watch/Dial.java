@@ -37,6 +37,7 @@ final class Dial extends View {
     private final boolean rtl;
     private float part;
     private int foot;
+    private boolean more;
     private Line[] lines = new Line[0];
 
     Dial(Context c) { this(c, true); }
@@ -50,6 +51,9 @@ final class Dial extends View {
 
     /** What is kept free at the foot, for buttons that stand there. */
     void foot(int px) { foot = px; }
+
+    /** A small sign at the foot that there is more under it. */
+    void more() { more = true; }
 
     void show(float part, Line... lines) {
         this.part = part;
@@ -68,6 +72,14 @@ final class Dial extends View {
         if (part > 0) {
             ring.setColor(Kit.GOLD);
             canvas.drawArc(box, -90, 360 * Math.min(1, part), false, ring);
+        }
+
+        if (more) {
+            float side = Kit.dp(getContext(), 6), low = cy + r - Kit.dp(getContext(), 14);
+            ring.setStrokeWidth(Kit.dp(getContext(), 2));
+            ring.setColor(Kit.QUIET);
+            canvas.drawLine(cx - side, low - side * 0.6f, cx, low, ring);
+            canvas.drawLine(cx, low, cx + side, low - side * 0.6f, ring);
         }
 
         /* the lines are set twice: once to know how tall they are together, and
