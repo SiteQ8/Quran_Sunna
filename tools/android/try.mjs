@@ -126,7 +126,8 @@ home();
 await wait(1500); picture('2-window-at-once');
 await wait(4000);
 say(pinned(), 'leaving opens the small window', JSON.stringify(windowAt()));
-say(await page('!!document.getElementById("float")'), 'and the page draws what stands in it');
+say(await page('(function () { var f = document.getElementById("float"), r = f && f.getBoundingClientRect(); return !!r && r.top === 0 && Math.round(r.width) === innerWidth && document.elementFromPoint(innerWidth / 2, r.height / 2).closest("#float") === f; })()'),
+  'and what stands in it is drawn over the page', await page('JSON.stringify(document.getElementById("float") && document.getElementById("float").getBoundingClientRect())'));
 say(await page('innerWidth') === wide && await page('innerHeight') === high, 'and keeps its own size under it', await page('innerWidth + "x" + innerHeight') + ' was ' + wide + 'x' + high);
 picture('2-window');
 
@@ -193,12 +194,12 @@ say(pinned(), 'leaving in the middle of a tasbih opens the window');
 picture('8-tasbih');
 const beads = windowAt();
 if (beads) {
-  /* the first tap calls the buttons up, and the one that counts stands at the
-     foot of the window, in the middle */
-  const foot = Math.round(beads.y + beads.h * 0.3);
-  sh('input tap ' + beads.x + ' ' + beads.y); await wait(700); picture('9-tasbih-button');
-  sh('input tap ' + beads.x + ' ' + foot); await wait(500);
-  sh('input tap ' + beads.x + ' ' + foot); await wait(900);
+  /* the first tap calls the buttons up, and android 11 makes the window larger
+     for them; the one that counts stands at its foot, in the middle */
+  sh('input tap ' + beads.x + ' ' + beads.y); await wait(900);
+  const now = windowAt() || beads, foot = Math.round(now.y + now.h * 0.33);
+  sh('input tap ' + now.x + ' ' + foot); await wait(500);
+  sh('input tap ' + now.x + ' ' + foot); await wait(500); picture('9-tasbih-button');
 }
 say(await page('App.state.tasbih.count') === 7, 'the button on the window counts', await page('App.state.tasbih.count') + ' after two taps, from 5');
 picture('10-tasbih-counted');

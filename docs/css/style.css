@@ -2762,9 +2762,12 @@ html[dir='ltr']:not(.book) #v-page .reader-bar use[href='#i-back'] { transform: 
 /* ---------- the small window ----------
    Drawn over the page and at the page's own width, and the package shows it
    smaller by as much as the window is narrower than the screen. So every size
-   here is a share of the width, and large: it is read at half of it or less. */
+   here is a share of the width, and large: it is read at half of it or less.
+   Its places are given as top, left and right, which are the same both ways
+   for what is as wide as the page: a web view left as it came with android 11
+   knows nothing of inset, and drew this under the page instead of over it. */
 .float {
-  position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 3000; height: 56.25vw;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 3000; height: 56.25vw;
   display: flex; flex-direction: column; overflow: hidden; padding: 3.6vw 5vw 4vw;
   background: var(--paper); color: var(--ink);
 }
@@ -2778,7 +2781,7 @@ html.is-floating dialog { display: none; }
 .float-main > :first-child { margin-top: auto; }
 .float-main > :last-child { margin-bottom: auto; }
 .float-verse {
-  flex: none; margin: 0; padding-block: 1vw; font-family: var(--quran); font-size: 8.6vw; line-height: 1.95;
+  flex: none; margin: 0; padding: 1vw 0; font-family: var(--quran); font-size: 8.6vw; line-height: 1.95;
   text-align: center; text-wrap: pretty; transition: transform .5s linear;
 }
 .float-verse.is-less { font-size: 7.2vw; }
@@ -2793,10 +2796,10 @@ html.is-floating dialog { display: none; }
    the middle of a line */
 .float-main.is-long { -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent); mask-image: linear-gradient(to bottom, #000 84%, transparent); }
 .float-main.is-long.is-moved { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent); }
-.float-line { position: absolute; inset-inline: 0; inset-block-end: 0; height: 1.6vw; background: var(--line-soft); }
-.float-line i { display: block; height: 100%; background: var(--accent-solid); transition: inline-size .3s linear; }
+.float-line { position: absolute; left: 0; right: 0; bottom: 0; height: 1.6vw; background: var(--line-soft); }
+.float-line i { display: block; height: 100%; background: var(--accent-solid); transition: width .3s linear; }
 .float-hint {
-  position: absolute; inset-inline: 0; inset-block-end: 1.6vw; padding: 1.6vw 4vw; text-align: center;
+  position: absolute; left: 0; right: 0; bottom: 1.6vw; padding: 1.6vw 4vw; text-align: center;
   font-size: 4.8vw; line-height: 1.5; background: var(--accent-solid); color: var(--on-accent); display: none;
 }
 .float.has-hint .float-hint { display: block; }
