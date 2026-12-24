@@ -94,6 +94,8 @@
     <string name="playerPause">Pause</string>
     <string name="playerPlay">Play</string>
     <string name="playerStop">Stop</string>
+    <string name="playerPrev">Previous</string>
+    <string name="playerNext">Next</string>
     <string name="crashTitle">Sunnati stopped, and this is why</string>
     <string name="crashCopy">Copy</string>
     <string name="crashCopied">Copied</string>

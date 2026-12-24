@@ -83,6 +83,8 @@
     <string name="playerPause">বিরতি</string>
     <string name="playerPlay">চালান</string>
     <string name="playerStop">থামান</string>
+    <string name="playerPrev">আগেরটি</string>
+    <string name="playerNext">পরেরটি</string>
     <string name="crashTitle">Sunnati থেমে গেছে, এর কারণ এই</string>
     <string name="crashCopy">কপি করুন</string>
     <string name="crashCopied">কপি হয়েছে</string>

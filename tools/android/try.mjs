@@ -1,0 +1,164 @@
+/* Puts the package on an emulator and does what a reader does with it away from
+   the page: listens, leaves the app, presses the buttons of a headset and of the
+   shade, taps the small window, counts a tasbih in it, turns the screen off, and
+   comes back. What a test in jsdom cannot see is written out here line by line,
+   and the screens are kept as pictures.
+
+     node tools/android/try.mjs <folder for the pictures>
+
+   An emulator must be running and the debug package installed on it (its web
+   view answers to the developer tools, which is how the page is asked). The
+   page is the live site's, as on any phone. */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const APP = 'com.eworldq8.sunnati';
+const OUT = process.argv[2] || 'try';
+fs.mkdirSync(OUT, { recursive: true });
+
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 27 });
+const sh = (cmd) => adb('shell', cmd).toString().trim();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let bad = 0;
+const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']')); };
+const picture = (name) => fs.writeFileSync(path.join(OUT, name + '.png'), adb('exec-out', 'screencap', '-p'));
+
+let socket = null, turn = 0;
+const waiting = new Map();
+async function connect() {
+  const pid = sh('pidof ' + APP);
+  adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
+  for (let i = 0; i < 40; i++) {
+    try {
+      const list = await (await fetch('http://127.0.0.1:9333/json')).json();
+      const at = list.find((t) => /sunnati\.3li\.info/.test(t.url));
+      if (at) {
+        socket = new WebSocket(at.webSocketDebuggerUrl);
+        await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; });
+        socket.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
+        return;
+      }
+    } catch (e) { /* not yet */ }
+    await wait(1000);
+  }
+  throw new Error('the page never answered');
+}
+function page(expression) {
+  return new Promise((ok, no) => {
+    const id = ++turn;
+    waiting.set(id, (d) => (d.result && d.result.exceptionDetails ? no(new Error(JSON.stringify(d.result.exceptionDetails).slice(0, 300))) : ok(d.result.result.value)));
+    socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true, userGesture: true } }));
+    setTimeout(() => { if (waiting.has(id)) { waiting.delete(id); no(new Error('no answer: ' + expression.slice(0, 80))); } }, 15000);
+  });
+}
+async function until(expression, seconds) {
+  for (let i = 0; i < (seconds || 30) * 2; i++) { try { if (await page(expression)) return true; } catch (e) { /* the page is still coming */ } await wait(500); }
+  return false;
+}
+
+const pinned = () => /mode=pinned|windowingMode=2\b/.test(sh('dumpsys activity activities'));
+function windowAt() {
+  /* the task the system pinned, and where it stands */
+  const all = sh('dumpsys activity activities');
+  const at = all.split(/\n(?=\s*\* ?Task|\s*Task\{|\s*Stack #)/).find((t) => t.includes(APP) && /mode=pinned|mWindowingMode=pinned|mActivityType=standard.*pinned/.test(t)) || all;
+  const m = /mBounds=Rect\((\d+), (\d+) - (\d+), (\d+)\)/.exec(at) || /bounds=\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(at);
+  return m ? { x: (+m[1] + +m[3]) / 2, y: (+m[2] + +m[4]) / 2, w: m[3] - m[1], h: m[4] - m[2] } : null;
+}
+const session = () => { const all = sh('dumpsys media_session'); const i = all.indexOf('sunnati ' + APP); return i === -1 ? '' : all.slice(i, i + 1600); };
+const key = (code) => sh('input keyevent ' + code);
+const home = () => key(3);
+const back = () => sh('am start -W -n ' + APP + '/.MainActivity');
+
+const api = +sh('getprop ro.build.version.sdk');
+console.log('android ' + sh('getprop ro.build.version.release') + ', api ' + api + ', web view ' + (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) || [])[1]);
+try { sh('pm grant ' + APP + ' android.permission.POST_NOTIFICATIONS'); } catch (e) { /* before android 13 there is nothing to grant */ }
+back();
+await wait(6000);
+await connect();
+say(await until('!!(window.App && App.state.view && Mushaf.ready() && window.Player && window.Float)', 60), 'the page opened, with the player and the window', await page('App.version'));
+await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("jumuahNightSheet", false); if (App.helpers.tourState.open) App.helpers.endTour(); 1');
+say(await page('SunnatiApp.canFloat()'), 'this phone has the small window');
+
+/* ---- a recitation ---- */
+await page('App.state.surah = 18; App.go("reader"); App.helpers.reciteFrom(18, 10); 1');
+say(await until('App.state.audio && !App.state.audio.paused && App.state.audio.currentTime > 0.5', 30), 'a recitation sounds');
+await wait(1500);
+const wide = await page('innerWidth'), high = await page('innerHeight');
+const before = session();
+say(/state=PlaybackState \{state=(PLAYING\(3\)|3)/.test(before), 'the phone has a player, and it plays', (/state=PlaybackState \{state=[^,]+/.exec(before) || [''])[0]);
+say(/description=[^\n]*سورة الكهف/.test(before), 'which names the surah', (/description=[^\n]*/.exec(before) || [''])[0].slice(0, 90));
+picture('1-reader');
+const scroll = await page('Math.round(scrollY)');
+home();
+await wait(4500);
+say(pinned(), 'leaving opens the small window', JSON.stringify(windowAt()));
+say(await page('!!document.getElementById("float")'), 'and the page draws what stands in it');
+say(await page('innerWidth') === wide && await page('innerHeight') === high, 'and keeps its own size under it', await page('innerWidth + "x" + innerHeight') + ' was ' + wide + 'x' + high);
+picture('2-window');
+
+let at = await page('App.state.recite.a');
+key(87); await wait(2500);
+say(await page('App.state.recite.a') > at, 'the next button of a headset or a car goes on', at + ' to ' + await page('App.state.recite.a'));
+key(127); await wait(1200);
+say(await page('App.state.audio.paused'), 'pause pauses');
+say(/state=(PAUSED\(2\)|2)/.test(session()), 'and the phone knows it');
+key(79); await wait(1800);
+say(!(await page('App.state.audio.paused')), 'the one button of a headset plays');
+sh('cmd statusbar expand-notifications'); await wait(2500); picture('3-shade'); sh('cmd statusbar collapse'); await wait(1200);
+
+const box = windowAt();
+if (box) {
+  sh('input tap ' + box.x + ' ' + box.y); await wait(900); picture('4-buttons');
+  await wait(4500);
+}
+at = await page('App.state.recite.a');
+key(26); await wait(9000);
+const dark = await page('App.state.recite ? App.state.recite.a + App.state.audio.currentTime : 0').catch(() => 0);
+say(dark > at, 'the recitation goes on with the screen off', at + ' to ' + dark);
+key(224); await wait(800); sh('wm dismiss-keyguard'); await wait(1500);
+back(); await wait(2500);
+say(!pinned(), 'opening the app brings it back whole');
+say(await page('!document.getElementById("float") && innerWidth === ' + wide), 'with nothing of the window over it', await page('innerWidth + ", scrolled " + Math.round(scrollY)') + ', before ' + scroll);
+picture('5-back');
+
+/* ---- the back button ---- */
+await page('App.go("home"); 1');
+await wait(500);
+for (let i = 0; i < 6 && !pinned() && /mResumedActivity.*sunnati|topResumedActivity=.*sunnati/.test(sh('dumpsys activity activities')); i++) { key(4); await wait(1500); }
+await wait(1500);
+say(await page('App.state.audio && !App.state.audio.paused').catch(() => false), 'the back button leaves the app and not the recitation');
+picture('6-back-button');
+back(); await wait(2000);
+
+/* ---- a whole surah, stopped from outside ---- */
+await page('Store.set("reciter", "ar.minshawi"); App.helpers.playWholeSurah(36); 1');
+say(await until('App.state.audio && App.state.audio.duration > 60 && App.state.audio.currentTime > 0.3', 40), 'a surah in one recording knows its length', await page('App.state.audio && App.state.audio.duration'));
+home(); await wait(3500); picture('7-surah');
+key(86); await wait(2500);
+say(await page('!App.state.audio'), 'stop stops it');
+say(!/AudioService/.test(sh('dumpsys activity services ' + APP)), 'and the notice goes');
+back(); await wait(2000);
+
+/* ---- a tasbih ---- */
+await page('App.go("tasbih"); App.state.tasbih.count = 0; for (let i = 0; i < 5; i++) App.helpers.countTasbih(); 1');
+await wait(800);
+home(); await wait(4500);
+say(pinned(), 'leaving in the middle of a tasbih opens the window');
+picture('8-tasbih');
+const beads = windowAt();
+if (beads) {
+  sh('input tap ' + beads.x + ' ' + beads.y); await wait(800); picture('9-tasbih-button');
+  sh('input tap ' + beads.x + ' ' + beads.y); await wait(1200);
+}
+console.log('      counted ' + await page('App.state.tasbih.count') + ' after a tap on the button, from 5');
+picture('10-tasbih-counted');
+back(); await wait(1500);
+await page('for (let i = App.state.tasbih.count; i < 33; i++) App.helpers.countTasbih(); 1');
+await wait(500); home(); await wait(3500);
+say(!pinned(), 'a tasbih that reached its target asks for none');
+
+const crash = sh('logcat -d -b crash -t 200');
+say(crash.indexOf(APP) === -1, 'nothing crashed', crash.slice(0, 400));
+console.log(bad ? bad + ' not as they should be' : 'all as it should be');
+process.exit(bad ? 1 : 0);

@@ -1,0 +1,77 @@
+# Tries the package on an emulator, for what no test in the page can see: the
+# phone's player, a headset's buttons, the shade, the small window, and the
+# screen going dark over a recitation (tools/android/try.mjs says each). Run by
+# hand, since it boots a whole phone: some ten minutes of GitHub's machine. It
+# signs nothing and sends nothing to a store.
+
+name: Android on a phone
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: 'أندرويد: 34 هو 14، و30 هو 11، و36 هو 16'
+        type: choice
+        options: ['34', '30', '36']
+        default: '34'
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0 platform-tools emulator system-images;android-${{ inputs.api }};google_apis;x86_64'
+
+      - name: تخزين gradle
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: ابنِ للتجربة
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+
+      # the emulator is a virtual machine, and without this it runs in software
+      # and takes longer to start than the whole job is given
+      - name: شغّل الهاتف
+        run: |
+          sudo chmod 666 /dev/kvm
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -d pixel_5 \
+            -k "system-images;android-${{ inputs.api }};google_apis;x86_64"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+          adb wait-for-device
+          timeout 420 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          adb shell wm size 1080x2340
+          adb install -r android/app/build/outputs/apk/debug/*.apk
+
+      - name: جرّب
+        run: node tools/android/try.mjs try
+
+      - name: احفظ الصور
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-${{ inputs.api }}
+          path: |
+            try/*.png
+            emulator.log
+          retention-days: 14

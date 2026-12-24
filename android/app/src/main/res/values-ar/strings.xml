@@ -83,6 +83,8 @@
     <string name="playerPause">إيقاف مؤقت</string>
     <string name="playerPlay">تشغيل</string>
     <string name="playerStop">إيقاف</string>
+    <string name="playerPrev">السابق</string>
+    <string name="playerNext">التالي</string>
     <string name="crashTitle">توقف سُنّتي، وهذا سبب التوقف</string>
     <string name="crashCopy">انسخ</string>
     <string name="crashCopied">نُسخ</string>

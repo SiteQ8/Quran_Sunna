@@ -10097,7 +10097,7 @@ test('what is sounding is put in the shade, with something to press', () => {
 
   const service = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/AudioService.java'), 'utf8');
   assert.ok(service.indexOf('startForeground(ID,') !== -1, 'it holds the app while sounding');
-  assert.ok(service.indexOf('ACTION_TOGGLE') !== -1 && service.indexOf('ACTION_CLOSE') !== -1,
+  assert.ok(service.indexOf('button(host, PAUSE,') !== -1 && service.indexOf('button(host, STOP,') !== -1,
     'and offers a pause and a stop');
   const main = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/MainActivity.java'), 'utf8');
   assert.ok(main.indexOf('App.helpers.togglePlay()') !== -1 && main.indexOf('App.helpers.stopAudio()') !== -1,
@@ -10626,6 +10626,9 @@ test('a stop is a stop, and a foreground service is promised only from the foreg
      seconds. The obligation is discharged by a call that succeeds and by
      nothing else: a try/catch around it does not cancel it, so a failure kills
      the app with ForegroundServiceDidNotStartInTimeException. */
+  /* the comments name the call they warn against, so they are read out
+     first: this gate is about what the code does, not what it says */
+  const code = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   const body = /public int onStartCommand\(Intent intent, int flags, int startId\) \{([\s\S]*?)\n    \}/.exec(service)[1];
   const raise = body.indexOf('startForeground(ID,');
   /* stopForeground(boolean) was left behind in android 13 and -Werror refuses it */
@@ -10634,25 +10637,27 @@ test('a stop is a stop, and a foreground service is promised only from the foreg
   assert.ok(body.indexOf('stopForeground(true)') === -1, 'the old form is gone');
   assert.ok(raise < drop, 'the notice must be raised before it is taken down');
 
-  const bridge = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/Bridge.java'), 'utf8');
-  /* the comments name the call they warn against, so they are read out
-     first: this gate is about what the code does, not what it says */
-  const code = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  const stopping = code(/public void setSounding\(boolean on\) \{([\s\S]*?)\n    \}/.exec(bridge)[1]);
   /* A stop used to be sent as startForegroundService, which made the promise
      all over again at the very moment the app is usually in the background and
      cannot keep it. stopService asks for no promise, and unlike startService
      it is not refused while the app is away. */
+  const stopping = code(/static void end\(Context host\) \{([\s\S]*?)\n    \}/.exec(service)[1]);
   assert.ok(stopping.indexOf('stopService(') !== -1, 'a stop is sent as a stop');
   assert.ok(stopping.indexOf('startForegroundService') === -1,
     'stopping must not promise a foreground the app cannot reach');
   assert.ok(stopping.indexOf('startService(') === -1,
     'a plain service start is refused while the app is away');
+  /* and a start still on its way is left to arrive: stopped before it raised
+     the notice it promised, it is killed and the app with it */
+  assert.ok(/if \(starting\(\)\) \{\s*ending = true;\s*return;/.test(stopping), 'a stop waits for the start it overtook');
+  assert.ok(/if \(ending\) \{[\s\S]*?stopForeground\(STOP_FOREGROUND_REMOVE\);\s*stopSelf\(\);/.test(code(body)), 'which then takes itself down');
 
-  const showing = code(/public void showSounding\(String title, String sub, boolean playing\) \{([\s\S]*?)\n    \}/.exec(bridge)[1]);
+  const showing = code(/static void say\(Context host, Sound next, boolean inFront\) \{([\s\S]*?)\n    \}/.exec(service)[1]);
   assert.ok(showing.indexOf('startForegroundService') !== -1, 'a start still raises the shade');
-  assert.ok(/inFront[\s\S]{0,40}return;[\s\S]*startForegroundService/.test(showing),
+  assert.ok(/!inFront\) return;[\s\S]*startForegroundService/.test(showing),
     'the promise is made only while the app is visible');
+  const bridge = code(fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/Bridge.java'), 'utf8'));
+  assert.ok(/public void setSounding\(boolean on\) \{[\s\S]*?AudioService\.end\(host\)/.test(bridge), 'and the page reaches both');
 
   /* and the flag follows the window the system itself measures against */
   const main = code(fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/MainActivity.java'), 'utf8'));
@@ -11568,7 +11573,7 @@ test('a sheet that is due is looked for again whenever the app comes forward', (
   const main = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/eworldq8/sunnati/MainActivity.java'), 'utf8');
   assert.ok(main.indexOf('if (started) tellPage("App.helpers.showDueSheets()");') !== -1,
     'and again each time the app is brought forward');
-  assert.ok(main.indexOf('else tellPage("App.helpers.showDueSheets()");') !== -1,
+  assert.ok(/protected void onNewIntent\(Intent intent\) \{[\s\S]*?tellPage\("App\.helpers\.showDueSheets\(\)"\);\s*\}/.test(main),
     'and when it is opened from a notice');
   /* not on the very first resume, since the boot check has it */
   assert.ok(main.indexOf('private boolean started = false;') !== -1);

@@ -2758,3 +2758,44 @@ html[dir='ltr']:not(.book) #v-page .reader-bar use[href='#i-back'] { transform: 
 /* the calculator's amounts are short numbers, so the field keeps a fixed
    width beside its words rather than taking the row from them */
 #v-zakat .setting > .field:last-child { width: 9.5rem; justify-self: end; text-align: end; font-variant-numeric: tabular-nums; }
+
+/* ---------- the small window ----------
+   Drawn over the page and at the page's own width, and the package shows it
+   smaller by as much as the window is narrower than the screen. So every size
+   here is a share of the width, and large: it is read at half of it or less. */
+.float {
+  position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 3000; height: 56.25vw;
+  display: flex; flex-direction: column; overflow: hidden; padding: 3.6vw 5vw 4vw;
+  background: var(--paper); color: var(--ink);
+}
+.float-top { flex: none; display: flex; justify-content: space-between; gap: 4vw; font-size: 4.8vw; line-height: 1.5; font-weight: 600; color: var(--accent-ink); }
+.float-side { flex: none; color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.float-main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+/* a verse that fits stands in the middle, and one that does not begins at the
+   top and moves up from there */
+.float-main > :first-child { margin-top: auto; }
+.float-main > :last-child { margin-bottom: auto; }
+.float-verse {
+  flex: none; margin: 0; padding-block: 1vw; font-family: var(--quran); font-size: 8.6vw; line-height: 1.95;
+  text-align: center; text-wrap: pretty; transition: transform .5s linear;
+}
+.float-verse.is-less { font-size: 7.2vw; }
+.float-verse.is-least { font-size: 6.2vw; }
+.float-title { font-family: var(--naskh); font-size: 10.5vw; line-height: 1.5; text-align: center; text-wrap: balance; color: var(--accent-ink); }
+.float-sub { font-size: 4.8vw; line-height: 1.6; text-align: center; color: var(--ink-2); }
+.float.is-count .float-top { justify-content: center; font-family: var(--naskh); font-size: 6.4vw; }
+.float.is-count .float-name { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
+.float-num { font-size: 21vw; font-weight: 300; line-height: 1.05; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.float.is-paused .float-main { opacity: .5; }
+/* what is cut at the edge of a long verse fades there, rather than ending in
+   the middle of a line */
+.float-main.is-long { -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent); mask-image: linear-gradient(to bottom, #000 84%, transparent); }
+.float-main.is-long.is-moved { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent); }
+.float-line { position: absolute; inset-inline: 0; inset-block-end: 0; height: 1.6vw; background: var(--line-soft); }
+.float-line i { display: block; height: 100%; background: var(--accent-solid); transition: inline-size .3s linear; }
+.float-hint {
+  position: absolute; inset-inline: 0; inset-block-end: 1.6vw; padding: 1.6vw 4vw; text-align: center;
+  font-size: 4.8vw; line-height: 1.5; background: var(--accent-solid); color: var(--on-accent); display: none;
+}
+.float.has-hint .float-hint { display: block; }
+.float.is-count.has-hint .float-sub { visibility: hidden; }

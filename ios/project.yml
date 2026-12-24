@@ -11,8 +11,8 @@ options:
   # project; the workflow chooses the real Xcode by looking at the machine.
   xcodeVersion: "26.0"
 settings:
-  MARKETING_VERSION: "8.89.169"
-  CURRENT_PROJECT_VERSION: "455"
+  MARKETING_VERSION: "8.90.170"
+  CURRENT_PROJECT_VERSION: "456"
   DEVELOPMENT_TEAM: $(DEVELOPMENT_TEAM)
   SWIFT_VERSION: "5.0"
 targets:

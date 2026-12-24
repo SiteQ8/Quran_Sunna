@@ -83,6 +83,8 @@
     <string name="playerPause">Pause</string>
     <string name="playerPlay">Lecture</string>
     <string name="playerStop">Arrêter</string>
+    <string name="playerPrev">Précédent</string>
+    <string name="playerNext">Suivant</string>
     <string name="crashTitle">Sunnati s\'est arrêté, en voici la raison</string>
     <string name="crashCopy">Copier</string>
     <string name="crashCopied">Copié</string>

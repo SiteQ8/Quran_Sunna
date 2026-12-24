@@ -95,6 +95,10 @@
     sky: true,
     /* the colours of tajweed over the mushaf, laid only when asked for */
     tajweed: false,
+    /* the small window that keeps a recitation or a tasbih in sight with the
+       app away, and how many times it has shown how its buttons are reached */
+    float: true,
+    floatSeen: 0,
     jumuahNightArmed: '',
     qadaDone: {},
     afterPrayerOff: false,

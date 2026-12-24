@@ -83,6 +83,8 @@
     <string name="playerPause">Пауза</string>
     <string name="playerPlay">Воспроизвести</string>
     <string name="playerStop">Остановить</string>
+    <string name="playerPrev">Предыдущий</string>
+    <string name="playerNext">Следующий</string>
     <string name="crashTitle">Sunnati остановилось, и вот причина</string>
     <string name="crashCopy">Копировать</string>
     <string name="crashCopied">Скопировано</string>

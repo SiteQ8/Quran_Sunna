@@ -151,50 +151,47 @@ public final class Bridge {
     @JavascriptInterface
     public void setSounding(boolean on) {
         if (host instanceof MainActivity) ((MainActivity) host).sounding = on;
-        if (!on) {
-            /* Stopping is a stop, not a start. startForegroundService here
-               promised the system a startForeground within seconds, and the
-               moment audio stops is exactly the moment the app is usually in
-               the background, where that promise cannot be kept: the service
-               went down without ever reaching the foreground and the system
-               killed the app for it. stopService asks for no promise. */
-            try {
-                host.stopService(new Intent(host, AudioService.class));
-            } catch (Exception ignored) { /* nothing was holding it */ }
-        }
+        if (on) return;
+        host.runOnUiThread(new Runnable() {
+            @Override public void run() { AudioService.end(host); }
+        });
     }
 
-    /** What is sounding, so the shade can show it and be pressed. */
+    /** All the page knows of what is sounding, for the phone's own player:
+     *  its names, whether it plays or is paused, whether there is a next to go
+     *  to, where it has reached and how long it is. */
+    @JavascriptInterface
+    public void showPlayer(String json) { say(AudioService.Sound.read(json)); }
+
+    /** The same from a page kept on the phone from before there was a player. */
     @JavascriptInterface
     public void showSounding(String title, String sub, boolean playing) {
-        /* A service already in the foreground owes the system nothing more, so
-           its notice is simply reworded where it stands: this is how the shade
-           follows one surah to the next with the app away. */
-        if (AudioService.running) {
-            try {
-                android.app.NotificationManager shade =
-                    host.getSystemService(android.app.NotificationManager.class);
-                if (shade != null) {
-                    shade.notify(AudioService.ID, AudioService.shade(host, title, sub, playing));
-                    return;
-                }
-            } catch (Exception ignored) { /* fall through and try to raise it */ }
-        }
-        /* Raising it afresh is a promise of a foreground within seconds, and a
-           promise made from the background is one the system refuses: it kills
-           the app rather than let it pass. The recitation still sounds either
-           way; only the shade waits until the reader comes back. */
-        if (host instanceof MainActivity && !((MainActivity) host).inFront) return;
-        try {
-            Intent hold = new Intent(host, AudioService.class)
-                .setAction(AudioService.ACTION_START)
-                .putExtra(AudioService.EXTRA_TITLE, title)
-                .putExtra(AudioService.EXTRA_SUB, sub)
-                .putExtra(AudioService.EXTRA_PLAYING, playing);
-            host.startForegroundService(hold);
-        } catch (Exception ignored) {
-            /* the recitation still sounds while the app is open */
-        }
+        say(new AudioService.Sound(title, title, sub, playing, false, 0, 0));
+    }
+
+    private void say(final AudioService.Sound sound) {
+        host.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                AudioService.say(host, sound, host instanceof MainActivity && ((MainActivity) host).inFront);
+            }
+        });
+    }
+
+    /** Whether this phone can keep the app in a small window over the others. */
+    @JavascriptInterface
+    public boolean canFloat() { return host instanceof MainActivity && MainActivity.canFloat(host); }
+
+    /** What that window is to hold when the reader leaves, or nothing. */
+    @JavascriptInterface
+    public void floatWith(final String json) {
+        if (json == null || json.length() > 4000) return;
+        host.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (host instanceof MainActivity) ((MainActivity) host).floatWith(json);
+            }
+        });
     }
 
     @JavascriptInterface

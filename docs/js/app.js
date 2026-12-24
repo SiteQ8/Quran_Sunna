@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.89.169';
+  var VERSION = '8.90.170';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -750,6 +750,7 @@
     fitChips(target);
     fitPageNav(target);
     updateReadProgress();
+    if (window.Float) window.Float.tell();
 
     if (!silent) pushAddress(name);
   }
@@ -2445,6 +2446,11 @@
         if (state.voiceClip !== clip) return;
         state.voiceClip = null; markVoiceButton(false); chime();
       });
+      /* a call or another app pauses it from outside, and the phone's player
+         shows that too */
+      clip.onpause = clip.onplay = function () {
+        if (state.voiceClip === clip && title && window.Player) window.Player.told();
+      };
       markVoiceButton(true);
       if (title) {
         showInMediaSession(title, from);
@@ -2457,6 +2463,7 @@
           state.shaded = title;
           showInShade(title, from, true);
         }
+        if (window.Player) window.Player.told(title, from);
       }
       return true;
     } catch (e) { return chime(); }
@@ -4204,7 +4211,13 @@
     /* and the page keeps its foot clear of it, as it does for the banner */
     if (player) document.documentElement.style.setProperty('--player-room', player.offsetHeight + 'px');
     var play = audio.play();
-    if (play && play.catch) play.catch(function () { toast('تعذّر التشغيل، فتأكد من الاتصال'); });
+    if (play && play.catch) play.catch(function () {
+      toast('تعذّر التشغيل، فتأكد من الاتصال');
+      /* a clip that never sounded does not call itself paused */
+      audio.silent = true;
+      if (audio === state.audio && window.Player) window.Player.told();
+    });
+    if (window.Player) window.Player.told();
   }
 
   function keepAwake() {
@@ -4422,9 +4435,19 @@
   }
 
   function watchClip(clip) {
-    clip.onplay = markPlayerToggle;
-    clip.onpause = markPlayerToggle;
-    clip.onplaying = markPlayerToggle;
+    /* A clip that gave way to the next one still reports its pause, after the
+       next has begun, so the phone's player hears only of the one in hand. Its
+       length comes once its first bytes have, and a place chosen on the lock
+       screen moves it. */
+    var heard = function () {
+      markPlayerToggle();
+      if (clip === state.audio && window.Player) window.Player.told();
+    };
+    clip.onplay = heard;
+    clip.onpause = heard;
+    clip.onplaying = heard;
+    clip.ondurationchange = heard;
+    clip.onseeked = heard;
   }
 
   /* The app keeps the page awake while something is sounding, so leaving the
@@ -4432,6 +4455,9 @@
   /* what is sounding, put in the phone's shade with something to press */
   function showInShade(title, sub, playing) {
     var app = bridge();
+    /* the newer package keeps a player of the phone's own, and is told all of
+       it by js/player.js */
+    if (app && app.showPlayer && window.Player) return;
     if (!app || !app.showSounding) return;
     try { app.showSounding(tongue(title || ''), tongue(sub || ''), !!playing); } catch (e) { /* older package */ }
   }
@@ -4455,6 +4481,7 @@
   }
 
   function tellAppSounding(on) {
+    if (!on && window.Player) window.Player.over();
     var app = bridge();
     if (!app || !app.setSounding) return;
     try { app.setSounding(!!on); } catch (e) { /* older package */ }
@@ -4575,12 +4602,17 @@
   }
 
   function playVerse(s, a) {
+    /* a walk or a run that was going ends here: left standing, it kept its two
+       steps on the bar beside a verse that has nothing to step to */
+    leaveRecitation();
     var meta = surahMeta(s);
     playAudio(
       verseUrl(s, a),
       'سورة ' + (meta ? meta.ar : '') + '، آية ' + ar(a),
       reciterName()
     );
+    /* which verse it is, for the small window that shows its words */
+    if (state.playing) state.playing.verse = { s: s, a: a };
   }
 
   /* Where a whole surah is recorded as one file, that is what plays: the
@@ -4657,7 +4689,10 @@
   function playWholeSurah(n) {
     var whole = surahAudioUrl(n);
     if (!whole || walkKeptVerses(n)) { reciteFrom(n, state.ayah || 1); return; }
-    stopRecite();
+    /* Quietly, as one sound gives way to the next: the app is not told that
+       listening ended. A car asks for the next surah with the app away, where a
+       notice once taken down could not be raised again. */
+    leaveRecitation();
     var meta = surahMeta(n);
     state.surahAudio = n;
     playAudio(whole, 'سورة ' + (meta ? meta.ar : ''), reciterName());
@@ -9572,6 +9607,7 @@
     buzz(state.tasbih.count === current.target ? 30 : 8);
     if (state.tasbih.count === current.target) toast('بلغت ' + ar(current.target) + ' في ' + current.t);
     renderTasbih();
+    if (window.Float) window.Float.counted();
   }
 
   /* ---------------- radio ---------------- */
@@ -9598,6 +9634,11 @@
       }).join('') + '<button class="chip chip-wide" data-sleep="0">إلغاء</button>';
     }
     renderSleepNote();
+  }
+
+  function playStation(s) {
+    leaveRecitation();
+    playAudio(s.url, s.name, s.note);
   }
 
   function renderSleepNote() {
@@ -10677,6 +10718,7 @@
     setSwitch($('settings-fast-note'), !!Store.get('fastNote'));
     if ($('settings-page-layout')) $('settings-page-layout').value = Store.get('pageLayout') || 'flow';
     if (window.Reading) window.Reading.settings();
+    if (window.Float) window.Float.settings();
     if ($('settings-listen')) $('settings-listen').value = Store.get('listenAs') || '';
     if ($('settings-clock')) $('settings-clock').value = Store.get('clock') === '24' ? '24' : '12';
     if ($('settings-wird')) $('settings-wird').value = Store.get('wirdAt') || '';
@@ -11564,7 +11606,7 @@
     var station = target.closest('[data-station]');
     if (station && typeof RADIO_STATIONS !== 'undefined') {
       var s = RADIO_STATIONS[+station.getAttribute('data-station')];
-      if (s) playAudio(s.url, s.name, s.note);
+      if (s) playStation(s);
       return;
     }
 
@@ -13172,7 +13214,7 @@
       openMosques: openMosques, shareTimes: shareTimes, timesCard: timesCard,
       loadMeanings: loadMeanings, meaningOf: meaningOf, meaningsOn: meaningsOn, meaningSource: meaningSource,
       eidToday: eidToday, maybeEidSheet: maybeEidSheet, nightMarks: nightMarks, renderNightLine: renderNightLine,
-      renderQada: renderQada, searchTexts: searchTexts, todaySunanLines: todaySunanLines, fastToday: fastToday, isPlaceDua: isPlaceDua, renderDuaPlaces: renderDuaPlaces, loadMadinahLines: loadMadinahLines, renderPrintedPage: renderPrintedPage, fitPrintedLines: fitPrintedLines, surahsNamed: surahsNamed, surahAudioUrl: surahAudioUrl, playSurah: playSurah, playWholeSurah: playWholeSurah, askHowToListen: askHowToListen, reciteFrom: reciteFrom, reciteVerse: reciteVerse, playVerse: playVerse, verseUrl: verseUrl, verseAudioUrl: verseAudioUrl, rateOf: rateOf, bytesPerVerse: bytesPerVerse, dropSilentSaves: dropSilentSaves, cardColours: cardColours, dismissBootSplash: dismissBootSplash, appDrawsSplash: appDrawsSplash, tellSun: tellSun, splashLand: splashLand, warmSplash: warmSplash, warmNextVerse: warmNextVerse, tellAppSounding: tellAppSounding, showInShade: showInShade, togglePlay: togglePlay, stopAudio: function () { stopAudio(); },
+      renderQada: renderQada, searchTexts: searchTexts, todaySunanLines: todaySunanLines, fastToday: fastToday, isPlaceDua: isPlaceDua, renderDuaPlaces: renderDuaPlaces, loadMadinahLines: loadMadinahLines, renderPrintedPage: renderPrintedPage, fitPrintedLines: fitPrintedLines, surahsNamed: surahsNamed, surahAudioUrl: surahAudioUrl, playSurah: playSurah, playWholeSurah: playWholeSurah, askHowToListen: askHowToListen, reciteFrom: reciteFrom, reciteVerse: reciteVerse, playVerse: playVerse, verseUrl: verseUrl, verseAudioUrl: verseAudioUrl, rateOf: rateOf, bytesPerVerse: bytesPerVerse, dropSilentSaves: dropSilentSaves, cardColours: cardColours, dismissBootSplash: dismissBootSplash, appDrawsSplash: appDrawsSplash, tellSun: tellSun, splashLand: splashLand, warmSplash: warmSplash, warmNextVerse: warmNextVerse, tellAppSounding: tellAppSounding, showInShade: showInShade, togglePlay: togglePlay, stopAudio: function () { stopAudio(); }, stepRecite: stepRecite, stopRecite: stopRecite, playStation: playStation, countTasbih: countTasbih, phraseList: phraseList, keepAwake: keepAwake, releaseAwake: releaseAwake,
       renderMosques: renderMosques, renderMosqueList: renderMosqueList, findMosques: findMosques, lookAtMosque: lookAtMosque, drawMap: drawMap, fromTile: fromTile, lookAround: lookAround, askOverpass: askOverpass, metresBetween: metresBetween, farLabel: farLabel, toTile: toTile, mosqueRoute: mosqueRoute, offerAfterPrayer: offerAfterPrayer,
       ramadanMonth: ramadanMonth, setRamadanFast: setRamadanFast, iqamaAfter: iqamaAfter, zakatFigures: zakatFigures, setHifz: setHifz, hifzDue: hifzDue,
       widgetData: widgetData, handWidgetData: handWidgetData, openFromWidget: openFromWidget, duaPool: duaPool, duasOfDay: duasOfDay,

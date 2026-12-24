@@ -22,7 +22,7 @@ The Quran, prayer times and adhkar on your phone, without ads.
 
 يعمل بلا إنترنت بعد أول زيارة، ولا يطلب حسابا ولا يتتبعك، وهو على [متجر آبل](https://apps.apple.com/app/id6814355836) و[Google Play](https://play.google.com/store/apps/details?id=com.eworldq8.sunnati).
 
-![الإصدار](https://img.shields.io/badge/الإصدار-8.89.169-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
+![الإصدار](https://img.shields.io/badge/الإصدار-8.90.170-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
 
 <p align="center">
   <img src="docs/screens/page.png" width="230" alt="صفحة من المصحف">
@@ -91,6 +91,8 @@ docs/
   js/tajweed.js         أحكام التجويد وألوانها
   js/reading.js         دليل الألوان ومعاني الكلمات
   js/own.js             تذكيرات المستخدم وأذكاره
+  js/player.js          ما يُسمع: شاشة القفل والسماعة والسيارة
+  js/float.js           النافذة العائمة في أندرويد
   js/app.js             التنقل والعرض والتفاعل
   i18n/                 جداول اللغات العشر
   data/                 المصحف والأذكار والأحاديث والمدن والقراء

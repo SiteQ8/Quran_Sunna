@@ -1,10 +1,14 @@
 package com.eworldq8.sunnati;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.PictureInPictureParams;
+import android.app.RemoteAction;
 import android.content.Intent;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Environment;
 import android.widget.FrameLayout;
@@ -15,7 +19,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.Rational;
 import android.graphics.Insets;
+import android.graphics.drawable.Icon;
+import android.os.SystemClock;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -28,6 +36,12 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 
 /**
  * The app owns the page: it is shown in a web view inside this process, with
@@ -78,6 +92,9 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setUserAgentString(s.getUserAgentString() + " SunnatiApp/" + BuildConfig.VERSION_NAME);
         web.addJavascriptInterface(new Bridge(this), "SunnatiApp");
+        /* A trial build answers to the developer tools, which is how it is tried
+           on an emulator (tools/android/try.mjs). One from a store does not. */
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         /* A web view swallows a download unless the app takes it, so a file the
            page hands over is passed to the phone's own downloader rather than
            vanishing without a word. */
@@ -137,6 +154,14 @@ public class MainActivity extends Activity {
         root.addView(splash, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        shown = new WeakReference<>(this);
+        root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (small) shrink();
+                else if (!isInPictureInPictureMode()) { pageWidth = web.getWidth(); pageHeight = web.getHeight(); }
+            }
+        });
         web.setFitsSystemWindows(false);
         drawEdgeToEdge();
         dressSystemBars();
@@ -197,12 +222,7 @@ public class MainActivity extends Activity {
                     + kind.replaceAll("[^a-zA-Z0-9]", "") + "')", null);
             }
         }
-        /* the buttons in the shade come back here, and are passed to the page,
-           which is what actually holds the recitation */
-        String action = intent == null ? null : intent.getAction();
-        if (AudioService.ACTION_TOGGLE.equals(action)) tellPage("App.helpers.togglePlay()");
-        else if (AudioService.ACTION_CLOSE.equals(action)) tellPage("App.helpers.stopAudio()");
-        else tellPage("App.helpers.showDueSheets()");
+        tellPage("App.helpers.showDueSheets()");
     }
 
     /* A foldable opens to a screen as wide as a tablet's and folds back to a
@@ -225,7 +245,171 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
-        holdUpright(c);
+        /* the small window is narrower than any phone, and says nothing of the
+           screen it stands on */
+        if (!isInPictureInPictureMode()) holdUpright(c);
+    }
+
+    /* ---- what is pressed outside the app ---- */
+
+    /* the page, for a button of the shade, a headset, a car or the small window */
+    private static WeakReference<MainActivity> shown = new WeakReference<>(null);
+
+    /** Hands a key to the page that holds the sound, or says there is none. A
+     *  page kept on the phone from before it had one door for them all has the
+     *  two it had then. */
+    static boolean press(String key) {
+        MainActivity app = shown.get();
+        if (app == null || app.web == null) return false;
+        app.tellPage("(App.helpers.mediaKey||function(k){k==='stop'?App.helpers.stopAudio():App.helpers.togglePlay()})('"
+            + key.replaceAll("[^a-z]", "") + "')");
+        return true;
+    }
+
+    /** A place chosen on the lock screen, in milliseconds. */
+    static void seek(long at) {
+        MainActivity app = shown.get();
+        if (app != null) app.tellPage("App.helpers.mediaSeek(" + at + ")");
+    }
+
+    /* ---- the small window ----
+       Leaving the app while a recitation is sounding, or in the middle of a
+       tasbih, keeps it in sight in a small window of the system's own. The page
+       says ahead of time what the window would hold, its shape and its buttons,
+       and draws what stands in it (js/float.js); here the window is opened, the
+       page is fitted into it, and its buttons are handed back to the page. */
+
+    /* what the page last asked the window to hold, or nothing */
+    private JSONObject held;
+    private boolean small;
+    private int pageWidth, pageHeight;
+    /* when the app itself last opened something over the page */
+    private volatile long sentOut;
+
+    static boolean canFloat(Context c) {
+        return c.getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+    }
+
+    void floatWith(String json) {
+        JSONObject next = null;
+        try { if (json.length() > 0) next = new JSONObject(json); } catch (Exception e) { Log.w("sunnati", "window not read", e); }
+        held = next;
+        if (!canFloat(this)) return;
+        try { setPictureInPictureParams(window()); } catch (Exception e) { Log.w("sunnati", "window not set", e); }
+    }
+
+    private PictureInPictureParams window() {
+        PictureInPictureParams.Builder b = new PictureInPictureParams.Builder();
+        ArrayList<RemoteAction> menu = new ArrayList<>();
+        ArrayList<RemoteAction> always = new ArrayList<>();
+        if (held != null) {
+            b.setAspectRatio(new Rational(Math.max(1, held.optInt("w", 16)), Math.max(1, held.optInt("h", 9))));
+            JSONArray acts = held.optJSONArray("acts");
+            for (int i = 0; acts != null && i < acts.length(); i++) {
+                JSONObject act = acts.optJSONObject(i);
+                if (act == null) continue;
+                String name = act.optString("n");
+                RemoteAction button = new RemoteAction(Icon.createWithResource(this, iconOf(act.optString("i"))),
+                    name, name, PlayerButtons.press(this, act.optString("k").replaceAll("[^a-z]", "")));
+                menu.add(button);
+                if (act.optBoolean("over")) always.add(button);
+            }
+        }
+        b.setActions(menu);
+        /* from android 12 the system opens the window itself as the reader
+           leaves, which also catches the gesture that android 11 did not */
+        if (Build.VERSION.SDK_INT >= 31) {
+            b.setAutoEnterEnabled(held != null);
+            b.setSeamlessResizeEnabled(false);
+        }
+        standAlways(b, always);
+        return b.build();
+    }
+
+    /* From the second quarterly release of android 17 a button may stand on the
+       window without being called up by a tap, which is what a tasbih needs. It
+       is asked for by name, since the app is built against android 16. */
+    private void standAlways(PictureInPictureParams.Builder b, ArrayList<RemoteAction> always) {
+        if (Build.VERSION.SDK_INT < 37) return;
+        try {
+            PictureInPictureParams.Builder.class
+                .getMethod("setOverlayActions", java.util.List.class, RemoteAction.class)
+                .invoke(b, always, always.isEmpty() ? null : always.get(0));
+        } catch (ReflectiveOperationException e) {
+            /* an android 17 from before them: the button is in the menu */
+        }
+    }
+
+    private static int iconOf(String name) {
+        switch (name) {
+            case "prev": return R.drawable.player_prev;
+            case "next": return R.drawable.player_next;
+            case "pause": return R.drawable.player_pause;
+            case "add": return R.drawable.player_add;
+            default: return R.drawable.player_play;
+        }
+    }
+
+    private boolean openWindow() {
+        if (held == null || !canFloat(this)) return false;
+        try { return enterPictureInPictureMode(window()); } catch (Exception e) { return false; }
+    }
+
+    /* A share sheet, a map or the calendar is opened by the app and not left
+       for, and android 8 to 11 do not tell the two apart. */
+    @Override
+    public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
+        sentOut = SystemClock.elapsedRealtime();
+        super.startActivityForResult(intent, requestCode, options);
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (Build.VERSION.SDK_INT < 31 && SystemClock.elapsedRealtime() - sentOut > 1000) openWindow();
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean in, Configuration c) {
+        super.onPictureInPictureModeChanged(in, c);
+        small = in && pageWidth > 0;
+        fitPage();
+        /* a tasbih sounds nothing, so the page was put to rest on the way out,
+           and the window shows it still */
+        if (in && web != null) web.onResume();
+        tellPage("App.helpers.floating(" + in + ")");
+    }
+
+    /* The page keeps the size it has on the full screen and is drawn smaller,
+       from its own top corner, which is where it lays what the window shows.
+       Laid out again at the width of the window, the mushaf would break its
+       lines anew and lose its place, and would do both once more on the way
+       back. */
+    @SuppressLint("RtlHardcoded") // the corner is the page's, whichever way the phone reads
+    private void fitPage() {
+        if (web == null) return;
+        FrameLayout.LayoutParams fit = new FrameLayout.LayoutParams(
+            small ? pageWidth : FrameLayout.LayoutParams.MATCH_PARENT,
+            small ? pageHeight : FrameLayout.LayoutParams.MATCH_PARENT);
+        fit.gravity = Gravity.TOP | Gravity.LEFT;
+        web.setPivotX(0f);
+        web.setPivotY(0f);
+        web.setLayoutParams(fit);
+        shrink();
+    }
+
+    private void shrink() {
+        float by = small && root.getWidth() > 0 ? root.getWidth() / (float) pageWidth : 1f;
+        web.setScaleX(by);
+        web.setScaleY(by);
+    }
+
+    /* The way out by the back button. Closing the activity takes the page with
+       it, so what is sounding goes on in the small window, or in the shade. */
+    private void leave() {
+        if (openWindow()) return;
+        if (sounding) moveTaskToBack(true);
+        else finish();
     }
 
     @Override
@@ -256,7 +440,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void onBackInvoked() {
                     if (web != null && web.canGoBack()) web.goBack();
-                    else finish();
+                    else leave();
                 }
             };
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
@@ -265,8 +449,9 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (Build.VERSION.SDK_INT < 33 && keyCode == KeyEvent.KEYCODE_BACK && web != null && web.canGoBack()) {
-            web.goBack();
+        if (Build.VERSION.SDK_INT < 33 && keyCode == KeyEvent.KEYCODE_BACK && web != null) {
+            if (web.canGoBack()) web.goBack();
+            else leave();
             return true;
         }
         return super.onKeyDown(keyCode, event);
@@ -391,11 +576,15 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         inFront = true;
+        /* the screen lit again over the small window, which is never resumed */
+        if (small && web != null) web.onResume();
     }
 
     @Override
     protected void onStop() {
         inFront = false;
+        /* the small window was closed, or the screen went dark over it */
+        if (web != null && !sounding) web.onPause();
         super.onStop();
     }
 
@@ -429,13 +618,18 @@ public class MainActivity extends Activity {
            page here would cut it off mid ayah, and it is stopped only when
            they stop it themselves. */
         if (web != null && !sounding) web.onPause();
+        /* the small window may open before the activity is paused under it */
+        if (web != null && small) web.onResume();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
         if (Build.VERSION.SDK_INT >= 33 && back != null) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
+        /* the page goes, and what it was sounding with it */
+        AudioService.end(this);
         if (web != null) web.destroy();
+        web = null;
         super.onDestroy();
     }
 }

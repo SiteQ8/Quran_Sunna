@@ -83,6 +83,8 @@
     <string name="playerPause">Jeda</string>
     <string name="playerPlay">Putar</string>
     <string name="playerStop">Hentikan</string>
+    <string name="playerPrev">Sebelumnya</string>
+    <string name="playerNext">Berikutnya</string>
     <string name="crashTitle">Sunnati berhenti, dan ini penyebabnya</string>
     <string name="crashCopy">Salin</string>
     <string name="crashCopied">Disalin</string>

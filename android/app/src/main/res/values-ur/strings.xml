@@ -83,6 +83,8 @@
     <string name="playerPause">وقفہ</string>
     <string name="playerPlay">چلائیں</string>
     <string name="playerStop">روکیں</string>
+    <string name="playerPrev">پچھلا</string>
+    <string name="playerNext">اگلا</string>
     <string name="crashTitle">سُنّتی رک گئی، اور یہ اس کی وجہ ہے</string>
     <string name="crashCopy">کاپی کریں</string>
     <string name="crashCopied">کاپی ہو گیا</string>
