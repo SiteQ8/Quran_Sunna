@@ -110,11 +110,12 @@ struct NextPage: View {
         ZStack {
           Ring(part: m.part(line.date))
           VStack(spacing: 1) {
-            Text(m.head).font(plex(13, rtl: d.rtl)).foregroundStyle(Ink.quiet)
+            /* the first and the last stand where the ring closes in on them */
+            Text(m.head).font(plex(13, rtl: d.rtl)).foregroundStyle(Ink.quiet).padding(.horizontal, 14)
             Text(m.name).font(plex(24, .semibold, rtl: d.rtl)).foregroundStyle(Ink.gold)
             Text(timerInterval: line.date...max(line.date, m.to), countsDown: true)
               .font(plex(25, rtl: d.rtl).monospacedDigit()).multilineTextAlignment(.center)
-            Text(m.clock).font(plex(14, rtl: d.rtl)).foregroundStyle(Ink.quiet)
+            Text(m.clock).font(plex(14, rtl: d.rtl)).foregroundStyle(Ink.quiet).padding(.horizontal, 14)
           }
           .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 22)
         }
