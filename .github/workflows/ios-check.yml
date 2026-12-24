@@ -87,8 +87,14 @@ jobs:
           set -o pipefail
           xcodebuild test -project Sunnati.xcodeproj -scheme Look -destination "platform=iOS Simulator,name=$PHONE" \
             -parallel-testing-enabled NO $(for t in $ONLY; do echo "-only-testing:Look/LookTests/$t"; done) \
-            -resultBundlePath "$RUNNER_TEMP/look.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 \
+            -resultBundlePath "$RUNNER_TEMP/look.xcresult" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM= 2>&1 \
             | tee "$RUNNER_TEMP/build.log" | grep -E "error:|Test Case|BUILD|TEST|^LOOK" || true
+          # what each part tells the phone it can do from a button: a card's button
+          # is answered by the app only if the app names its intent here
+          find ~/Library/Developer/Xcode/DerivedData -name extract.actionsdata -path '*Products*' | while read -r m; do
+            echo "META ${m#*Products/}: $(python3 -c "import json,sys; print(sorted(json.load(open(sys.argv[1])).get('actions', {})))" "$m")"
+          done
           mkdir -p "$RUNNER_TEMP/look"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/look.xcresult" --output-path "$RUNNER_TEMP/look" || true
           ls "$RUNNER_TEMP/look" | head -40

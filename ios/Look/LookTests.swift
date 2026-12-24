@@ -59,6 +59,17 @@ final class LookTests: XCTestCase {
     }
   }
 
+  /* a row of a long page, brought into sight */
+  private func find(_ app: XCUIApplication, _ words: String) -> XCUIElement? {
+    for _ in 0..<9 {
+      for one in [app.buttons[words].firstMatch, app.staticTexts[words].firstMatch, app.cells[words].firstMatch] where one.exists && one.isHittable { return one }
+      app.swipeUp()
+      sleep(1)
+    }
+    print("LOOK no row called", words)
+    return nil
+  }
+
   private func leave(_ name: String) {
     XCUIDevice.shared.press(.home)
     sleep(8)
@@ -148,6 +159,14 @@ final class LookTests: XCTestCase {
     sleep(8)
     keep("alarm-2-settings")
     let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    /* it can open at its first page and not at the app's own */
+    if settings.switches.count == 0 {
+      find(settings, "Apps")?.tap()
+      sleep(4)
+      find(settings, "سُنّتي")?.tap()
+      sleep(4)
+      keep("alarm-2-settings-app")
+    }
     print("LOOK settings:", settings.switches.allElementsBoundByIndex.map { $0.label + "=" + String(describing: $0.value ?? "") })
     let leave = settings.switches.matching(NSPredicate(format: "label CONTAINS[c] 'alarm'")).firstMatch
     if leave.waitForExistence(timeout: 5) {
