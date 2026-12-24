@@ -146,13 +146,19 @@ jobs:
             2>&1 | tee -a "$RUNNER_TEMP/build.log" | grep -E "error:|BUILD" || true
           APP=$(find "$RUNNER_TEMP/wrist/Build/Products" -maxdepth 2 -name 'Watch.app' | head -1)
           mkdir -p "$RUNNER_TEMP/look"
-          OS=$(xcrun simctl list runtimes | grep watchOS | tail -1 | sed 's/.* - //')
-          # the largest of today's watches and the smallest one on sale
-          for want in "Ultra" "4[0-2]mm"; do
-            KIND=$(xcrun simctl list devicetypes | grep "Apple Watch" | grep -E "$want" | tail -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
-            [ -n "$KIND" ] || continue
-            ID=$(xcrun simctl create "look-$RANDOM" "$KIND" "$OS") || continue
-            NAME=$(echo "$KIND" | sed 's/.*Apple-Watch-//')
+          # the largest of the watches this mac has and the smallest
+          xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          found = []
+          for runtime, watches in json.load(sys.stdin)['devices'].items():
+              if 'watchOS' not in runtime: continue
+              for w in watches:
+                  size = re.search(r'(\d+)mm', w['name'])
+                  if size: found.append((int(size.group(1)), runtime, w['name'], w['udid']))
+          found.sort()
+          for one in dict((f[0], f) for f in (found[0], found[-1])).values(): print(one[3], re.sub(r'\W+', '-', one[2]).strip('-'), one[1].split('.')[-1])
+          " | tee "$RUNNER_TEMP/watches"
+          while read -r ID NAME OS <&3; do
             echo "$NAME on $OS"
             xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b | tail -1
             xcrun simctl install "$ID" "$APP"
@@ -166,7 +172,7 @@ jobs:
               done
             done
             xcrun simctl shutdown "$ID"
-          done
+          done 3< "$RUNNER_TEMP/watches"
           ls "$RUNNER_TEMP/look"
 
       - name: احفظ الصور
