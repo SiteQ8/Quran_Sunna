@@ -1164,6 +1164,19 @@
         <option value="15">قبل الأذان بربع ساعة</option>
         <option value="20">قبل الأذان بثلث ساعة</option>
       </select></span></div>
+    <div class="setting" id="settings-fajr-alarm-row" hidden><span><span class="setting-label">منبه الفجر</span><br><span class="setting-note">يرن حتى توقفه، ولو كان الهاتف صامتا أو في وضع النوم</span></span>
+      <select class="select" id="settings-fajr-alarm" aria-label="متى يرن منبه الفجر">
+        <option value="">لا منبه</option>
+        <option value="0">مع الأذان</option>
+        <option value="-10">قبل الأذان بعشر دقائق</option>
+        <option value="-20">قبل الأذان بثلث ساعة</option>
+        <option value="-30">قبل الأذان بنصف ساعة</option>
+        <option value="-45">قبل الأذان بخمس وأربعين دقيقة</option>
+        <option value="-60">قبل الأذان بساعة</option>
+        <option value="-90">قبل الأذان بساعة ونصف</option>
+        <option value="10">بعد الأذان بعشر دقائق</option>
+        <option value="20">بعد الأذان بثلث ساعة</option>
+      </select></div>
     <div class="setting"><span><span class="setting-label">الإقامة بعد الأذان</span><br><span class="setting-note" id="settings-iqama-note">يعدّ لها الحساب في الرئيسية بعد الأذان</span></span>
       <button class="btn btn-ghost" id="settings-iqama">اضبطها</button></div>
     <div class="setting setting-remind" id="settings-iqama-call-row"><span><span class="setting-label">تنبيه الإقامة</span><br><span class="setting-note" id="settings-iqama-call-note">تكبير قصير عند إقامة كل صلاة، على دقائق مسجدك</span></span>
@@ -1464,6 +1477,7 @@
 <script src="js/reading.js"></script>
 <script src="js/player.js"></script>
 <script src="js/float.js"></script>
+<script src="js/alarm.js"></script>
 <script src="js/notice.js"></script>
 </body>
 </html>

@@ -1,0 +1,92 @@
+# Compiles the iPhone app and its widgets and sends nothing anywhere: the build
+# that is signed and sent is ios.yml, which goes up to App Store Connect each
+# time it runs. With «look» it is also opened on a simulator, left, and locked,
+# and what stands on the lock screen comes back as pictures.
+
+name: iOS check
+
+on:
+  workflow_dispatch:
+    inputs:
+      look:
+        description: 'جرّبه على محاكي وصوّر شاشة القفل'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  # the Xcode the store's build would take today, and the mac that carries it
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      xcode: ${{ steps.pick.outputs.xcode }}
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: أيّ Xcode
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out=$(python3 tools/ios/pick-xcode.py auto)
+          echo "xcode=$(echo "$out" | sed -n 1p)" >> "$GITHUB_OUTPUT"
+          echo "runner=$(echo "$out" | sed -n 2p)" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: pick
+    runs-on: ${{ needs.pick.outputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Xcode
+        env:
+          WANT: ${{ needs.pick.outputs.xcode }}
+        run: |
+          # the one asked for, a release before a beta, or the newest release here
+          X=$(ls -d /Applications/Xcode*"$WANT"*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: ابنِ بلا توقيع
+        if: ${{ !inputs.look }}
+        run: |
+          cd ios && xcodegen generate
+          set -o pipefail
+          xcodebuild -project Sunnati.xcodeproj -scheme Sunnati -destination 'generic/platform=iOS' \
+            -configuration Release CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*(Sitting|FajrAlarm|ReaderController)|BUILD" || true
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/build.log"
+
+      - name: جرّبه على المحاكي
+        if: inputs.look
+        run: |
+          cd ios && xcodegen generate --spec look.yml
+          for want in "iPhone 18 Pro" "iPhone 17 Pro" "iPhone 16 Pro"; do
+            if xcrun simctl list devices available | grep -q "$want ("; then PHONE="$want"; break; fi
+          done
+          echo "::notice::$PHONE"
+          set -o pipefail
+          xcodebuild test -project Sunnati.xcodeproj -scheme Look -destination "platform=iOS Simulator,name=$PHONE" \
+            -resultBundlePath "$RUNNER_TEMP/look.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee "$RUNNER_TEMP/build.log" | grep -E "error:|Test Case|BUILD|TEST" || true
+          mkdir -p "$RUNNER_TEMP/look"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/look.xcresult" --output-path "$RUNNER_TEMP/look" || true
+          ls "$RUNNER_TEMP/look" | head -40
+
+      - name: احفظ الصور
+        if: always() && inputs.look
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-look
+          path: |
+            ${{ runner.temp }}/look
+            ${{ runner.temp }}/build.log
+          retention-days: 14

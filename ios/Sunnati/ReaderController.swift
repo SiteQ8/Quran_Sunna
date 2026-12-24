@@ -75,6 +75,11 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       .map { $0.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" } }
       .joined(separator: ",")
     let adhanOn = UserDefaults.standard.object(forKey: "adhanEnabled") as? Bool ?? true
+    /* what this iPhone's system has: a card on the lock screen from iOS 16.2,
+       and alarms that ring over the silence from iOS 26 */
+    var stays = false, alarms = false
+    if #available(iOS 16.2, *) { stays = Sitting.allowed }
+    if #available(iOS 26.0, *) { alarms = true }
     let bridge = """
     (function () {
       function send(name, args) {
@@ -113,7 +118,12 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
         saveAndOpen: call('saveAndOpen'),
         openMap: call('openMap'),
         addToCalendar: call('addToCalendar'),
-        addEvent: call('addEvent')
+        addEvent: call('addEvent'),
+        canStay: function () { return \(stays); },
+        holdSitting: call('holdSitting'),
+        canAlarm: function () { return \(alarms); },
+        askAlarm: call('askAlarm'),
+        setFajrAlarm: call('setFajrAlarm')
       };
     }());
     """
@@ -182,6 +192,12 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       DispatchQueue.main.async { self?.cameFrom(safe) }
     }
 
+    /* the buttons of the card on the lock screen, pressed with the app away */
+    SittingKeys.page = { [weak self] key in
+      let safe = key.filter { $0.isASCII && $0.isLetter }
+      self?.web.evaluateJavaScript("window.App&&App.helpers&&App.helpers.mediaKey&&App.helpers.mediaKey('\(safe)')")
+    }
+
     /* The page schedules a week ahead and then goes quiet. Without this the
        reminders run out for anyone who does not open the app, which is exactly
        the reader the notifications were for. Coming back to the app makes the
@@ -205,6 +221,33 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       "if(h&&h.cameFrom){h.cameFrom('\(kind)');return}" +
       "if(n>0)setTimeout(function(){f(n-1)},250)}(24))")
   }
+
+  /* The app is about to be left: what the page said would stay is put on the
+     lock screen now, while the app is still in front, which is the only time a
+     card may be put up. */
+  func left() {
+    if #available(iOS 16.2, *) { Sitting.shared.leave() }
+  }
+
+  /* and back in it, where the page shows it itself: what was counted on the
+     lock screen is handed to the page, which was asleep */
+  func returned() {
+    guard #available(iOS 16.2, *) else { return }
+    let owed = Sitting.shared.back()
+    if owed > 0 { web.evaluateJavaScript("window.App&&App.helpers&&App.helpers.tasbihAdd&&App.helpers.tasbihAdd(\(owed))") }
+  }
+
+  /* A khatma's plan opened from Safari: sunnati://khatma/<first day>/<days>.
+     The page reads it as it reads the link itself (readPlan in js/app.js), and
+     only figures and dashes are let through to it. */
+  func openPlan(_ start: String, _ days: String) {
+    let day = start.filter { $0.isASCII && ($0.isNumber || $0 == "-") }
+    let count = days.filter { $0.isASCII && $0.isNumber }
+    guard !day.isEmpty, !count.isEmpty else { return }
+    guard pageLoaded else { waitingPlan = (day, count); return }
+    web.evaluateJavaScript("location.hash='#khatma/\(day)/\(count)'")
+  }
+  private var waitingPlan: (String, String)?
 
   /* Opening sunnati://screen/quran moves the page to that screen. It exists so
      the store screenshots can be taken without pretending to be a finger:
@@ -321,6 +364,30 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       UserDefaults.standard.set(on, forKey: "adhanEnabled")
       Notifier.shared.replace(on ? prayerReminders() : [], prefix: "adhan-")
 
+    /* what would stay on the lock screen if the app were left now, or nothing */
+    case "holdSitting":
+      guard let json = args.first as? String, json.utf8.count < 8000 else { return }
+      if #available(iOS 16.2, *) { Sitting.shared.hold(json) }
+
+    /* the reader chose an alarm for the fajr: the phone asks him once whether
+       the app may set any, and the page hears the answer */
+    case "askAlarm":
+      guard #available(iOS 26.0, *) else { return }
+      Task { [weak self] in
+        let ok = await FajrAlarm.ask()
+        _ = try? await self?.web.evaluateJavaScript("App.helpers.alarmAnswered(\(ok)),0")
+      }
+
+    /* {at: [its moment on each of the days ahead], t: the words on the alarm,
+       x: the word on its stop} */
+    case "setFajrAlarm":
+      guard #available(iOS 26.0, *), let json = args.first as? String,
+            let row = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return }
+      fajrTimes = (row["at"] as? [Double] ?? []).map { Date(timeIntervalSince1970: $0 / 1000) }
+      fajrTitle = row["t"] as? String ?? ""
+      fajrStop = row["x"] as? String ?? ""
+      setFajrAlarms()
+
     case "setWidgetData":
       /* everything the widgets show besides the times, in the reader's
          language; written whole for them to read, and they are drawn again */
@@ -342,9 +409,11 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       let plain = Notifier.adhanClip(args.first as? String ?? "")
       let fajr = Notifier.adhanClip(args.count > 1 ? (args[1] as? String ?? "") : "")
       guard plain != adhanClip || fajr != fajrClip else { return }
+      let voiceMoved = fajr != fajrClip
       adhanClip = plain
       fajrClip = fajr
       Notifier.shared.replace(adhanEnabled ? prayerReminders() : [], prefix: "adhan-")
+      if voiceMoved, #available(iOS 26.0, *) { setFajrAlarms() }
 
     /* the store's own stars, over the app, when the page judges the moment
        right; Apple decides whether the sheet is shown, and shows it three
@@ -485,6 +554,19 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       /* whatever the page may ask that this wrapper does not declare */
       break
     }
+  }
+
+  /* the alarms of the fajr as the page last gave them, set again when the
+     muadhin changes; nil until the page has said anything of them, so opening
+     the app does not clear the ones that are set */
+  private var fajrTimes: [Date]?
+  private var fajrTitle = ""
+  private var fajrStop = ""
+
+  @available(iOS 26.0, *)
+  private func setFajrAlarms() {
+    guard let times = fajrTimes else { return }
+    FajrAlarm.set(times, title: fajrTitle, stop: fajrStop, sound: fajrClip)
   }
 
   private var adhanSilent = false
@@ -767,6 +849,10 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       pendingScreen = nil
       DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.show(waiting) }
     }
+    if let plan = waitingPlan {
+      waitingPlan = nil
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.openPlan(plan.0, plan.1) }
+    }
     tellCanNotify()
     tellSides()
     loaded = true
@@ -781,6 +867,14 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
         self.web.evaluateJavaScript("window.App && App.helpers && App.helpers.openPage(\(n))")
       }
     }
+    /* -do <script>: what the trial on a simulator asks of the page (ios/Look).
+       A build for the store is not made with this in it. */
+    #if DEBUG
+    if let d = args.firstIndex(of: "-do"), d + 1 < args.count {
+      let script = args[d + 1]
+      DispatchQueue.main.asyncAfter(deadline: .now() + 6) { self.web.evaluateJavaScript(script) }
+    }
+    #endif
     guard let i = args.firstIndex(of: "-screen"), i + 1 < args.count else { return }
     let name = args[i + 1].filter { $0.isLetter }
     /* the page settles after loading, so the screen is asked for a moment later */

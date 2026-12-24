@@ -2768,6 +2768,8 @@ html[dir='ltr']:not(.book) #v-page .reader-bar use[href='#i-back'] { transform: 
   display: flex; flex-direction: column; overflow: hidden; padding: 3.6vw 5vw 4vw;
   background: var(--paper); color: var(--ink);
 }
+/* a dialog stands above every layer of the page, this one with them */
+html.is-floating dialog { display: none; }
 .float-top { flex: none; display: flex; justify-content: space-between; gap: 4vw; font-size: 4.8vw; line-height: 1.5; font-weight: 600; color: var(--accent-ink); }
 .float-side { flex: none; color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
 .float-main { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; }

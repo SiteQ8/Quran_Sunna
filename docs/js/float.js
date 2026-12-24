@@ -1,9 +1,15 @@
-/* The small window of the android package. Leaving the app while a recitation is
-   sounding, or in the middle of a tasbih, keeps it in sight over whatever is
-   opened next. The system opens the window and draws its buttons, the package
-   carries word between the two (MainActivity.java), and what stands in the
-   window is drawn here, over the page: the page itself keeps its size and its
-   place under it. */
+/* Leaving the app while a recitation is sounding, or in the middle of a tasbih,
+   keeps it in sight.
+
+   On android it is a small window over whatever is opened next. The system
+   opens it and draws its buttons, the package carries word between the two
+   (MainActivity.java), and what stands in the window is drawn here, over the
+   page: the page itself keeps its size and its place under it.
+
+   On the iPhone it is a card on the lock screen and in the island. The phone
+   draws it (SittingWidget.swift) from the words handed over here. A surah in one
+   recording, a station and a dhikr have the phone's own player there, so the
+   card is for what that player cannot show: the verse, and the count. */
 (function (window, document) {
   'use strict';
 
@@ -20,7 +26,7 @@
      leaving the app */
   var LIVE = 5 * 60 * 1000;
 
-  var able = null;      // whether this phone and this package have the window
+  var able = null;      // 'window', 'card', or '' for a phone or a package with neither
   var open = false;
   var holds = '';       // what it was opened over: a count, or a sound
   var touched = 0;      // when the last tasbiha was counted
@@ -31,7 +37,10 @@
   function can() {
     if (able !== null) return able;
     var app = K.bridge();
-    try { able = !!(app && app.floatWith && app.canFloat && app.canFloat()); } catch (e) { able = false; }
+    try {
+      able = app && app.floatWith && app.canFloat && app.canFloat() ? 'window'
+        : app && app.holdSitting && app.canStay && app.canStay() ? 'card' : '';
+    } catch (e) { able = ''; }
     return able;
   }
 
@@ -41,14 +50,14 @@
   }
 
   /* The tasbih while it is being counted, and otherwise what is sounding. A
-     count that has just reached its target is done. Once the window is open it
+     count that has just reached its target is done. Once the reader is out it
      keeps what it was opened over, whatever pauses. */
   function kind() {
     if (Store.get('float') === false) return '';
     if (S.view === 'tasbih' && S.tasbih.count &&
         (open ? holds === 'count' : Date.now() - touched < LIVE && S.tasbih.count % dhikr().target)) return 'count';
     var n = window.Player && window.Player.now();
-    return n && (n.playing || open) ? 'sound' : '';
+    return n && (n.playing || open || (can() === 'card' && document.hidden)) ? 'sound' : '';
   }
 
   /* No more than three, which is what the window has room for. The one that
@@ -62,17 +71,87 @@
     return [{ k: 'prev', i: 'prev', n: tongue('السابق') }, play, { k: 'next', i: 'next', n: tongue('التالي') }];
   }
 
-  /* The package is told ahead of time what the window would hold, since from
-     android 12 the system opens it by itself the moment the reader leaves. */
+  /* The app is told ahead of time what would stay, since from android 12 the
+     system opens the window by itself the moment the reader leaves, and the
+     iPhone lets a card be put up only while the app is still in front. */
   function tell() {
     draw();
-    if (!can()) return;
+    var way = can();
+    if (!way) return;
     var what = kind();
-    var line = what ? JSON.stringify({ w: WIDE, h: HIGH, acts: buttons(what) }) : '';
+    var line = !what ? '' : JSON.stringify(way === 'window' ? { w: WIDE, h: HIGH, acts: buttons(what) } : card(what) || {});
+    if (line === '{}') line = '';
     if (line === asked) return;
     asked = line;
-    try { K.bridge().floatWith(line); } catch (e) { /* the app is left as it always was */ }
+    try {
+      if (way === 'window') K.bridge().floatWith(line); else K.bridge().holdSitting(line);
+    } catch (e) { /* the app is left as it always was */ }
   }
+
+  /* ---------- the card on the iPhone ---------- */
+
+  /* A card holds three lines, so a long verse stands on it a part at a time,
+     cut between two words and turned as the voice reaches it. */
+  var ROOM = 95;
+
+  function partsOf(text) {
+    var out = [''];
+    String(text).trim().split(/\s+/).forEach(function (word) {
+      var last = out[out.length - 1];
+      if (last && last.length + word.length + 1 > ROOM) out.push(word);
+      else out[out.length - 1] = last ? last + ' ' + word : word;
+    });
+    return out;
+  }
+
+  function partNow(parts, clip) {
+    if (parts.length < 2 || !clip.duration) return parts[0];
+    var whole = parts.join(' ').length, at = clip.currentTime / clip.duration * whole, sum = 0;
+    for (var i = 0; i < parts.length; i++) {
+      sum += parts[i].length + 1;
+      if (at < sum) return parts[i];
+    }
+    return parts[parts.length - 1];
+  }
+
+  var figures = null;
+
+  function card(what) {
+    if (figures === null) figures = H.widgetData().digits || '';
+    var row = { rtl: document.documentElement.getAttribute('dir') !== 'ltr', digits: figures };
+    window.clearInterval(turning);
+    if (what === 'count') {
+      var d = dhikr(), done = S.tasbih.count;
+      row.kind = 'count';
+      row.top = d.own ? d.t : tongue(d.t);
+      row.note = tongue('الهدف ' + ar(d.target));
+      row.reached = tongue('الهدف ' + ar(d.target) + '، بلغت الهدف');
+      row.count = done;
+      row.target = d.target;
+      row.part = (done % d.target) / d.target;
+      row.on = true;
+      return row;
+    }
+    var n = window.Player.now();
+    if ((n.kind !== 'walk' && n.kind !== 'run') || !window.Mushaf.ready()) return null;
+    var parts = partsOf(window.Mushaf.ayah(n.surah, n.ayah));
+    row.kind = 'verse';
+    row.top = tongue('سورة ' + K.surahMeta(n.surah).ar);
+    row.side = tongue('آية ' + ar(n.ayah));
+    row.words = partNow(parts, n.clip);
+    row.count = n.ayah;
+    row.part = +(n.ayah / K.surahMeta(n.surah).ay).toFixed(3);
+    row.on = n.playing;
+    if (parts.length > 1 && n.playing) turning = window.setInterval(tell, 1000);
+    return row;
+  }
+  var turning = null;
+  document.addEventListener('visibilitychange', function () { if (can() === 'card') tell(); });
+
+  /* what was counted on the lock screen while the page slept */
+  H.tasbihAdd = function (n) {
+    for (var i = 0; i < Math.min(+n || 0, 5000); i++) H.countTasbih();
+  };
 
   function counted() {
     touched = Date.now();
@@ -200,14 +279,20 @@
   function settings() {
     var sw = $('settings-float');
     if (!sw) return;
-    sw.closest('.setting').hidden = !can();
+    var row = sw.closest('.setting');
+    row.hidden = !can();
     K.setSwitch(sw, Store.get('float') !== false);
+    if (can() !== 'card') return;
+    row.querySelector('.setting-label').textContent = 'على شاشة القفل';
+    row.querySelector('.setting-note').textContent = 'إذا خرجت من التطبيق وأنت تتبع الآيات أو تسبح، بقيت الآية أو العدد على شاشة القفل';
+    sw.setAttribute('aria-label', 'على شاشة القفل');
   }
   K.bind('settings-float', 'click', function () {
     var on = Store.get('float') === false;
     Store.set('float', on);
     K.setSwitch($('settings-float'), on);
-    K.toast(on ? 'ستبقى التلاوة أو المسبحة أمامك إذا خرجت من التطبيق' : 'أوقفت النافذة العائمة');
+    K.toast(on ? 'ستبقى التلاوة أو المسبحة أمامك إذا خرجت من التطبيق'
+      : can() === 'card' ? 'لن يبقى شيء على شاشة القفل بعد خروجك' : 'أوقفت النافذة العائمة');
     tell();
   });
 

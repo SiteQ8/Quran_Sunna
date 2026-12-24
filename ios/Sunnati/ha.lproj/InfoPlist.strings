@@ -1,2 +1,4 @@
 /* The reason given when the app asks for the reader's location */
 "NSLocationWhenInUseUsageDescription" = "Don lissafa lokutan sallah da alƙibla a inda kake";
+/* The reason given when the app asks to set an alarm, for the fajr */
+"NSAlarmKitUsageDescription" = "Domin ƙararrawar Asuba da kuka zaɓa ta yi ƙara ko da wayar tana shiru";

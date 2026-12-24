@@ -1,0 +1,27 @@
+# The project with one target more, for the trial on a simulator alone
+# (.github/workflows/ios-check.yml): a test that leaves the app, presses the
+# lock, and keeps what it saw as pictures. The app sent to the store is built
+# from project.yml, which knows nothing of it.
+include:
+  - project.yml
+targets:
+  Look:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Look
+    dependencies:
+      - target: Sunnati
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.eworldq8.sunnati.look
+      GENERATE_INFOPLIST_FILE: "YES"
+schemes:
+  Look:
+    build:
+      targets:
+        Sunnati: all
+        Look: [test]
+    test:
+      config: Debug
+      targets:
+        - Look

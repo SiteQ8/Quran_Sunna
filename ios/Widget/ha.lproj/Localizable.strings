@@ -36,3 +36,9 @@
 "صلّيت" = "Na yi";
 "صلّيت الصلوات الخمس" = "Na yi salloli biyar";
 "بلغت الهدف" = "Kun cim ma buri";
+
+/* the buttons of the card on the lock screen, as a voice reads them */
+"أضف تسبيحة" = "Ƙara ɗaya";
+"الآية التالية" = "Aya ta gaba";
+"الآية السابقة" = "Ayar da ta gabata";
+"تشغيل أو إيقاف مؤقت" = "Kunna ko dakata";

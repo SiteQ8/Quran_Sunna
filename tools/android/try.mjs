@@ -76,13 +76,23 @@ const back = () => sh('am start -n ' + APP + '/.MainActivity');
 
 const api = +sh('getprop ro.build.version.sdk');
 console.log('android ' + sh('getprop ro.build.version.release') + ', api ' + api + ', web view ' + (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) || [])[1]);
-try { sh('pm grant ' + APP + ' android.permission.POST_NOTIFICATIONS'); } catch (e) { /* before android 13 there is nothing to grant */ }
+/* answered beforehand: a question of the phone's own over the app is in the way
+   of everything after it */
+for (const p of ['POST_NOTIFICATIONS', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) {
+  try { sh('pm grant ' + APP + ' android.permission.' + p); } catch (e) { /* before android 13 there is no leave to ask for notices */ }
+}
 console.log('      ' + back());
 await wait(8000);
 picture('0-first');
 await connect();
 say(await until('!!(window.App && App.state.view && Mushaf.ready() && window.Player && window.Float)', 60), 'the page opened, with the player and the window', await page('App.version'));
-await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("jumuahNightSheet", false); if (App.helpers.tourState.open) App.helpers.endTour(); 1');
+/* as a reader who has been here before, in Arabic: no walk through the app, no
+   note of a first visit */
+await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("jumuahNightSheet", false); Store.set("placeAsked", true); localStorage.setItem("quran_sunna-notice", "1"); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1');
+await wait(3000);
+await until('App.state.view && Mushaf.ready() && document.documentElement.lang === "ar"', 60);
+await wait(4000);
+await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); return 1; })()');
 say(await page('SunnatiApp.canFloat()'), 'this phone has the small window');
 
 /* ---- a recitation ---- */
@@ -96,7 +106,7 @@ say(/description=[^\n]*سورة الكهف/.test(before), 'which names the surah
 picture('1-reader');
 const scroll = await page('Math.round(scrollY)');
 home();
-await wait(4500);
+await wait(6000);
 say(pinned(), 'leaving opens the small window', JSON.stringify(windowAt()));
 say(await page('!!document.getElementById("float")'), 'and the page draws what stands in it');
 say(await page('innerWidth') === wide && await page('innerHeight') === high, 'and keeps its own size under it', await page('innerWidth + "x" + innerHeight') + ' was ' + wide + 'x' + high);
@@ -139,7 +149,7 @@ back(); await wait(2000);
 /* ---- a whole surah, stopped from outside ---- */
 await page('Store.set("reciter", "ar.minshawi"); App.helpers.playWholeSurah(36); 1');
 say(await until('App.state.audio && App.state.audio.duration > 60 && App.state.audio.currentTime > 0.3', 40), 'a surah in one recording knows its length', await page('App.state.audio && App.state.audio.duration'));
-home(); await wait(3500); picture('7-surah');
+home(); await wait(6000); picture('7-surah');
 key(86); await wait(2500);
 say(await page('!App.state.audio'), 'stop stops it');
 say(!/AudioService/.test(sh('dumpsys activity services ' + APP)), 'and the notice goes');
@@ -148,15 +158,19 @@ back(); await wait(2000);
 /* ---- a tasbih ---- */
 await page('App.go("tasbih"); App.state.tasbih.count = 0; for (let i = 0; i < 5; i++) App.helpers.countTasbih(); 1');
 await wait(800);
-home(); await wait(4500);
+home(); await wait(6000);
 say(pinned(), 'leaving in the middle of a tasbih opens the window');
 picture('8-tasbih');
 const beads = windowAt();
 if (beads) {
-  sh('input tap ' + beads.x + ' ' + beads.y); await wait(800); picture('9-tasbih-button');
-  sh('input tap ' + beads.x + ' ' + beads.y); await wait(1200);
+  /* the first tap calls the buttons up, and the one that counts stands at the
+     foot of the window, in the middle */
+  const foot = Math.round(beads.y + beads.h * 0.3);
+  sh('input tap ' + beads.x + ' ' + beads.y); await wait(700); picture('9-tasbih-button');
+  sh('input tap ' + beads.x + ' ' + foot); await wait(500);
+  sh('input tap ' + beads.x + ' ' + foot); await wait(900);
 }
-console.log('      counted ' + await page('App.state.tasbih.count') + ' after a tap on the button, from 5');
+say(await page('App.state.tasbih.count') === 7, 'the button on the window counts', await page('App.state.tasbih.count') + ' after two taps, from 5');
 picture('10-tasbih-counted');
 back(); await wait(1500);
 await page('for (let i = App.state.tasbih.count; i < 33; i++) App.helpers.countTasbih(); 1');

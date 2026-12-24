@@ -8,7 +8,7 @@
    The mushaf and the icons never change under the same name, so those stay
    cache first and cost nothing after the first visit. */
 
-var VERSION = 'sunnati-v8.90.170';
+var VERSION = 'sunnati-v8.91.171';
 
 var SHELL = [
   './',
@@ -29,6 +29,7 @@ var SHELL = [
   './js/reading.js',
   './js/player.js',
   './js/float.js',
+  './js/alarm.js',
   './js/notice.js',
   './about/guide.js',
   './about/guide.css',

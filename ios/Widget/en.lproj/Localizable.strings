@@ -36,3 +36,9 @@
 "صلّيت" = "Prayed";
 "صلّيت الصلوات الخمس" = "All five prayed";
 "بلغت الهدف" = "Target reached";
+
+/* the buttons of the card on the lock screen, as a voice reads them */
+"أضف تسبيحة" = "Count one";
+"الآية التالية" = "Next verse";
+"الآية السابقة" = "Previous verse";
+"تشغيل أو إيقاف مؤقت" = "Play or pause";

@@ -36,3 +36,9 @@
 "صلّيت" = "Sudah solat";
 "صلّيت الصلوات الخمس" = "Lima solat telah ditunaikan";
 "بلغت الهدف" = "Sasaran tercapai";
+
+/* the buttons of the card on the lock screen, as a voice reads them */
+"أضف تسبيحة" = "Tambah satu";
+"الآية التالية" = "Ayat seterusnya";
+"الآية السابقة" = "Ayat sebelumnya";
+"تشغيل أو إيقاف مؤقت" = "Main atau jeda";

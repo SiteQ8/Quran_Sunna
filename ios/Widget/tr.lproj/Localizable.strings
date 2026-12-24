@@ -36,3 +36,9 @@
 "صلّيت" = "Kılındı";
 "صلّيت الصلوات الخمس" = "Beş vakit kılındı";
 "بلغت الهدف" = "Hedefe ulaştınız";
+
+/* the buttons of the card on the lock screen, as a voice reads them */
+"أضف تسبيحة" = "Bir ekle";
+"الآية التالية" = "Sonraki ayet";
+"الآية السابقة" = "Önceki ayet";
+"تشغيل أو إيقاف مؤقت" = "Oynat veya duraklat";

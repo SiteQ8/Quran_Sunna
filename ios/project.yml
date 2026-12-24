@@ -11,8 +11,8 @@ options:
   # project; the workflow chooses the real Xcode by looking at the machine.
   xcodeVersion: "26.0"
 settings:
-  MARKETING_VERSION: "8.90.170"
-  CURRENT_PROJECT_VERSION: "456"
+  MARKETING_VERSION: "8.91.171"
+  CURRENT_PROJECT_VERSION: "457"
   DEVELOPMENT_TEAM: $(DEVELOPMENT_TEAM)
   SWIFT_VERSION: "5.0"
 targets:
@@ -21,6 +21,8 @@ targets:
     platform: iOS
     sources:
       - path: Sunnati
+      # what the app and its widgets both know: the card on the lock screen
+      - path: Shared
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.eworldq8.sunnati
       INFOPLIST_FILE: Sunnati/Info.plist
@@ -37,6 +39,14 @@ targets:
     dependencies:
       - target: Widget
         embed: true
+      # each of these came after iOS 15, which the app still opens on, so they
+      # are linked weakly and asked for by version in the code
+      - sdk: ActivityKit.framework
+        weak: true
+      - sdk: AppIntents.framework
+        weak: true
+      - sdk: AlarmKit.framework
+        weak: true
     entitlements:
       path: Sunnati/Sunnati.entitlements
       properties:
@@ -51,6 +61,7 @@ targets:
     platform: iOS
     sources:
       - path: Widget
+      - path: Shared
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.eworldq8.sunnati.widget
       INFOPLIST_FILE: Widget/Info.plist
@@ -67,6 +78,8 @@ targets:
       - sdk: SwiftUI.framework
       # the refresh buttons are iOS 17's; linked weakly so iOS 15 still opens the widget
       - sdk: AppIntents.framework
+        weak: true
+      - sdk: ActivityKit.framework
         weak: true
     entitlements:
       path: Widget/Widget.entitlements

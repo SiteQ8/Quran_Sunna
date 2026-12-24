@@ -31,8 +31,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     if let url = contexts.first?.url { open(url) }
   }
 
+  private var reader: ReaderController? { window?.rootViewController as? ReaderController }
+
+  /* and sunnati://khatma/<first day>/<days>, a khatma's plan sent on by Safari */
   private func open(_ url: URL) {
-    guard url.scheme == "sunnati", url.host == "screen" else { return }
-    (window?.rootViewController as? ReaderController)?.show(url.lastPathComponent)
+    guard url.scheme == "sunnati" else { return }
+    if url.host == "screen" { reader?.show(url.lastPathComponent) }
+    let parts = url.pathComponents.filter { $0 != "/" }
+    if url.host == "khatma", parts.count == 2 { reader?.openPlan(parts[0], parts[1]) }
   }
+
+  func sceneWillResignActive(_ scene: UIScene) { reader?.left() }
+  func sceneDidBecomeActive(_ scene: UIScene) { reader?.returned() }
 }

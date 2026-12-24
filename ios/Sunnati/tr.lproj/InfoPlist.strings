@@ -1,2 +1,4 @@
 /* The reason given when the app asks for the reader's location */
 "NSLocationWhenInUseUsageDescription" = "Bulunduğunuz yere göre namaz vakitlerini ve kıble yönünü hesaplamak için";
+/* The reason given when the app asks to set an alarm, for the fajr */
+"NSAlarmKitUsageDescription" = "Seçtiğiniz imsak alarmı telefon sessizdeyken de çalsın diye";

@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.90.170';
+  var VERSION = '8.91.171';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -852,6 +852,7 @@
     /* the adhan's sound too, so a wrapper hears the reader's voice at every
        opening and not only once the settings are visited */
     handAdhanSoundToApp();
+    if (window.FajrAlarm) window.FajrAlarm.hand();
     /* the times are worked out from the place, so this is where the place is
        settled and the right moment to hand it over for the next opening */
     tellPlace();
@@ -7163,6 +7164,25 @@
         (read ? 'ابدأ معهم من أول المصحف' : 'ابدأ معهم') + '</button>' +
       (read ? '<button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="plan-join" data-ref="keep">' +
         'اتبع خطتهم واحتفظ بما قرأته</button>' : ''));
+    offerPlanInApp(plan);
+  }
+
+  /* An iPhone opens the link in Safari, whose own copy of the khatma is not the
+     one in the app, so the way into the app stands under the plan. The app
+     knows such a link from 8.90 on, and the way is shown once the store has it
+     (data/store.json is written the day it does). Android opens the link in the
+     app by itself. */
+  function offerPlanInApp(plan) {
+    if (bridge() || !/iPhone|iPad|iPod/.test(window.navigator.userAgent || '') || standalone()) return;
+    fetchJson('data/store.json').then(function (store) {
+      if (!store || !store.ios || olderThan(store.ios, '8.90') || !state.planOffered || !$('sheet-body')) return;
+      var way = document.createElement('a');
+      way.className = 'btn btn-ghost btn-block';
+      way.style.marginTop = '8px';
+      way.href = 'sunnati://khatma/' + plan.start + '/' + plan.days;
+      way.textContent = 'افتحها في التطبيق';
+      $('sheet-body').appendChild(way);
+    }, function () { /* the plan is joined here all the same */ });
   }
 
   function joinPlan(fresh) {
@@ -10476,10 +10496,11 @@
        belongs to. */
     /* The languages are named each in its own script and the first is the
        device's, «Device language, English», which a panel the width of a
-       small button broke over three lines: theirs is wider, grown from the
-       end of the button the row ends at. */
+       small button broke over three lines, as it broke every time of the
+       fajr's alarm: theirs is wider, grown from the end of the button the row
+       ends at. */
     var left = r.left, w = r.width;
-    if (sel.id === 'settings-lang') {
+    if (sel.id === 'settings-lang' || sel.id === 'settings-fajr-alarm') {
       w = Math.max(r.width, Math.min(240, window.innerWidth - 32));
       left = getComputedStyle(btn).direction === 'ltr' ? r.right - w : r.left;
       left = Math.max(16, Math.min(left, window.innerWidth - 16 - w));
@@ -10719,6 +10740,7 @@
     if ($('settings-page-layout')) $('settings-page-layout').value = Store.get('pageLayout') || 'flow';
     if (window.Reading) window.Reading.settings();
     if (window.Float) window.Float.settings();
+    if (window.FajrAlarm) window.FajrAlarm.settings();
     if ($('settings-listen')) $('settings-listen').value = Store.get('listenAs') || '';
     if ($('settings-clock')) $('settings-clock').value = Store.get('clock') === '24' ? '24' : '12';
     if ($('settings-wird')) $('settings-wird').value = Store.get('wirdAt') || '';
@@ -13245,7 +13267,7 @@
     kit: {
       $: $, $$: $$, esc: esc, ar: ar, icon: icon, tongue: tongue, toast: toast, buzz: buzz, bind: bind, SAID: SAID,
       count: count, daysOf: daysOf, ayat: ayat, minutesOf: minutesOf, clockText: clockText, prayerNames: PRAYER_NAMES,
-      openSheet: openSheet, closeSheet: closeSheet, confirmSheet: confirmSheet, setSwitch: setSwitch, enhance: enhanceSelects,
+      openSheet: openSheet, closeSheet: closeSheet, confirmSheet: confirmSheet, setSwitch: setSwitch, enhance: enhanceSelects, syncPickers: syncPickers,
       bridge: bridge, inIosApp: inIosApp, surahMeta: surahMeta, fetchJson: fetchJson, stopAudio: stopAudio
     }
   };

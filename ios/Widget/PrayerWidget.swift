@@ -1425,5 +1425,6 @@ struct SunnatiWidgets: WidgetBundle {
     DuaWidget()
     TasbihWidget()
     LogWidget()
+    if #available(iOSApplicationExtension 16.2, *) { SittingWidget() }
   }
 }

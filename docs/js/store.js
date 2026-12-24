@@ -99,6 +99,8 @@
        app away, and how many times it has shown how its buttons are reached */
     float: true,
     floatSeen: 0,
+    /* the iPhone's alarm of the fajr: '' for none, or minutes from the adhan */
+    fajrAlarm: '',
     jumuahNightArmed: '',
     qadaDone: {},
     afterPrayerOff: false,

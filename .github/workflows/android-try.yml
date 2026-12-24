@@ -18,8 +18,8 @@ on:
       gpu:
         description: 'من يرسم الشاشة'
         type: choice
-        options: [guest, swiftshader_indirect, swangle_indirect, auto]
-        default: guest
+        options: [swangle_indirect, guest, swiftshader_indirect, auto]
+        default: swangle_indirect
 
 permissions:
   contents: read
