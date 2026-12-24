@@ -190,20 +190,33 @@ picture('small-dhikr');
 sh('wm size reset');
 await wait(2000);
 
-/* the coming prayer on the face of the watch, in whichever of its places takes
-   it: a developer's way in, which not every image has */
+/* The coming prayer on the face of the watch: a developer's way in, which not
+   every image has. The faces that came with the watch are gone through until one
+   has an open place for it. */
 const surface = 'am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation ';
-const face = (/watch face=\[([^\]]+)\]/.exec(sh(surface + 'current-watchface 2>&1 || true')) || [])[1];
-console.log('      the face now: ' + (face || 'not told'));
-if (face) {
-  for (const [slot, type] of [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [0, 4], [1, 4]]) {
-    const said = sh(surface + "set-complication --ecn component '" + APP + '/' + APP + ".watch.NextFace' --ecn watchface '" + face + "' --ei slot " + slot + ' --ei type ' + type + ' 2>&1 || true');
-    console.log('      place ' + slot + ' kind ' + type + ': ' + said.split('\n').pop().slice(0, 160));
+const told = (cmd) => { try { return sh(cmd + ' 2>&1 || true').split('\n').pop(); } catch (e) { return e.message; } };
+const now = (/watch face=\[([^\]]+)\]/.exec(told(surface + 'current-watchface')) || [])[1];
+const faces = sh("cmd package query-services --components -a android.service.wallpaper.WallpaperService -c com.google.android.wearable.watchface.category.WATCH_FACE 2>/dev/null || true")
+  .split('\n').map((l) => l.trim()).filter((l) => /^[\w.]+\/[\w.$]+$/.test(l));
+console.log('      the face now: ' + (now || 'not told') + ', and ' + faces.length + ' more');
+let placed = '';
+for (const face of [now, ...faces.filter((f) => f !== now)].filter(Boolean).slice(0, 14)) {
+  if (placed) break;
+  if (face !== now) { const said = told(surface + "set-watchface --ecn component '" + face + "'"); if (!/result=1/.test(said)) { console.log('      ' + face + ': ' + said.slice(0, 140)); continue; } await wait(2500); }
+  for (const [slot, type] of [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4]]) {
+    const said = told(surface + "set-complication --ecn component '" + APP + '/' + APP + ".watch.NextFace' --ecn watchface '" + face + "' --ei slot " + slot + ' --ei type ' + type);
+    if (/result=1/.test(said)) { placed += (placed ? ', ' : '') + slot + ':' + type; } else if (!placed && slot === 0) console.log('      ' + face.split('.').pop() + ' ' + slot + ': ' + said.slice(0, 170));
   }
-  sh('input keyevent KEYCODE_HOME');
-  await wait(6000);
-  picture('face');
-  console.log(sh("dumpsys activity services " + APP + " | grep -E 'ServiceRecord|lastActivity' | head -6 || true"));
+  if (placed) console.log('      on ' + face + ', places ' + placed);
+}
+sh('input keyevent KEYCODE_HOME');
+await wait(7000);
+picture('face');
+if (now) say(!!placed, 'the coming prayer stands on a face');
+if (placed) {
+  /* and it was the app that was asked for it */
+  const log = sh("dumpsys activity services " + APP + " 2>/dev/null | grep -c 'NextFace' || true");
+  console.log('      asked: ' + log);
 }
 
 const fell = sh("logcat -d -b crash | grep -A 12 'Process: " + APP + "' || true");
