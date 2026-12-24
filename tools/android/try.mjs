@@ -27,10 +27,14 @@ const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : '
 const picture = (name) => { try { fs.writeFileSync(path.join(OUT, name + '.png'), adb('exec-out', 'screencap', '-p')); } catch (e) { console.log('      no picture of ' + name); } };
 setTimeout(() => { console.log('NOT   finished in twelve minutes'); picture('0-stopped'); process.exit(1); }, 12 * 60000);
 
-let socket = null, turn = 0;
+let socket = null, turn = 0, life = '';
 const waiting = new Map();
+/* The line to the page. A new language opens the page again, and with it a new
+   line; the app itself is to live through the whole trial. */
 async function connect() {
   const pid = sh('pidof ' + APP);
+  if (life && pid !== life) say(false, 'the app lived on', 'was ' + life + ', is ' + pid);
+  life = pid;
   adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
   for (let i = 0; i < 40; i++) {
     try {
@@ -39,7 +43,7 @@ async function connect() {
       if (at) {
         socket = new WebSocket(at.webSocketDebuggerUrl);
         await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; setTimeout(() => no(new Error('the page did not open its door')), 8000); });
-        socket.onclose = () => { console.log('NOT   the page is still there: its door closed after ' + Math.round((Date.now() - began) / 1000) + 's'); process.exit(1); };
+        socket.onclose = () => { socket = null; waiting.forEach((told) => told({ result: { exceptionDetails: 'the line was cut' } })); waiting.clear(); };
         socket.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
         return;
       }
@@ -48,7 +52,8 @@ async function connect() {
   }
   throw new Error('the page never answered');
 }
-function page(expression) {
+async function page(expression) {
+  if (!socket) await connect();
   return new Promise((ok, no) => {
     const id = ++turn;
     waiting.set(id, (d) => (d.result && d.result.exceptionDetails ? no(new Error(JSON.stringify(d.result.exceptionDetails).slice(0, 300))) : ok(d.result.result.value)));
