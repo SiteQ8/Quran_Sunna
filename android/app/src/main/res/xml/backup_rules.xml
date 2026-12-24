@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Everything a person records lives in the browser store, which the system
-     carries with the rest of the app data. -->
+<!-- What the phone's backup carries to the next phone, below android 12. Once
+     one thing is included nothing else is carried, so everything is named:
+     the app's own settings, and the copy of the reader's record that
+     RecordCopy keeps, since the browser store the record lives in cannot be
+     carried apart from the caches around it. -->
 <full-backup-content>
     <include domain="sharedpref" path="."/>
+    <include domain="file" path="record.json"/>
 </full-backup-content>

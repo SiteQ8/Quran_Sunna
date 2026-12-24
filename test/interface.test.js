@@ -961,7 +961,7 @@ test('restarting the khatma clears the count', () => {
 test('the reference lists all render their content', () => {
   const { win, doc } = boot();
   const checks = [
-    ['hadith', '#hadith-list .card', 20],
+    ['hadith', '#hadith-list .fold', 42],
     ['ruqyah', '#ruqyah-list .card', 9],
     ['dua', '#dua-list .card', 20],
     ['more', '#more-list [data-go]', 10]
@@ -2998,7 +2998,7 @@ test('the privacy policy the store asks for is there and says nothing is collect
 test('the hadiths run in order and each names who narrated it and where it is', () => {
   const { win } = boot();
   const list = win.HADITHS;
-  assert.strictEqual(list.length, 20);
+  assert.strictEqual(list.length, 42);
   list.forEach(function (h, i) {
     assert.strictEqual(h.n, i + 1, 'hadith ' + (i + 1) + ' carries the number ' + h.n);
     assert.ok(h.t && h.t.length > 20, 'hadith ' + h.n + ' has no text');
@@ -3009,12 +3009,62 @@ test('the hadiths run in order and each names who narrated it and where it is', 
   assert.strictEqual(texts.size, list.length, 'no hadith should appear twice');
 });
 
-test('the heading does not promise forty when it holds twenty', () => {
-  const html = fs.readFileSync(path.join(DOCS, 'index.html'), 'utf8');
-  const head = /<h1 id="hadith-title">([^<]+)<\/h1>/.exec(html);
-  assert.ok(head);
-  assert.ok(head[1].indexOf('من الأربعين') !== -1,
-    'twenty hadiths under the title الأربعون would be a claim the app cannot keep, got ' + head[1]);
+/* what is told as the Prophet's own words is set beside what it was taken from:
+   the letters must be the letters, and no word may be let fall or slipped in */
+test('every hadith is the text it was taken from, letter by letter', () => {
+  const { win } = boot();
+  const from = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'nawawi.json'), 'utf8')).h;
+  const letters = function (text) {
+    return String(text).replace(/\u200c/g, '').replace(/ﷺ/g, ' صلى الله عليه وسلم ')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/و سلم/g, 'وسلم')
+      .replace(/[^\u0621-\u064A]+/g, ' ').trim();
+  };
+  win.HADITHS.forEach(function (h) {
+    const mine = ' ' + letters(h.t) + ' ';
+    const held = from[h.n];
+    assert.ok((' ' + letters(held.b || held.e) + ' ').indexOf(mine) !== -1, 'hadith ' + h.n + ' is not the text of its source');
+    /* and it is whole: what stands before it is the chain that leads to it,
+       which the app says in a line of its own, and nothing stands after it */
+    assert.ok((' ' + letters(held.b || held.e) + ' ').endsWith(mine) || held.b, 'hadith ' + h.n + ' stops short');
+    if (h.n !== 2) assert.ok(letters(h.t).indexOf(letters(h.h)) !== -1, 'hadith ' + h.n + ' is headed by words that are not its own');
+    assert.ok(/[\u064B-\u0650]/.test(h.t) && !/[\u064B-\u0650]/.test(h.h), 'the text carries its vowels and the heading none');
+  });
+});
+
+test('the screen lists the forty two by their headings, and each opens where it stands', () => {
+  const { win, doc } = boot();
+  win.App.go('hadith');
+  assert.strictEqual(doc.getElementById('hadith-title').textContent, 'الأربعون النووية');
+  const rows = [...doc.querySelectorAll('#hadith-list .fold')];
+  assert.strictEqual(rows.length, 42);
+  assert.strictEqual(doc.querySelectorAll('#hadith-list .fold.is-open').length, 0, 'the list is its headings');
+  assert.strictEqual(rows[6].querySelector('.fold-title').textContent, 'الدين النصيحة');
+  click(win, rows[6].querySelector('.fold-head'));
+  const open = doc.querySelector('#hadith-list .fold.is-open');
+  assert.strictEqual(open.getAttribute('data-hadith'), '7');
+  assert.strictEqual(open.querySelector('.fold-head').getAttribute('aria-expanded'), 'true');
+  assert.strictEqual(open.querySelector('.naskh').textContent, win.HADITHS[6].t, 'and it is there whole');
+  assert.ok(open.querySelector('[data-picture="hadith:7"]'), 'and can be sent as a picture');
+  assert.strictEqual(doc.activeElement, open.querySelector('.fold-head'), 'the reader stays on the heading he pressed');
+  click(win, open.querySelector('.fold-head'));
+  assert.strictEqual(doc.querySelectorAll('#hadith-list .fold.is-open').length, 0);
+});
+
+test('a hadith found by a word opens on its own, and a long one is shown about the word', () => {
+  const { win, doc } = boot();
+  win.App.go('search');
+  click(win, doc.querySelector('[data-scope="hadith"]'));
+  const field = doc.getElementById('quran-search');
+  field.value = 'المخيط'; fire(win, field, 'input');
+  const hits = doc.querySelectorAll('#search-results .search-hit');
+  assert.strictEqual(hits.length, 1);
+  const words = hits[0].querySelector('.hit-text').textContent;
+  assert.ok(words.length < 420 && words.indexOf('…') !== -1, 'a page of a hadith is not laid out whole in the results, ' + words.length);
+  assert.ok(hits[0].querySelector('mark'), 'and the word is marked in it');
+  click(win, hits[0]);
+  assert.ok(doc.getElementById('v-hadith').classList.contains('is-open'));
+  const open = [...doc.querySelectorAll('#hadith-list .fold.is-open')].map((f) => f.getAttribute('data-hadith'));
+  assert.deepStrictEqual(open, ['24']);
 });
 
 /* ---------------- the arabic ---------------- */
@@ -3088,12 +3138,13 @@ test('no hadith is left cut off in the middle', () => {
 test('the hadiths carry the wording they are known by', () => {
   const { win } = boot();
   const openings = {
-    1: 'إنَّما الأعمالُ بالنِّيَّاتِ',
-    5: 'مَن أحدَثَ في أمرِنا',
-    9: 'ما نَهَيْتُكُم عنه فاجتَنِبوه',
-    13: 'لا يُؤمِنُ أحَدُكم حتَّى يُحِبَّ لأخيهِ',
-    16: 'لا تَغضَبْ',
-    20: 'إنَّ ممَّا أدرَكَ النَّاسُ'
+    1: 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
+    5: '«مَنْ أَحْدَثَ فِي أَمْرِنَا',
+    9: 'مَا نَهَيْتُكُمْ عَنْهُ فَاجْتَنِبُوهُ',
+    13: 'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ',
+    20: 'إِنَّ مِمَّا أَدْرَكَ النَّاسُ',
+    32: 'لَا ضَرَرَ وَلَا ضِرَارَ',
+    42: 'قَالَ اللهُ تَبَارَكَ وَتَعَالَى'
   };
   Object.keys(openings).forEach(function (n) {
     const h = win.HADITHS.filter(function (x) { return x.n === +n; })[0];
@@ -3106,8 +3157,9 @@ test('the hadiths carry the wording they are known by', () => {
 test('the hadith of jibril gives all three answers', () => {
   const { win } = boot();
   const h = win.HADITHS.filter(function (x) { return x.n === 2; })[0];
-  ['الإسلام', 'الإيمان', 'الإحسان', 'كأنَّك تراه'].forEach(function (needle) {
-    assert.ok(h.t.indexOf(needle) !== -1, 'it should reach ' + needle);
+  const bare = h.t.replace(/[\u064B-\u0652]/g, '');
+  ['الإسلام', 'الإيمان', 'الإحسان', 'كأنك تراه', 'الساعة', 'يعلمكم دينكم'].forEach(function (needle) {
+    assert.ok(bare.indexOf(needle) !== -1, 'it should reach ' + needle);
   });
 });
 
@@ -11477,8 +11529,8 @@ test('the reminders stand in a screen of their own, and none was dropped on the 
   const app = fs.readFileSync(path.join(DOCS, 'js', 'app.js'), 'utf8');
   assert.ok(/nav: 'reminders'/.test(app), 'a row in المزيد');
   assert.ok(set.indexOf('data-go="reminders"') !== -1, 'a pointer left in the settings');
-  assert.ok(/reminders: function \(\) \{ renderSettings\(\); renderNextFast\(\); \}/.test(app),
-    'the screen draws itself when opened');
+  assert.ok(/reminders: function \(\) \{ renderSettings\(\); renderNextFast\(\);[^}]*window\.Own\.render\(\);? \}/.test(app),
+    'the screen draws itself when opened, and what the reader wrote with it');
   /* the voice preview moved with them, so leaving must silence it */
   assert.ok(app.indexOf("state.view === 'reminders'") !== -1,
     'the preview is silenced on the way out of the new screen too');

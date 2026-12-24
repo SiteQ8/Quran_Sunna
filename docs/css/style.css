@@ -678,10 +678,12 @@ button.window { cursor: pointer; font: inherit; background: none; border: 1px so
 .window.mark-jamaah, .window.mark-ontime { border-color: var(--accent-solid); }
 .window.mark-late { border-color: var(--gold); }
 .window.mark-missed { border-color: var(--danger, #b3261e); opacity: .8; }
+.window.mark-excused { border-color: var(--ink-3); }
 .window-mark { position: absolute; top: -6px; inset-inline-start: -6px; width: 18px; height: 18px; border-radius: 50%;
   display: grid; place-items: center; background: var(--accent-solid); color: var(--on-accent); }
 .window.mark-late .window-mark { background: var(--gold); }
 .window.mark-missed .window-mark { background: var(--danger, #b3261e); }
+.window.mark-excused .window-mark { background: var(--ink-3); color: var(--raised); }
 .window-mark .icon { width: 12px; height: 12px; stroke-width: 2.4; }
 
 .mark-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -720,10 +722,16 @@ button.window { cursor: pointer; font: inherit; background: none; border: 1px so
    themes and the best and the worst of a month read alike, and the legend
    wears the same ring. */
 .pg.missed { background: transparent; box-shadow: inset 0 0 0 2px var(--danger, #b3261e); }
+/* and a prayer of excuse, which is neither kept nor missed, is a thin line in
+   the middle of its cell */
+.pg.excused { background: linear-gradient(var(--ink-3), var(--ink-3)) center / 60% 2px no-repeat, var(--sunken); }
+#legend-excused:not([hidden]) { display: inline-flex; gap: 10px; align-items: center; }
 .pg-row.is-today .pg-day { color: var(--accent-ink); font-weight: 700; }
 .pg-row.is-today .pg { outline: 1px solid var(--accent-solid); outline-offset: 1px; }
 .prayer-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: var(--s3); }
 .prayer-legend .pg { width: 14px; display: inline-block; }
+.excuse-past { margin: var(--s3) 0 var(--s2); }
+.excuse-range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: var(--s3); }
 
 #reader-save.is-kept { color: var(--accent-ink); border-color: var(--accent-solid); }
 /* on a narrow phone the bar has room for the icon alone; the state shows by
@@ -1659,6 +1667,10 @@ html:not([lang='ar']) .meter-head { flex-wrap: wrap; column-gap: var(--s3); row-
 .stage-num .icon { width: 17px; height: 17px; }
 .stage-num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
   background: var(--accent-wash); color: var(--accent-ink); font-size: .82rem; font-weight: 700; }
+/* the forty of an-Nawawi: a heading keeps to two lines, since a translator's
+   can be the hadith itself, and the vowels over its first line clear the head */
+.hadith .fold-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hadith .fold-body { padding-top: var(--s2); }
 .fold-head .fold-note { display: block; font-size: var(--step--1); font-weight: 400; color: var(--ink-3); margin-top: 2px; }
 
 /* the reference lines of the umrah: a line of prose beside its mark */
@@ -1858,7 +1870,12 @@ html.is-scrolled .reader-bar::before { display: block; }
   font-family: var(--naskh); font-size: var(--step-3); font-weight: 700; line-height: 1.45;
   display: block; max-width: 78%; margin: 0 auto; text-wrap: balance; pointer-events: none;
 }
+.counter-phrase.is-long { font-size: var(--step-1); line-height: 1.5; }
+.counter-phrase.is-longest { font-size: var(--step--1); line-height: 1.5; max-width: 82%; }
 .counter-btn:active { transform: scale(.93); }
+/* the last phrase, alone in its row before the button that adds one */
+#tasbih-phrases .chip:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+#tasbih-phrases .chip-wide { gap: 8px; border-style: dashed; color: var(--accent-ink); }
 /* and a press that lands fast and repeatedly must not select the word on the
    button or raise the copy bubble over it */
 /* An app, not a page: a long press on a date or a heading must not raise the
@@ -2097,6 +2114,13 @@ html.touring .banner { visibility: hidden; }
 }
 .setting > span:first-child { grid-column: 1; grid-row: 1; }
 .setting > .switch { grid-column: 2; grid-row: 1; align-self: center; flex: none; }
+/* a reminder the reader wrote: its words open it, and its switch is beside */
+.setting > .own-words { grid-column: 1; grid-row: 1; text-align: start; min-height: 44px; }
+.own-words .setting-label, .own-words .setting-note { display: block; }
+/* a row whose words are its name alone stands level with the list beside it */
+.setting > .setting-label:first-child { align-self: center; }
+.own-days-head { margin: var(--s3) 0 var(--s2); }
+.own-add { margin-top: var(--s3); }
 /* everything else takes the line beneath, ranged to the end */
 /* The controls sit under the words and start where the words start, at the
    reading edge, rather than being pushed to the far side of the row where
@@ -2197,6 +2221,9 @@ html:not([lang='ar']) .setting.is-stacked > .picker,
 html:not([lang='ar']) .setting.is-stacked > .select { grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: none; }
 
 .picker-veil { position: fixed; inset: 0; z-index: 60; }
+/* a list opened from a sheet stands over the sheet */
+.sheet.is-open ~ .picker-veil { z-index: 158; }
+.sheet.is-open ~ .picker-panel { z-index: 160; }
 .picker-panel {
   position: fixed; z-index: 61; overflow-y: auto; padding: var(--s2);
   background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-md);

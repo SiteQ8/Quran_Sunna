@@ -449,6 +449,15 @@ public final class Bridge {
         }
     }
 
+    /** A copy of the reader's record for the phone's backup to carry to the
+     *  next phone, or an empty one when the reader has deleted it all. */
+    @JavascriptInterface
+    public boolean keepRecord(String json) { return RecordCopy.keep(host, json); }
+
+    /** The copy, for a page that opens with nothing recorded. */
+    @JavascriptInterface
+    public String keptRecord() { return RecordCopy.read(host); }
+
     /** Opens whatever map the phone keeps, at the reader's own place, looking
      *  for mosques. The app carries no map and asks for no key. */
     @JavascriptInterface

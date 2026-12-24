@@ -99,6 +99,11 @@
     afterPrayerShown: '',
     fastOwed: 0,
     fastDone: 0,
+    /* days of excuse, a woman's menses or the days after a birth: the moment
+       the running one began, { from: ms }, or null, and whether the reader
+       has ever used them, so that no one else is shown a mark for them */
+    excuse: null,
+    excuseUsed: false,
     adhanVoice: 'none',
     /* the whole adhan, or its opening takbir alone: «الله أكبر الله أكبر» */
     adhanLength: 'full',
@@ -152,6 +157,12 @@
        was counted on, so a reload or the phone closing the app does not lose
        a count halfway to its hundred */
     tasbihNow: null,
+    /* what the reader wrote himself: reminders, each { id, t: the words, p: a
+       prayer or 'hour', m: minutes from its adhan, at: 'HH:MM', d: the days of
+       the week or none for every day, s: its sound, on }, and adhkar for the
+       tasbih, each { t, n: how many } */
+    ownReminds: [],
+    ownDhikr: [],
     /* the reminders a browser has already raised, by their key and minute,
        so a reload never raises the same one twice */
     reminded: {}
@@ -195,10 +206,17 @@
     } catch (e) { return fallback; }
   }
 
+  /* how many times the record was written since the page opened, so the copy
+     the android app keeps of it is made again only when there is something
+     new in it */
+  var written = 0;
+
   function writeJSON(key, value) {
-    try { store().setItem(key, JSON.stringify(value)); return true; }
+    try { store().setItem(key, JSON.stringify(value)); written++; return true; }
     catch (e) { return false; }
   }
+
+  function writes() { return written; }
 
   function keys() {
     var out = [];
@@ -345,9 +363,11 @@
   }
 
   /* The five prayers of a day, each marked how it was prayed: in congregation,
-     on time, made up later, or not yet. A blank means nothing was said. */
+     on time, made up later, or not yet. A blank means nothing was said. And
+     one more, for a woman in her menses or after a birth: the prayer was not
+     hers to pray, so it is neither missed nor owed. */
   var PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  var PRAYER_STATES = ['jamaah', 'ontime', 'late', 'missed'];
+  var PRAYER_STATES = ['jamaah', 'ontime', 'late', 'missed', 'excused'];
 
   function setPrayer(key, state, date) {
     if (PRAYER_KEYS.indexOf(key) === -1) return;
@@ -408,15 +428,16 @@
 
   function prayerStats(days, from) {
     var end = from ? new Date(from.getTime()) : new Date();
-    var out = { days: days, prayed: 0, inTime: 0, jamaah: 0, late: 0, missed: 0, full: 0, streak: 0 };
+    var out = { days: days, prayed: 0, inTime: 0, jamaah: 0, late: 0, missed: 0, excused: 0, full: 0, streak: 0 };
     var streakAlive = true;
     for (var i = 0; i < days; i++) {
       var d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - i);
       var rec = prayersOf(d);
-      var inTimeToday = 0;
+      var inTimeToday = 0, excusedToday = 0;
       PRAYER_KEYS.forEach(function (k) {
         var st = rec[k];
         if (!st) return;
+        if (st === 'excused') { out.excused++; excusedToday++; return; }
         if (st === 'missed') { out.missed++; return; }
         out.prayed++;
         if (st === 'late') { out.late++; return; }
@@ -426,10 +447,13 @@
       if (inTimeToday === 5) out.full++;
       /* the run counts whole days with all five in time; today may still be
          under way, so it joins the run only when full and breaks it only if a
-         prayer today was already late or missed */
+         prayer today was already late or missed. A prayer of excuse was not
+         owed, so a day is full when the rest of it was in time, and a day of
+         nothing but excuse is stepped over: it adds nothing and breaks
+         nothing. */
       if (streakAlive) {
         var spoiled = PRAYER_KEYS.some(function (k) { return rec[k] === 'late' || rec[k] === 'missed'; });
-        if (inTimeToday === 5) out.streak++;
+        if (inTimeToday + excusedToday === 5) { if (inTimeToday) out.streak++; }
         else if (spoiled || i > 0) streakAlive = false;
       }
     }
@@ -681,7 +705,7 @@
     var count = 0;
     for (var k in parsed.data) {
       if (k.indexOf(PREFIX) !== 0) continue;
-      try { store().setItem(k, parsed.data[k]); count++; } catch (e) { /* skip */ }
+      try { store().setItem(k, parsed.data[k]); count++; written++; } catch (e) { /* skip */ }
     }
     cache = null;
     return { ok: true, count: count };
@@ -689,7 +713,7 @@
 
   function clearAll() {
     var removed = 0;
-    keys().forEach(function (k) { try { store().removeItem(k); removed++; } catch (e) { /* skip */ } });
+    keys().forEach(function (k) { try { store().removeItem(k); removed++; written++; } catch (e) { /* skip */ } });
     cache = null;
     return removed;
   }
@@ -750,7 +774,8 @@
     importAll: importAll,
     clearAll: clearAll,
     readJSON: readJSON,
-    writeJSON: writeJSON
+    writeJSON: writeJSON,
+    writes: writes
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

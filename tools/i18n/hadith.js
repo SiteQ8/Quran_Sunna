@@ -3,11 +3,11 @@
    encyclopedia of translated prophetic hadiths), which publishes each hadith
    with its translation into many languages, its grade and its source.
 
-   The app's own collection, the forty of an-Nawawi it carries (HADITHS in
-   docs/data/content.js), is found in HadeethEnc by its Arabic, and each one
-   it holds is written, in every language HadeethEnc has it in, into
-   docs/data/meanings/hadith-<lang>.json, keyed by the hadith's number in the
-   app. The text is kept as published, with the id it is read by there.
+   The forty two of an-Nawawi the app carries (HADITHS in docs/data/content.js)
+   are named below by their HadeethEnc id, and each is written, in every
+   language HadeethEnc has it in, into docs/data/meanings/hadith-<lang>.json,
+   keyed by its number: n, the title it is listed by, t, its text, r, who
+   recorded it, and g, its grade, all as published, with that id.
 
    A hadith the interface quotes in a line of its own, «مَن دلّ على خيرٍ فله
    مثلُ أجرِ فاعله» beside the button that shares the app, is kept under q by
@@ -21,12 +21,27 @@
 
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'docs', 'data', 'meanings');
 const LANGS = ['en', 'ur', 'id', 'tr', 'fr', 'bn', 'fa', 'ms', 'ru', 'ha'];
 const API = 'https://hadeethenc.com/api/v1/';
+
+/* The forty two of an-Nawawi, by their number in his book, and their HadeethEnc
+   id. They were found by their opening words at first, and the fifteenth,
+   «من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت», was taken for another
+   that opens the same way, on the rights of a guest, so a reader of another
+   language read the wrong hadith under it. Each is named here now, and was read
+   beside the Arabic it stands under. */
+const IDS = {
+  1: '66511', 2: '4563', 3: '66512', 4: '66513', 5: '66514', 6: '4314',
+  7: '66516', 8: '4211', 9: '66517', 10: '66518', 11: '66519', 12: '65255',
+  13: '66520', 14: '4714', 15: '5437', 16: '4709', 17: '66521', 18: '4302',
+  19: '66522', 20: '66523', 21: '66524', 22: '66525', 23: '66526', 24: '4810',
+  25: '4558', 26: '66527', 27: '66540', 28: '66529', 29: '66530', 30: '66510',
+  31: '4307', 32: '66531', 33: '66532', 34: '65001', 35: '4706', 36: '4801',
+  37: '66533', 38: '66534', 39: '4216', 40: '4704', 41: '66535', 42: '5456'
+};
 
 /* the quoted hadiths, by the name the page gives them, and their HadeethEnc id */
 const QUOTED = {
@@ -46,6 +61,17 @@ function dashes(text) {
   return String(text).replace(/[\u2013\u2014]/g, '-');
 }
 
+/* The Malay narrations are published with the honorific of a companion in
+   Arabic in the middle of a Malay sentence; it is written there as the rest of
+   the Malay text writes it. */
+const HONORIFICS = [['رضي الله عنهما', 'radhiallahu ‘anhuma'], ['رضي الله عنهم', 'radhiallahu ‘anhum'],
+  ['رضي الله عنها', 'radhiallahu ‘anha'], ['رضي الله عنه', 'radhiallahu ‘anhu']];
+function tidied(text, lang) {
+  let out = dashes(String(text || '').trim());
+  if (lang === 'ms') HONORIFICS.forEach((h) => { out = out.split(h[0]).join(h[1]); });
+  return out;
+}
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function json(url) {
   for (let tries = 0; tries < 5; tries++) {
@@ -56,14 +82,6 @@ async function json(url) {
     await wait(1500 * (tries + 1));
   }
   throw new Error('could not read ' + url);
-}
-
-/* letters alone, so a text with its vowels and one without are the same */
-function bare(text) {
-  return String(text || '')
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06EDـ]/g, '')
-    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
-    .replace(/[^\u0621-\u064A]+/g, ' ').trim();
 }
 
 /* The Prophet's words in a translated report are its last quotation: from
@@ -111,14 +129,14 @@ if (process.argv[2] === '--quoted') {
   return;
 }
 
-/* the files already written, with the dashes as this tool now writes them */
+/* the files already written, as this tool now writes them */
 if (process.argv[2] === '--tidy') {
   LANGS.forEach(function (lang) {
     const file = path.join(OUT, 'hadith-' + lang + '.json');
     if (!fs.existsSync(file)) return;
     const out = JSON.parse(fs.readFileSync(file, 'utf8'));
     Object.keys(out.h).forEach(function (n) {
-      ['t', 'r', 'g'].forEach(function (k) { out.h[n][k] = dashes(out.h[n][k]); });
+      ['n', 't', 'r', 'g'].forEach(function (k) { out.h[n][k] = tidied(out.h[n][k], lang); });
     });
     fs.writeFileSync(file, JSON.stringify(out));
   });
@@ -126,52 +144,15 @@ if (process.argv[2] === '--tidy') {
 }
 
 (async function main() {
-  const box = vm.createContext({});
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', 'data', 'content.js'), 'utf8'), box);
-  const mine = vm.runInContext('HADITHS', box);
-
-  /* every hadith HadeethEnc holds, by its Arabic title, which is the hadith's
-     own opening words */
-  const roots = await json(API + 'categories/roots/?language=ar');
-  const all = new Map();
-  for (const root of roots) {
-    for (let page = 1; page < 200; page++) {
-      const got = await json(API + 'hadeeths/list/?language=ar&category_id=' + root.id + '&page=' + page + '&per_page=100');
-      (got.data || []).forEach(function (h) { all.set(h.id, bare(h.title)); });
-      if (!got.meta || +got.meta.current_page >= +got.meta.last_page) break;
-      await wait(100);
-    }
-  }
-  console.error(all.size + ' hadiths on HadeethEnc');
-
-  /* one of ours is found when the opening words of one side begin the other */
-  const found = {};
-  mine.forEach(function (h) {
-    const text = bare(h.t);
-    let best = null;
-    all.forEach(function (title, id) {
-      if (title.length < 12) return;
-      const a = text.slice(0, 60), b = title.slice(0, 60);
-      if (text.indexOf(b) === 0 || title.indexOf(a) === 0 || text.indexOf(title.slice(0, 40)) !== -1) {
-        if (!best || title.length > best.len) best = { id: id, len: title.length };
-      }
-    });
-    if (best) found[h.n] = best.id;
-  });
-  /* three whose opening HadeethEnc words differently, found by hand there:
-     «دعوني ما تركتكم», «أوصني، قال: لا تغضب» and «يا غلام، إني أعلمك كلمات» */
-  Object.assign(found, { 9: '66517', 16: '4709', 19: '66522' });
-  console.error(Object.keys(found).length + ' of ' + mine.length + ' found: ' + JSON.stringify(found));
-
   for (const lang of LANGS) {
     const out = { lang: lang, source: 'HadeethEnc.com', url: 'https://hadeethenc.com', h: {} };
-    for (const n of Object.keys(found)) {
-      const id = found[n];
+    for (const n of Object.keys(IDS)) {
+      const id = IDS[n];
       const one = await json(API + 'hadeeths/one/?language=ar&id=' + id);
       if ((one.translations || []).indexOf(lang) === -1) continue;
       const tr = await json(API + 'hadeeths/one/?language=' + lang + '&id=' + id);
       if (!tr.hadeeth) continue;
-      out.h[n] = { id: id, t: dashes(String(tr.hadeeth).trim()), r: dashes(String(tr.attribution || '').trim()), g: dashes(String(tr.grade || '').trim()) };
+      out.h[n] = { id: id, n: tidied(tr.title, lang), t: tidied(tr.hadeeth, lang), r: tidied(tr.attribution, lang), g: tidied(tr.grade, lang) };
       await wait(80);
     }
     fs.writeFileSync(path.join(OUT, 'hadith-' + lang + '.json'), JSON.stringify(out));

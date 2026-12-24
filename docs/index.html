@@ -520,10 +520,34 @@
     <div class="card-head"><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>آخر ثلاثين يوماً</h2></div>
     <div class="prayer-stats" id="prayers-stats"></div>
     <div class="prayer-grid" id="prayers-grid" role="table" aria-label="الصلوات في آخر ثلاثين يوماً"></div>
-    <p class="setting-note prayer-legend"><span class="pg jamaah"></span> جماعة <span class="pg ontime"></span> في الوقت <span class="pg late"></span> قضاء <span class="pg missed"></span> فاتت</p>
+    <p class="setting-note prayer-legend"><span class="pg jamaah"></span> جماعة <span class="pg ontime"></span> في الوقت <span class="pg late"></span> قضاء <span class="pg missed"></span> فاتت <span id="legend-excused" hidden><span class="pg excused"></span> بعذر</span></p>
     <label class="convert-field" style="margin-top:12px"><span class="setting-label">عدّل يوماً مضى</span>
       <input class="field" id="prayers-day" type="date" aria-label="اختر يوماً لتعديل صلواته"></label>
   </div>
+  <section class="fold" data-fold="excuse">
+    <button class="fold-head" aria-expanded="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+      <span class="fold-title">أيام العذر<span class="fold-note">للحائض والنفساء</span></span>
+      <span class="fold-tally" id="excuse-tally"></span>
+      <svg class="icon fold-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </button>
+    <div class="fold-body">
+      <p class="setting-note">لا قضاء للصلاة في هذه الأيام، ويقضى صيام رمضان، كما في حديث عائشة رضي الله عنها عند مسلم، فلا يعد التطبيق هذه الصلوات فائتة ولا يقطع بها تتابعك، ويضيف ما أفطرته من رمضان إلى القضاء</p>
+      <div class="setting"><span><span class="setting-label">العذر قائم الآن</span><br><span class="setting-note" id="excuse-note"></span></span>
+        <button class="switch" id="excuse-now" role="switch" aria-checked="false" aria-label="العذر قائم الآن"></button></div>
+      <h3 class="setting-label excuse-past">أيام مضت</h3>
+      <div class="excuse-range">
+        <label class="convert-field"><span class="setting-label">من يوم</span>
+          <input class="field" id="excuse-from" type="date" aria-label="أول يوم من أيام العذر"></label>
+        <label class="convert-field"><span class="setting-label">إلى يوم</span>
+          <input class="field" id="excuse-to" type="date" aria-label="آخر يوم من أيام العذر"></label>
+      </div>
+      <div class="mark-choices">
+        <button class="btn btn-ghost" data-act="excuse-days" data-ref="on">سجليها أيام عذر</button>
+        <button class="btn btn-ghost" data-act="excuse-days" data-ref="off">أزيلي العلامة</button>
+      </div>
+    </div>
+  </section>
 </section>
 
 <section class="view" id="v-page" aria-labelledby="page-title" dir="rtl">
@@ -577,6 +601,8 @@
   <div class="card">
     <div class="setting"><span class="setting-label">مدة الختمة</span></div>
     <div class="chip-grid" id="khatma-days" style="--cols:3;margin:10px 0"></div>
+    <label class="convert-field" style="margin-bottom:10px"><span class="setting-label">يوم البدء</span>
+      <input class="field" id="khatma-start" type="date" aria-label="يوم بدء الختمة"></label>
     <p class="setting-note" id="khatma-rate"></p>
   </div>
   <div class="card" id="khatma-state"></div>
@@ -874,7 +900,7 @@
 
 <!-- ══════════ الأحاديث ══════════ -->
 <section class="view" id="v-hadith" aria-labelledby="hadith-title">
-  <div class="view-head"><h1 id="hadith-title">من الأربعين النووية</h1><p>عشرون حديثاً جامعاً لأصول الدين</p></div>
+  <div class="view-head"><h1 id="hadith-title">الأربعون النووية</h1><p>اثنان وأربعون حديثا جمعها الإمام النووي في أصول الدين</p></div>
   <div id="hadith-list"></div>
 </section>
 
@@ -1176,6 +1202,10 @@
         <button class="btn btn-ghost btn-icon try-sound" data-try="sleepKursi" aria-label="اسمع الصوت"><svg class="icon ic-play" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg></button>
       </span><button class="switch" id="settings-sleepKursi" role="switch" aria-checked="false" aria-label="آية الكرسي قبل النوم"></button></div>
   </div>
+  <div class="card" id="own-card">
+    <div class="card-head"><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg>تذكيراتك</h2></div>
+    <div id="own-reminds"></div>
+  </div>
   <div class="card">
     <div class="card-head"><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>السنن والمواسم</h2></div>
     <div class="next-fast" id="fast-next"></div>
@@ -1413,6 +1443,7 @@
 <script src="js/mushaf.js"></script>
 <script src="js/verse-video.js"></script>
 <script src="js/app.js"></script>
+<script src="js/own.js"></script>
 <script src="js/notice.js"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.87.167';
+  var VERSION = '8.88.168';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -82,6 +82,8 @@
     /* none until a page is turned to: the page view opens where it was left */
     page: null,
     hisn: 27,
+    /* the hadiths the reader has open, by their number */
+    hadithOpen: {},
     dailyAyah: null
   };
 
@@ -702,6 +704,11 @@
       return { name: 'reader', surah: Math.max(1, Math.min(114, parseInt(parts[1], 10) || 1)) };
     }
     if (name === 'azkar' && parts[1]) return { name: 'azkar-list', azkar: parts[1] };
+    /* a khatma sent by link: the day it begins and its number of days */
+    if (name === 'khatma' && parts[1]) {
+      var plan = readPlan(parts[1], parts[2]);
+      return plan ? { name: 'khatma', plan: plan } : { name: 'khatma' };
+    }
     if (name === 'hisn' && parts[1]) {
       var chapter = parseInt(parts[1], 10);
       var known = typeof HISN !== 'undefined' && HISN.some(function (c) { return c.id === chapter; });
@@ -770,6 +777,7 @@
     if (route.azkar && AZKAR_DB[route.azkar]) state.azkarKey = route.azkar;
     if (route.hisn) state.hisn = route.hisn;
     go(route.name, true);
+    if (route.plan) offerPlan(route.plan);
   }
 
   /* ---------------- place and prayer times ---------------- */
@@ -1739,6 +1747,13 @@
       dot.setAttribute('cy', (140 - 100 * Math.sin(angle)).toFixed(2));
     }
 
+    /* a prayer that has just come in, in the days of excuse, is marked so */
+    var cameIn = Store.dayKey() + (c.prev ? c.prev.key : '');
+    if (state.excuseSwept !== cameIn) {
+      state.excuseSwept = cameIn;
+      if (sweepExcuse() && state.view === 'prayers') renderPrayers();
+    }
+
     renderWindows(c);
     renderSky();
     skyviewText();
@@ -1826,7 +1841,7 @@
         (prayer && came ? ' data-mark-prayer="' + m.key + '"' : '') + '>' +
         '<div class="window-name" aria-hidden="true">' + esc(m.ar) + '</div>' +
         '<div class="window-time" aria-hidden="true">' + clockMarkup(m.at) + '</div>' +
-        (state ? '<div class="window-mark" aria-hidden="true">' + icon(state === 'missed' ? 'close' : 'check') + '</div>' : '') +
+        (state ? '<div class="window-mark" aria-hidden="true">' + icon(PRAYER_STATE_ICONS[state] || 'check') + '</div>' : '') +
         '</' + tag + '>';
     }).join('');
     host.innerHTML = html;
@@ -2019,8 +2034,15 @@
 
   /* ---------------- the five prayers, marked ---------------- */
 
-  var PRAYER_STATE_NAMES = { jamaah: 'في جماعة', ontime: 'في الوقت', late: 'قضاء', missed: 'فاتت' };
+  var PRAYER_STATE_NAMES = { jamaah: 'في جماعة', ontime: 'في الوقت', late: 'قضاء', missed: 'فاتت', excused: 'بعذر' };
+  var PRAYER_STATE_ICONS = { missed: 'close', excused: 'minus' };
   var PRAYER_ORDER = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+  /* the marks a prayer can be given: the four, and the excuse for a reader
+     who has used it, so no one else is offered it */
+  function prayerChoices() {
+    return ['jamaah', 'ontime', 'late', 'missed'].concat(Store.get('excuseUsed') ? ['excused'] : []);
+  }
 
   function markPrayerSheet(key, date) {
     var when = date || new Date();
@@ -2030,13 +2052,127 @@
     var stamp = when.getFullYear() + '-' + pad(when.getMonth() + 1) + '-' + pad(when.getDate());
     openSheet('صلاة ' + name + '، ' + dayLabel,
       '<div class="mark-choices">' +
-      ['jamaah', 'ontime', 'late', 'missed'].map(function (st) {
+      prayerChoices().map(function (st) {
         return '<button class="btn ' + (current === st ? 'btn-primary' : 'btn-ghost') + '" data-act="prayer-mark" data-ref="' + key + ':' + st + ':' + stamp + '">' +
-          icon(st === 'missed' ? 'close' : 'check') + esc(PRAYER_STATE_NAMES[st]) + '</button>';
+          icon(PRAYER_STATE_ICONS[st] || 'check') + esc(PRAYER_STATE_NAMES[st]) + '</button>';
       }).join('') +
       (current ? '<button class="btn btn-ghost" data-act="prayer-mark" data-ref="' + key + '::' + stamp + '">امسح العلامة</button>' : '') +
       '</div>' +
-      '<p class="setting-note" style="margin-top:12px">في جماعة وفي الوقت تُحسبان في وقتها، والقضاء ما صُلّي بعد خروج الوقت</p>');
+      '<p class="setting-note" style="margin-top:12px">في جماعة وفي الوقت تُحسبان في وقتها، والقضاء ما صُلّي بعد خروج الوقت</p>' +
+      /* a running excuse is ended from the strip of the home screen too */
+      (excuseRunning() ? '<button class="btn btn-ghost btn-block" data-act="excuse-end" style="margin-top:12px">انتهى العذر</button>' : ''));
+  }
+
+  /* ---------------- days of excuse ---------------- */
+
+  /* A woman in her menses, or in the days after a birth, does not pray and
+     makes none of it up, and does not fast and makes the fasts of ramadan up.
+     The app knew only prayed and missed, so a week of it was a week of missed
+     prayers, thirty five of them owed. While an excuse runs, every prayer
+     whose time comes in is marked with it by itself, and every day of ramadan
+     it touches between the dawn and the sunset is a day owed. A prayer whose
+     time had already come when it began is left for her to mark, and so is the
+     one whose time it ended in: whether those are owed is for her to judge. */
+  function excuseRunning() {
+    var e = Store.get('excuse');
+    return e && +e.from ? e : null;
+  }
+
+  function momentOf(date, minutes) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, minutes, 0, 0).getTime();
+  }
+
+  function sweepExcuse(until) {
+    var e = excuseRunning();
+    if (!e) return false;
+    var end = until || Date.now();
+    var began = new Date(+e.from);
+    var changed = false;
+    for (var n = 0; n < 60; n++) {
+      var day = new Date(began.getFullYear(), began.getMonth(), began.getDate() + n);
+      if (day.getTime() > end) break;
+      var t = computeTimes(day);
+      var marks = Store.prayersOf(day);
+      PRAYER_ORDER.forEach(function (k) {
+        if (typeof t[k] !== 'number' || !isFinite(t[k]) || marks[k]) return;
+        var at = momentOf(day, t[k]);
+        if (at > +e.from && at <= end) { Store.setPrayer(k, 'excused', day); changed = true; }
+      });
+      if (Hijri.toHijri(day, Store.get('hijriAdjust')).m === 9 && ramadanFastOf(day) !== 2 &&
+          +e.from < momentOf(day, t.maghrib) && end > momentOf(day, t.fajr)) {
+        setRamadanFast(day, 2, true);
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function setExcuse(on) {
+    if (on) {
+      Store.setMany({ excuse: { from: Date.now() }, excuseUsed: true });
+      sweepExcuse();
+      toast('بدأ العذر، فأوقفيه حين ينتهي');
+    } else {
+      sweepExcuse();
+      Store.set('excuse', null);
+      toast('انتهى العذر');
+    }
+    buzz(10);
+    afterExcuse();
+  }
+
+  /* the reminders of what she is excused from come and go with it */
+  function afterExcuse() {
+    handRemindersToApp();
+    handQiyamToApp();
+    renderHome();
+    if (RENDERERS[state.view] && state.view !== 'home') RENDERERS[state.view]();
+  }
+
+  /* days gone by, all five prayers of each: what she prayed stays as she
+     marked it, and what stood as missed was not hers to miss */
+  function markExcuseDays(on) {
+    var from = $('excuse-from').value, to = $('excuse-to').value;
+    if (!from || !to) { toast('اختاري أول يوم وآخر يوم'); return; }
+    if (from > to) { var swap = from; from = to; to = swap; }
+    var first = dateOfStamp(from), days = 0, owed = 0;
+    var now = Date.now();
+    for (var n = 0; n < 60; n++) {
+      var day = new Date(first.getFullYear(), first.getMonth(), first.getDate() + n);
+      if (Store.dayKey(day) > to || day.getTime() > now) break;
+      var t = computeTimes(day);
+      var marks = Store.prayersOf(day);
+      PRAYER_ORDER.forEach(function (k) {
+        if (on && (!marks[k] || marks[k] === 'missed') && momentOf(day, t[k]) <= now) Store.setPrayer(k, 'excused', day);
+        if (!on && marks[k] === 'excused') Store.setPrayer(k, null, day);
+      });
+      if (Hijri.toHijri(day, Store.get('hijriAdjust')).m === 9 && momentOf(day, t.fajr) <= now) {
+        var was = ramadanFastOf(day);
+        if (on && was !== 2) { setRamadanFast(day, 2, true); owed++; }
+        if (!on && was === 2) { setRamadanFast(day, 0, true); owed++; }
+      }
+      days++;
+    }
+    if (!days) { toast('اختاري من الأيام الماضية'); return; }
+    if (on) Store.set('excuseUsed', true);
+    buzz(10);
+    afterExcuse();
+    if (on) toast('سجلت العذر في ' + daysOf(days, true) + (owed ? '، وأضيف إلى القضاء ' + daysOf(owed) : ''));
+    else toast('أزيلت العلامة عن ' + daysOf(days, true) + (owed ? '، ونقص من القضاء ' + daysOf(owed) : ''));
+  }
+
+  function renderExcuse() {
+    var on = excuseRunning();
+    if ($('legend-excused')) $('legend-excused').hidden = !Store.get('excuseUsed');
+    if ($('excuse-tally')) $('excuse-tally').textContent = on ? 'قائم' : '';
+    setSwitch($('excuse-now'), !!on);
+    if ($('excuse-note')) {
+      $('excuse-note').textContent = on
+        ? 'منذ ' + whenItFalls(new Date(+on.from)) + '، وكل صلاة يدخل وقتها تسجل بعذر حتى توقفيه'
+        : 'شغليه حين يبدأ وأوقفيه حين ينتهي، وكل صلاة يدخل وقتها بينهما تسجل بعذر';
+    }
+    var today = Store.dayKey();
+    ['excuse-from', 'excuse-to'].forEach(function (id) { if ($(id)) $(id).max = today; });
   }
 
   /* A day gone by: the five prayers of that day, each with its own choice,
@@ -2050,7 +2186,7 @@
         return '<div class="setting" data-tr="prayer"><span class="setting-label">' + esc(prayerName(k, date)) + '</span>' +
           '<select class="select" data-day-prayer="' + k + '" data-date="' + stamp + '" aria-label="' + esc(prayerName(k, date)) + '">' +
           '<option value=""' + (!rec[k] ? ' selected' : '') + '>بلا علامة</option>' +
-          ['jamaah', 'ontime', 'late', 'missed'].map(function (st) {
+          prayerChoices().map(function (st) {
             return '<option value="' + st + '"' + (rec[k] === st ? ' selected' : '') + '>' + esc(PRAYER_STATE_NAMES[st]) + '</option>';
           }).join('') + '</select></div>';
       }).join(''));
@@ -2072,7 +2208,7 @@
       var came = m ? m.at <= c.now : true;
       var st = marks[k] || '';
       return '<button class="row prayer-row' + (st ? ' mark-' + st : '') + '"' + (came ? ' data-mark-prayer="' + k + '"' : ' disabled') + '>' +
-        '<span class="row-mark">' + icon(st ? (st === 'missed' ? 'close' : 'check') : 'clock') + '</span>' +
+        '<span class="row-mark">' + icon(st ? (PRAYER_STATE_ICONS[st] || 'check') : 'clock') + '</span>' +
         '<span class="row-body"><span class="row-title">' + esc(prayerName(k, now)) + '</span>' +
         '<span class="row-note">' + (m ? clockText(m.at) : '') + (st ? '، ' + esc(PRAYER_STATE_NAMES[st]) : (came ? '، لم تُعلَّم بعد' : '، لم يدخل وقتها')) + '</span></span></button>';
     }).join('');
@@ -2105,6 +2241,7 @@
       }
       grid.innerHTML = rows;
     }
+    renderExcuse();
   }
 
   /* The month in one sentence. Few prayers are told in words, a percentage
@@ -3376,6 +3513,7 @@
     fitrZakat: 'ramadan',
     preAdhan: 'home',
     iqama: 'home',
+    own: 'reminders',
     /* the widgets that open a screen; the ayah, the khatma and the adhkar
        open their own page, by openFromWidget */
     widgetPrayer: 'home',
@@ -5982,8 +6120,7 @@
     if (!Mushaf.ready() || !Store.get('khatmaStart')) return null;
     var plan = Mushaf.khatmaPlan(Store.get('khatmaDays'));
     if (!plan || !plan.length) return null;
-    var elapsed = Math.floor((day - new Date(Store.get('khatmaStart'))) / 86400000);
-    var portion = plan[elapsed];
+    var portion = plan[khatmaDay(day)];
     return portion || null;
   }
 
@@ -6115,6 +6252,10 @@
     var now = new Date();
     var wird = Store.get('wirdAt');
     var before = +Store.get('jumuahBefore') || 0;
+    /* in the days of excuse she is not called to a prayer or a fast that is
+       not hers: the duha, the word before an adhan, the iqama, the suhur and
+       the fast of the morrow wait until it ends */
+    var excused = !!excuseRunning();
     /* eight days, not seven: a reminder that comes once a week would be missed
        altogether if its day had already passed when the list was made */
     for (var d = 0; d < 8; d++) {
@@ -6128,7 +6269,7 @@
             b: 'من صفحة ' + ar(portion.from) + ' إلى صفحة ' + ar(portion.to), s: channelFor('wird'), k: 'wird' });
         }
       }
-      if (Store.get('duha')) {
+      if (Store.get('duha') && !excused) {
         var duha = duhaWindow(day);
         if (duha) {
           var atDuha = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, duha.best, 0, 0);
@@ -6144,6 +6285,8 @@
          bedtime the reader set. Each is off until turned on, and each carries
          the sound the reader chose for it. */
       var dayTimes = computeTimes(day);
+      /* and those he wrote in his own words */
+      if (window.Own) out = out.concat(window.Own.due(day, dayTimes));
       if (Store.get('morningAdhkar') && typeof dayTimes.fajr === 'number') {
         var atMorning = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, dayTimes.fajr + 30, 0, 0);
         if (atMorning.getTime() > Date.now()) {
@@ -6210,7 +6353,7 @@
          suhur are both of the night, so a reminder that comes with the dawn
          comes too late to be acted on. It is not deduped by name, since every
          eve in the eight days is its own night. */
-      if (Store.get('fastNote')) {
+      if (Store.get('fastNote') && !excused) {
         var morrow = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
         var reasons = fastToday(morrow);
         if (reasons.length) {
@@ -6231,7 +6374,7 @@
          the eid as the companions gave it. */
       /* a word before each adhan, as long before it as the reader chose */
       var pre = +Store.get('preAdhan') || 0;
-      if (pre && PRE_ADHAN_WORDS[pre]) {
+      if (pre && PRE_ADHAN_WORDS[pre] && !excused) {
         var pt = computeTimes(day);
         var ramadanDay = Hijri.toHijri(day, Store.get('hijriAdjust')).m === 9;
         IQAMA_KEYS.forEach(function (k) {
@@ -6247,7 +6390,7 @@
       /* the call at the iqama, at the minutes the reader set for his mosque:
          a prayer set to none has no call, nor does the jumuah, whose khutbah
          stands between its adhan and its iqama */
-      if (Store.get('iqamaCall')) {
+      if (Store.get('iqamaCall') && !excused) {
         var it = computeTimes(day);
         IQAMA_KEYS.forEach(function (k) {
           var after = iqamaAfter(k, day);
@@ -6267,7 +6410,7 @@
           var at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minute, 0, 0);
           if (at.getTime() > Date.now()) out.push({ at: at.getTime(), t: t, b: b, s: sound, k: k });
         };
-        if (Store.get('suhoor') && typeof rt.fajr === 'number') {
+        if (Store.get('suhoor') && !excused && typeof rt.fajr === 'number') {
           push(rt.fajr - (+Store.get('suhoorBefore') || 30), 'السحور', 'تسحّروا فإن في السحور بركة، والأكل حلال حتى أذان الفجر', 'suhoor', channelFor('suhoor'));
         }
         if (typeof rt.maghrib === 'number') {
@@ -6313,7 +6456,8 @@
     var list = reminderList().map(function (r) {
       var copy = {};
       for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) copy[k] = r[k];
-      copy.t = tongue(r.t, reminderKind(r));
+      /* the reader's own words go as he wrote them */
+      copy.t = r.k === 'own' ? r.t : tongue(r.t, reminderKind(r));
       copy.b = tongue(r.b);
       return copy;
     });
@@ -6340,7 +6484,7 @@
   /* the reminder list, with the qiyam the wrapper keeps on a list of its own */
   function planReminders() {
     var list = reminderList();
-    if (Store.get('qiyam')) {
+    if (Store.get('qiyam') && !excuseRunning()) {
       var now = new Date();
       for (var d = 0; d < 2; d++) {
         var at = qiyamAt(new Date(now.getFullYear(), now.getMonth(), now.getDate() + d));
@@ -6409,7 +6553,7 @@
     webPlan.made = 0;
     var app = bridge();
     if (!app || !app.setQiyamTimes) return false;
-    if (!Store.get('qiyam')) { try { app.setQiyamTimes('[]'); } catch (e) { /* older package */ } return true; }
+    if (!Store.get('qiyam') || excuseRunning()) { try { app.setQiyamTimes('[]'); } catch (e) { /* older package */ } return true; }
     handNoticeWords();
     var out = [];
     var now = new Date();
@@ -6714,7 +6858,7 @@
         });
       }
       if (typeof HADITHS !== 'undefined') {
-        HADITHS.forEach(function (h) { take(h.t, 'الحديث ' + ar(h.n), 'hadith'); });
+        HADITHS.forEach(function (h) { take(h.t, 'الحديث ' + ar(h.n), 'hadith:' + h.n); });
       }
       if (typeof DUAS !== 'undefined') {
         DUAS.forEach(function (g) { g.items.forEach(function (d) { take(d.t, g.cat, 'dua'); }); });
@@ -6731,7 +6875,7 @@
         AZKAR_DB[k].items.forEach(function (item, i) { take(item.t, AZKAR_DB[k].title, 'azkar:' + k); });
       });
     } else if (scope === 'hadith' && typeof HADITHS !== 'undefined') {
-      HADITHS.forEach(function (h) { take(h.t, 'الحديث ' + ar(h.n) + '، ' + h.r, 'hadith'); });
+      HADITHS.forEach(function (h) { take(h.t, 'الحديث ' + ar(h.n) + '، ' + h.r, 'hadith:' + h.n); });
     } else if (scope === 'dua' && typeof DUAS !== 'undefined') {
       DUAS.forEach(function (group) {
         group.items.forEach(function (d) { take(d.t, group.cat + '، ' + (d.r || ''), 'dua'); });
@@ -6746,11 +6890,22 @@
       var target = hit.key.indexOf('azkar:') === 0 ? ' data-azkar="' + esc(hit.key.slice(6)) + '"'
         : hit.key.indexOf('hisn:') === 0 ? ' data-hisn="' + esc(hit.key.slice(5)) + '"'
         : hit.key.indexOf('dua-topic:') === 0 ? ' data-dua-theme="' + esc(hit.key.slice(10)) + '"'
+        : hit.key.indexOf('hadith:') === 0 ? ' data-act="hadith-show" data-ref="' + esc(hit.key.slice(7)) + '"'
         : ' data-go="' + esc(hit.key) + '"';
       return '<button class="search-hit"' + target + '>' +
         '<span class="search-hit-ref">' + esc(hit.where) + '</span>' +
-        '<span class="hit-text">' + highlight(hit.text, needle) + '</span></button>';
+        '<span class="hit-text">' + highlight(aroundHit(hit.text, needle), needle) + '</span></button>';
     }).join('');
+  }
+
+  /* A long hadith is shown by the clauses about the word it was found by, for
+     one of them whole would fill the page of results by itself. */
+  function aroundHit(text, needle) {
+    var span = text.length > 420 ? Mushaf.spanFor(text, needle) : null;
+    if (!span) return text;
+    var from = span.start < 160 ? 0 : text.indexOf(' ', span.start - 160) + 1;
+    var to = span.end + 160 > text.length ? text.length : text.lastIndexOf(' ', span.end + 160);
+    return (from ? '… ' : '') + text.slice(from, to) + (to < text.length ? ' …' : '');
   }
 
   /* the surahs whose name or number matches what was typed */
@@ -6889,10 +7044,96 @@
 
   var KHATMA_CHOICES = [7, 10, 15, 30, 60, 90];
 
-  function khatmaElapsedDays() {
+  /* The day of the plan a calendar day is, from midnight to midnight and
+     below nought before it begins. It was counted by the hours since the plan
+     was made, so a plan made in the evening moved to its next day in the
+     evening, and the reminder of the wird, which counts from midnight, named
+     yesterday's pages. */
+  function khatmaDay(date) {
     var start = Store.get('khatmaStart');
-    if (!start) return 0;
-    return Math.max(0, Math.floor((Date.now() - start) / 86400000));
+    return start ? Hijri.daysBetween(new Date(start), date || new Date()) : 0;
+  }
+
+  function khatmaElapsedDays() { return Math.max(0, khatmaDay()); }
+
+  function khatmaEnd(start, days) {
+    return new Date(start.getFullYear(), start.getMonth(), start.getDate() + days - 1);
+  }
+
+  /* ---------------- a khatma read together ---------------- */
+
+  /* A plan is a day it begins and a number of days, and both fit in an
+     address, so a family or a circle reads one plan by opening one link, with
+     no account and nothing sent anywhere: each reads his own khatma, and his
+     count stays in his own phone. */
+  var PLAN_LONGEST = 365;
+
+  function readPlan(stamp, days) {
+    var n = parseInt(days, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(stamp || '') || !(n >= 1 && n <= PLAN_LONGEST)) return null;
+    var start = dateOfStamp(stamp);
+    if (Store.dayKey(start) !== stamp) return null;
+    /* a plan long over is a link found in an old message */
+    if (khatmaEnd(start, n).getTime() < Date.now() - 86400000) return { over: true };
+    return { start: stamp, days: n };
+  }
+
+  function khatmaLink() {
+    return LINKS.web + '#khatma/' + Store.dayKey(new Date(Store.get('khatmaStart'))) + '/' + Store.get('khatmaDays');
+  }
+
+  function planSpan(start, days) {
+    return 'من ' + whenItFalls(start) + ' إلى ' + whenItFalls(khatmaEnd(start, days));
+  }
+
+  function shareKhatma() {
+    if (!Store.get('khatmaStart')) Store.set('khatmaStart', Date.now());
+    var days = Store.get('khatmaDays');
+    var start = new Date(Store.get('khatmaStart'));
+    var words = tongue('نختم القرآن معا في ' + daysOf(days, true)) + '\n' +
+      tongue(planSpan(start, days)) + '\n' +
+      tongue('نحو ' + pages(Math.ceil(TOTAL_PAGES / days), true) + ' كل يوم') + '\n\n' +
+      tongue('افتح الرابط لتبدأ الخطة نفسها في سُنّتي، ولكل منا ختمته في جهازه') + '\n' + khatmaLink();
+    renderKhatma();
+    return handWords(words, 'ختمة معا', 'نُسخت الدعوة برابطها، فألصقها حيث شئت');
+  }
+
+  function offerPlan(plan) {
+    /* asked once: the address is put back to the screen's own, or a reload
+       would ask again */
+    try { window.history.replaceState({ view: 'khatma' }, '', '#khatma'); } catch (e) { /* file:// refuses */ }
+    if (plan.over) { toast('انتهت أيام هذه الختمة'); return; }
+    var start = dateOfStamp(plan.start);
+    var mine = Store.get('khatmaStart');
+    if (mine && Store.dayKey(new Date(mine)) === plan.start && Store.get('khatmaDays') === plan.days) {
+      toast('هذه خطتك نفسها');
+      return;
+    }
+    state.planOffered = plan;
+    var read = Store.progress().pagesRead || 0;
+    openSheet('ختمة معا',
+      '<div class="row"><span class="row-mark">' + icon('calendar') + '</span><span class="row-body">' +
+        '<span class="row-title">' + esc(daysOf(plan.days)) + '</span>' +
+        '<span class="row-note">' + esc(planSpan(start, plan.days)) + '</span></span></div>' +
+      '<div class="row"><span class="row-mark">' + icon('book') + '</span><span class="row-body">' +
+        '<span class="row-title">' + esc('نحو ' + pages(Math.ceil(TOTAL_PAGES / plan.days), true) + ' كل يوم') + '</span>' +
+        '<span class="row-note">لكل منكم ختمته، وما تقرؤه يبقى في جهازك</span></span></div>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:14px" data-act="plan-join" data-ref="new">' +
+        (read ? 'ابدأ معهم من أول المصحف' : 'ابدأ معهم') + '</button>' +
+      (read ? '<button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="plan-join" data-ref="keep">' +
+        'اتبع خطتهم واحتفظ بما قرأته</button>' : ''));
+  }
+
+  function joinPlan(fresh) {
+    var plan = state.planOffered;
+    if (!plan) return;
+    state.planOffered = null;
+    closeSheet();
+    Store.setMany({ khatmaStart: dateOfStamp(plan.start).getTime(), khatmaDays: plan.days });
+    if (fresh) Store.setReadPages(0);
+    renderKhatma();
+    handRemindersToApp();
+    toast(khatmaDay() < 0 ? 'تبدأ ختمتكم ' + whenItFalls(dateOfStamp(plan.start)) : 'بدأت الختمة معهم');
   }
 
   function renderKhatma() {
@@ -6911,6 +7152,14 @@
       $('khatma-rate').textContent = 'نحو ' + pages(perDay, true) + ' كل يوم، أي قرابة ' +
         minutesOf(Math.max(1, Math.round(perDay * 1.6)), true) + ' من التلاوة';
     }
+    /* the day it begins, today unless the reader sets another, the first of
+       ramadan among them */
+    var began = Store.get('khatmaStart');
+    var field = $('khatma-start');
+    if (field) {
+      field.value = Store.dayKey(began ? new Date(began) : new Date());
+      syncDate(field);
+    }
 
     var status = Mushaf.khatmaStatus(plan, khatmaElapsedDays(), Store.progress().pagesRead);
     var host = $('khatma-state');
@@ -6918,6 +7167,7 @@
 
     var aheadLine;
     if (status.finished) aheadLine = 'أتممت الختمة، فتقبل الله منك';
+    else if (began && khatmaDay() < 0) aheadLine = 'تبدأ ختمتك ' + whenItFalls(new Date(began));
     else if (status.ahead > 0) aheadLine = 'أنت متقدم ' + pages(status.ahead, true);
     else if (status.ahead < 0) aheadLine = 'عليك ' + pages(Math.abs(status.ahead)) + ' لتلحق بخطتك';
     else aheadLine = 'أنت في الموعد';
@@ -6944,6 +7194,8 @@
         '<button class="btn btn-ghost" data-act="khatma-minus"' +
         (status.read ? '' : ' disabled') + '>تراجع</button>' +
       '</div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="khatma-share">' + icon('share') +
+        'اختموا معا بخطة واحدة</button>' +
       (status.read
         ? '<div class="khatma-reset"><button class="btn btn-ghost btn-block" data-act="khatma-restart">' +
           'ابدأ ختمة جديدة</button></div>'
@@ -7627,7 +7879,7 @@
            the time needs no ص or م beside it */
         five.push({ key: k, label: prayerWord(k, day), clock: tongue(clock), short: tongue(clock.replace(/\s*[صم]$/, '')),
           at: at(t[k]), sub: sub ? tongue(sub) : '', iqama: iq ? at(t[k] + iq) : 0, iqclock: iq ? tongue(clockText(t[k] + iq)) : '',
-          prayed: !!marks[k] && marks[k] !== 'missed' });
+          prayed: !!marks[k] && marks[k] !== 'missed' && marks[k] !== 'excused' });
       });
       var adhkar = [];
       WIDGET_ADHKAR.forEach(function (w) {
@@ -7975,12 +8227,15 @@
      again if the mark is cleared, so the two never tell different stories. */
   function ramadanFastOf(date) { return +Store.day(date).ramadan || 0; }
 
-  function setRamadanFast(date, st) {
+  /* quiet: marked by the app itself with the days of excuse, which says the
+     whole of it at once and draws the screens once */
+  function setRamadanFast(date, st, quiet) {
     var was = 0;
     Store.updateDay(function (rec) { was = +rec.ramadan || 0; rec.ramadan = st; }, date);
     var owed = +Store.get('fastOwed') || 0;
-    if (was !== 2 && st === 2) { Store.setFastOwed(owed + 1); toast('أُضيف يوم إلى ما عليك من القضاء'); }
+    if (was !== 2 && st === 2) { Store.setFastOwed(owed + 1); if (!quiet) toast('أُضيف يوم إلى ما عليك من القضاء'); }
     else if (was === 2 && st !== 2) Store.setFastOwed(owed - 1);
+    if (quiet) return;
     buzz(10);
     if (state.view === 'ramadan') renderRamadan();
     renderHomeRamadan();
@@ -8228,7 +8483,7 @@
     { nav: 'azkar', icon: 'hands', name: 'الأذكار', note: 'الأذكار اليومية وحصن المسلم كاملاً' },
     { nav: 'khatma', icon: 'target', name: 'خطة الختمة', note: 'وزّع المصحف على أيامك' },
     { nav: 'radio', icon: 'radio', name: 'الإذاعة', note: 'بث مباشر ومؤقت إيقاف' },
-    { nav: 'hadith', icon: 'text', name: 'من الأربعين النووية', note: 'عشرون حديثاً جامعاً' },
+    { nav: 'hadith', icon: 'text', name: 'الأربعون النووية', note: 'اثنان وأربعون حديثا بنصها كاملا' },
     { nav: 'dua', icon: 'dua', name: 'الأدعية', note: 'من الكتاب والسنة' },
     { nav: 'ruqyah', icon: 'shield', name: 'الرقية الشرعية', note: 'آيات وأدعية ثابتة' },
     { nav: 'timetable', icon: 'clock', name: 'جدول الشهر', note: 'مواقيت كل يوم في صفحة' },
@@ -9239,8 +9494,13 @@
 
   /* ---------------- tasbih ---------------- */
 
+  /* the app's own phrases, then those the reader added, so a place in the
+     list goes on meaning the phrase it meant */
   function phraseList() {
-    return typeof TASBIH_PHRASES !== 'undefined' ? TASBIH_PHRASES : [{ t: 'سبحان الله', target: 33 }];
+    var list = typeof TASBIH_PHRASES !== 'undefined' ? TASBIH_PHRASES : [{ t: 'سبحان الله', target: 33 }];
+    return list.concat((Store.get('ownDhikr') || []).map(function (d) {
+      return { t: d.t, target: +d.n || 33, own: true };
+    }));
   }
 
   function renderTasbihAzkarCard() {
@@ -9260,7 +9520,13 @@
     var current = list[state.tasbih.index] || list[0];
 
     $('tasbih-value').textContent = ar(state.tasbih.count);
-    if ($('tasbih-phrase')) $('tasbih-phrase').textContent = current.t;
+    if ($('tasbih-phrase')) {
+      $('tasbih-phrase').textContent = current.t;
+      /* a dhikr of the reader's own may be a whole line, and the circle keeps
+         its size: the words are set smaller in it */
+      $('tasbih-phrase').className = 'counter-phrase' + (current.t.length > 60 ? ' is-longest' : current.t.length > 28 ? ' is-long' : '');
+      if (current.own) $('tasbih-phrase').setAttribute('translate', 'no'); else $('tasbih-phrase').removeAttribute('translate');
+    }
     if ($('tasbih-target')) {
       $('tasbih-target').textContent = 'الهدف ' + ar(current.target) +
         (state.tasbih.count >= current.target ? '، بلغت الهدف' : '');
@@ -9268,8 +9534,8 @@
     if ($('tasbih-phrases')) {
       $('tasbih-phrases').innerHTML = list.map(function (p, i) {
         return '<button class="chip pick' + (i === state.tasbih.index ? ' is-on' : '') +
-          '" data-phrase="' + i + '">' + esc(p.t) + '</button>';
-      }).join('');
+          '" data-phrase="' + i + '"' + (p.own ? ' translate="no"' : '') + '>' + esc(p.t) + '</button>';
+      }).join('') + (window.Own ? '<button class="chip chip-wide" data-act="own-dhikr">' + icon('plus') + 'أضف ذكرا</button>' : '');
     }
     if ($('tasbih-total')) {
       $('tasbih-total').textContent = 'مجموع اليوم ' + tasbihat(Store.day().tasbih || 0);
@@ -9366,13 +9632,34 @@
     var host = $('hadith-list');
     if (!host || typeof HADITHS === 'undefined') return;
     var said = bookOf('hadith');
+    /* forty two of them, some a page long: the list is their headings, and
+       each opens where it stands, as the stages of the umrah do */
     host.innerHTML = HADITHS.map(function (h) {
-      return '<div class="card"><div class="card-head"><h2>الحديث ' + ar(h.n) + '</h2></div>' +
-        '<p class="naskh"' + SAID + '>' + esc(h.t) + '</p>' +
-        (said && said.h[h.n] ? saidIn(said.h[h.n].t) : '') +
-        '<p class="source">' + esc(h.s) + '، ' + esc(h.r) + '</p></div>';
+      var open = !!state.hadithOpen[h.n];
+      var mine = said && said.h[h.n];
+      return '<section class="fold hadith' + (open ? ' is-open' : '') + '" data-hadith="' + h.n + '">' +
+        '<button class="fold-head" data-act="hadith-open" data-ref="' + h.n + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="stage-num">' + ar(h.n) + '</span>' +
+        (mine && mine.n
+          ? '<span class="fold-title" lang="' + esc(meaningLang()) + '" dir="' + esc(window.I18n.dir) + '" translate="no">' + esc(mine.n) + '</span>'
+          : '<span class="fold-title"' + SAID + '>' + esc(h.h) + '</span>') +
+        icon('chevron', 'fold-arrow') + '</button>' +
+        '<div class="fold-body">' + (open
+          ? '<p class="naskh"' + SAID + '>' + esc(h.t) + '</p>' + (mine ? saidIn(mine.t) : '') +
+            '<div class="dhikr-foot"><p class="source">' + esc(h.s) + '، ' + esc(h.r) + '</p>' +
+            '<button class="dhikr-share" data-picture="hadith:' + h.n + '" aria-label="صورة للمشاركة">' + icon('share') + '</button></div>'
+          : '') + '</div></section>';
     }).join('') + bookSource('hadith');
     withBook('hadith', function () { if (state.view === 'hadith') renderHadith(); });
+  }
+
+  /* a hadith found by the search opens on its own, with its heading at the top */
+  function openHadith(n) {
+    state.hadithOpen = {};
+    state.hadithOpen[n] = true;
+    go('hadith');
+    var card = document.querySelector('#hadith-list [data-hadith="' + n + '"]');
+    if (card && card.scrollIntoView) window.setTimeout(function () { card.scrollIntoView({ block: 'start' }); }, 60);
   }
 
   /* a chapter whose very name is a du'a belongs on the du'a screen */
@@ -10611,6 +10898,56 @@
     reader.readAsText(file);
   }
 
+  /* ---------------- the record on a new phone ---------------- */
+
+  /* Android carries an app's files from one phone to the next, in the backup
+     of the reader's own account and in the copying of an old phone to a new
+     one, and it carries only the files the app names. The record is not a
+     file: it lives in the web view's store, among caches far larger than the
+     room the backup gives, so a reader who changed his phone found an app
+     that had never met him. The app is handed a copy of the record when the
+     reader leaves it, keeps it as one small file its backup rules name, and
+     gives it back to a page that opens with nothing recorded. The iPhone
+     carries the web view's own store, and its app has neither call. */
+  var copied = -1;
+
+  function handRecordToApp() {
+    var app = bridge();
+    if (!app || !app.keepRecord || Store.writes() === copied) return false;
+    try { app.keepRecord(Store.exportAll()); copied = Store.writes(); return true; }
+    catch (e) { return false; }
+  }
+
+  /* Asked once, by a page with nothing recorded in it. The language and the
+     theme are read before this runs, so the page opens again once the record
+     is back, under the opening screen. Surahs kept for listening offline are
+     audio and not record: they stayed on the old phone, and their marks with
+     them. */
+  function takeRecordBack() {
+    var app = bridge();
+    if (!app || !app.keptRecord) return false;
+    var kept = '';
+    try { kept = app.keptRecord() || ''; } catch (e) { return false; }
+    if (!kept || !Store.importAll(kept).ok || !cameBefore()) return false;
+    Store.set('audioSaved', {});
+    try { window.sessionStorage.setItem('sunnati.moved', '1'); } catch (e) { /* the page opens again all the same */ }
+    window.location.reload();
+    return true;
+  }
+
+  /* said once, and over nothing else: a walk through what is new, which the
+     same opening may begin with, is let finish first */
+  function sayRecordBack() {
+    try { if (!window.sessionStorage.getItem('sunnati.moved')) return false; } catch (e) { return false; }
+    if (tour.open || !$('banner') || !$('banner').hidden) {
+      window.setTimeout(sayRecordBack, 3000);
+      return false;
+    }
+    window.sessionStorage.removeItem('sunnati.moved');
+    showBanner('عاد سجلك إليك، فصلواتك وأذكارك وختمتك وإعداداتك كما تركتها');
+    return true;
+  }
+
   /* One press used to wipe everything, with nothing asked and nothing to
      take back, from a button that sits under the backup buttons. */
   function askClearEverything() {
@@ -10624,6 +10961,9 @@
   function clearEverything() {
     closeSheet();
     var removed = Store.clearAll();
+    /* the copy kept for a new phone is the same record and goes with it */
+    var app = bridge();
+    if (app && app.keepRecord) try { app.keepRecord(''); } catch (e) { /* nothing was kept */ }
     state.place = null;
     state.tasbih = { index: 0, count: 0 };
     /* The recitations kept for listening offline go with the rest. Their
@@ -10701,7 +11041,7 @@
     dua: function () { renderDua(); renderDuaThemes(); },
     ruqyah: renderRuqyah,
     calendar: renderCalendar,
-    reminders: function () { renderSettings(); renderNextFast(); },
+    reminders: function () { renderSettings(); renderNextFast(); if (window.Own) window.Own.render(); },
     timetable: renderTimetable,
     page: renderPage,
     hisn: renderHisnChapter,
@@ -10778,6 +11118,8 @@
     /* the tap on the line is the reader asking on purpose, so it is the loud one */
     'khatma-plus': function () { stepKhatma(1); },
     'khatma-minus': function () { stepKhatma(-1); },
+    'khatma-share': function () { shareKhatma(); },
+    'plan-join': function (ref) { joinPlan(ref !== 'keep'); },
     /* starting over wipes the count of pages read, so it is asked first */
     'khatma-restart': function () {
       confirmSheet('ختمة جديدة',
@@ -10840,6 +11182,15 @@
       toast('لن تُعرض بعد الصلاة، وتعيدها من الإعدادات');
       renderSettings();
     },
+    'hadith-open': function (ref) {
+      state.hadithOpen[ref] = !state.hadithOpen[ref];
+      renderHadith();
+      /* the list was drawn again, so the reader who came by the keyboard, or
+         by a voice that reads the screen, is put back on the same heading */
+      var head = document.querySelector('#hadith-list [data-hadith="' + ref + '"] .fold-head');
+      if (head) head.focus({ preventScroll: true });
+    },
+    'hadith-show': function (ref) { openHadith(+ref); },
     mosques: function () { go('mosques'); },
     'mosque-go': function (ref) { mosqueRoute(ref); },
     'listen-as': function (ref) {
@@ -10866,6 +11217,8 @@
       if (state.recite) { state.surah = state.recite.s; go('reader'); return; }
       if (state.playing && state.playing.surah) { state.surah = state.playing.surah; go('reader'); }
     },
+    'excuse-end': function () { closeSheet(); setExcuse(false); },
+    'excuse-days': function (ref) { markExcuseDays(ref === 'on'); },
     'qada-done': function (ref) {
       Store.markQada(ref, 1);
       buzz(8);
@@ -11100,6 +11453,9 @@
       if (picRef[0] === 'dua') {
         var g = DUAS[+picRef[1]], d = g && g.items[+picRef[2]];
         if (d) shareTextCard(g.cat, d.t, 'dua-' + picRef[1] + '-' + picRef[2] + '.png', d.r || g.cat);
+      } else if (picRef[0] === 'hadith') {
+        var narrated = HADITHS[index - 1];
+        if (narrated) shareTextCard('الأربعون النووية، الحديث ' + ar(narrated.n), narrated.t, 'hadith-' + narrated.n + '.png', narrated.r);
       } else if (picRef[0] === 'hisn') {
         var chapter = null;
         HISN.forEach(function (c) { if (c.id === state.hisn) chapter = c; });
@@ -11785,6 +12141,13 @@
         toast(on ? 'شُغّل ' + p[2] : 'أُوقف ' + p[2]);
       });
     });
+    bind('excuse-now', 'click', function () { setExcuse(!excuseRunning()); });
+    bind('khatma-start', 'change', function (e) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
+      Store.set('khatmaStart', dateOfStamp(e.target.value).getTime());
+      renderKhatma();
+      handRemindersToApp();
+    });
     bind('settings-duha', 'click', function () {
       var on = !Store.get('duha');
       Store.set('duha', on);
@@ -12071,16 +12434,21 @@
   }
 
   function shareApp() {
-    var words = tongue(shareWords());
+    return handWords(tongue(shareWords()), 'سُنّتي', 'نُسخت الدعوة بروابطها، فألصقها حيث شئت');
+  }
+
+  /* Words with a link in them, given to whoever the reader chooses: through
+     the app's own share sheet, the browser's, or copied, which is said. */
+  function handWords(words, title, copied) {
     var app = bridge();
     if (app && app.shareText) {
       try { app.shareText(words); return 'app'; } catch (e) { /* the page's own way, then */ }
     }
     if (window.navigator.share) {
-      window.navigator.share({ title: tongue('سُنّتي'), text: words }).catch(function () { /* closed */ });
+      window.navigator.share({ title: tongue(title), text: words }).catch(function () { /* closed */ });
       return 'sheet';
     }
-    copyText(words).then(function () { toast('نُسخت الدعوة بروابطها، فألصقها حيث شئت'); })
+    copyText(words).then(function () { toast(copied); })
       .catch(function () { toast('تعذّر النسخ، ورابط التطبيق ' + LINKS.web); });
     return 'copy';
   }
@@ -12702,6 +13070,9 @@
   function boot() {
     /* read before this start writes anything of its own, and only once */
     if (tour.returning === null) tour.returning = cameBefore();
+    /* a phone with nothing recorded, whose app has a record from the phone
+       before it: the page opens again with it */
+    if (!tour.returning && takeRecordBack()) return;
     /* and whether this is the day's first opening, before countDay or anything
        else of today is written */
     if (opening.full === null) opening.full = firstOpenToday();
@@ -12766,6 +13137,8 @@
     window.setTimeout(offerPlay, 9500);
     window.setTimeout(function () { checkAppUpdate(0); }, 7000);
     window.setTimeout(offerArabic, 6000);
+    window.setTimeout(sayRecordBack, Math.max(500, 4300 - since));
+    document.addEventListener('visibilitychange', function () { if (document.hidden) handRecordToApp(); });
     /* every select becomes our own menu, once the page is built */
     enhanceSelects();
     watchHeading();
@@ -12813,11 +13186,19 @@
       feedbackUrl: feedbackUrl, openOutside: openOutside, links: LINKS, countDay: countDay, maybeAskRating: maybeAskRating, cardWords: cardWords,
       offerPlay: offerPlay, onAndroidWeb: onAndroidWeb, offerArabic: offerArabic,
       checkAppUpdate: checkAppUpdate, olderThan: olderThan, newsSteps: NEWS,
+      handRecordToApp: handRecordToApp, sayRecordBack: sayRecordBack,
       cameBefore: cameBefore, firstOpenToday: firstOpenToday, openingState: opening, maybeStartTour: maybeStartTour, startTour: startTour, stepTour: stepTour, endTour: endTour,
       tourSteps: TOUR, tourState: tour
     },
     repeat: { start: startRepeat, stop: stopRepeat, next: nextInRepeat },
-    banner: { show: showBanner, hide: hideBanner }
+    banner: { show: showBanner, hide: hideBanner },
+    /* what the screens kept in files of their own are built with */
+    kit: {
+      $: $, $$: $$, esc: esc, ar: ar, icon: icon, tongue: tongue, toast: toast, buzz: buzz, bind: bind, SAID: SAID,
+      count: count, daysOf: daysOf, ayat: ayat, minutesOf: minutesOf, clockText: clockText, prayerNames: PRAYER_NAMES,
+      openSheet: openSheet, closeSheet: closeSheet, confirmSheet: confirmSheet, setSwitch: setSwitch, enhance: enhanceSelects,
+      bridge: bridge, inIosApp: inIosApp, surahMeta: surahMeta, fetchJson: fetchJson, stopAudio: stopAudio
+    }
   };
 
   if (document.readyState === 'loading') {
