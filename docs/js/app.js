@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.92.172';
+  var VERSION = '8.92.173';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -12606,21 +12606,65 @@
      before, over the screens where each thing lives: the light falls on the
      row itself, and the walk returns where it began. A reader new to the app
      is given the first walk instead, and this one is counted as seen. The id
-     changes with each version that has something to show. */
+     changes with each version that has something to show, and a step whose row
+     this phone does not have is left out. */
   var NEWS = {
-    id: '8.87.149',
+    id: '8.92.173',
     steps: [
       { title: 'الجديد في سُنّتي',
-        body: 'وصل تحديث فيه تنبيه للإقامة بتكبير قصير، وأذان قصير لمن أراده، وقوائم تُغلق وحدها حين تنتقل أو تمرّر، فهذه جولة قصيرة فيه.',
+        body: 'في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.',
         next: 'اعرضه' },
-      { go: 'reminders', at: '#settings-iqama-call-row', round: 16, title: 'تنبيه الإقامة',
-        body: 'تكبير قصير عند إقامة كل صلاة على دقائق مسجدك، فشغّله من هنا بعد ضبط دقائق الإقامة فوقه.' },
-      { go: 'reminders', at: '#settings-adhan-length-row', round: 16, title: 'طول الأذان',
-        body: 'اختر الأذان كاملاً أو التكبير وحده: الله أكبر الله أكبر، بتسجيل نقيّ واضح.' },
-      { go: 'tasbih', at: '#tasbih-tap', round: 999, title: 'المسبحة',
-        body: 'تعرض الدائرة الذكر الذي اخترته، فترى ما تسبّح به وأنت تعدّ.', next: 'تم' }
+      { go: 'settings', at: '#settings-tajweed-row', round: 16, title: 'ألوان التجويد',
+        only: function () { return !!window.Tajweed && window.Tajweed.able(); },
+        body: 'تلون مواضع المد والغنة والقلقلة في المصحف، ودليلها تحت الصفحة، فشغلها من هنا.' },
+      { go: 'khatma', at: '[data-act="khatma-share"]', round: 16, title: 'ختمة مع الأهل',
+        body: 'أرسل خطتك إلى أهلك برابط، فيفتحونها عندهم وتختمون معا في الأيام نفسها.' },
+      { go: 'prayers', at: '[data-fold="excuse"]', round: 16, title: 'أيام العذر',
+        body: 'للحائض والنفساء، شغليه حين يبدأ وأوقفيه حين ينتهي، فلا تحسب صلاة تلك الأيام فائتة.' },
+      { go: 'reminders', at: '#own-card', round: 16, title: 'تذكيراتك',
+        body: 'اكتب ما تريد أن تذكر به، واختر متى يصلك، مع صلاة أو في ساعة تحددها.', next: 'تم' }
     ]
   };
+
+  /* What came with the package and not with the page: walked through the first
+     time the app itself can do it, whenever its store brings it. */
+  function appNews() {
+    var way = window.Float ? window.Float.can() : '';
+    if (!way) return null;
+    var steps = [];
+    if (way === 'window') {
+      steps.push({ title: 'الجديد في سُنّتي',
+        body: 'وصل تحديث تبقى فيه التلاوة أو المسبحة أمامك إذا خرجت من التطبيق، وتتحكم بالتلاوة من السماعة والسيارة.',
+        next: 'اعرضه' });
+      steps.push({ go: 'settings', at: '#settings-float-row', round: 16, title: 'النافذة العائمة',
+        body: 'تفتح وحدها إذا خرجت والتلاوة جارية أو أنت في وسط تسبيح، وتوقفها من هنا متى شئت.' });
+    } else {
+      var alarm = !!window.FajrAlarm && window.FajrAlarm.can();
+      steps.push({ title: 'الجديد في سُنّتي',
+        body: alarm
+          ? 'وصل تحديث تبقى فيه الآية أو عدد تسبيحك على شاشة القفل إذا خرجت من التطبيق، ومعه منبه يوقظك للفجر.'
+          : 'وصل تحديث تبقى فيه الآية أو عدد تسبيحك على شاشة القفل إذا خرجت من التطبيق.',
+        next: 'اعرضه' });
+      steps.push({ go: 'tasbih', at: '#tasbih-tap', round: 999, title: 'على شاشة القفل',
+        body: 'سبح أو شغل التلاوة ثم اخرج من التطبيق، فتجد العدد أو الآية على شاشة القفل ومعها أزرارها.' });
+      if (alarm) {
+        steps.push({ go: 'reminders', at: '#settings-fajr-alarm-row', round: 16, title: 'منبه الفجر',
+          body: 'يرن حتى توقفه ولو كان الهاتف صامتا، فاختر وقته من هنا.' });
+      }
+    }
+    steps[steps.length - 1].next = 'تم';
+    return { id: '8.92', steps: steps };
+  }
+
+  /* what this reader has not been shown yet: first what is new on the page, and
+     at another opening what came with the app */
+  function newsFor() {
+    if (Store.get('newsSeen') !== NEWS.id) {
+      return { seen: 'newsSeen', id: NEWS.id, steps: NEWS.steps.filter(function (s) { return !s.only || s.only(); }) };
+    }
+    var own = appNews();
+    return own && Store.get('appNewsSeen') !== own.id ? { seen: 'appNewsSeen', id: own.id, steps: own.steps } : null;
+  }
 
   function tourSteps() { return tour.steps || TOUR; }
 
@@ -12668,8 +12712,9 @@
   function maybeStartTour(tries) {
     if (tour.open) return false;
     /* whoever has walked the app before is shown what is new, once */
-    var news = !!Store.get('tour') && Store.get('newsSeen') !== NEWS.id;
-    if (Store.get('tour') && !news) return false;
+    var walked = !!Store.get('tour');
+    var news = walked ? newsFor() : null;
+    if (walked && !news) return false;
     var n = tries || 0;
     var busy = document.getElementById('boot-splash') || state.view !== 'home' || skyview.open ||
       ($('sheet') && $('sheet').classList.contains('is-open'));
@@ -12677,8 +12722,14 @@
       if (n < 12) window.setTimeout(function () { maybeStartTour(n + 1); }, 700);
       return false;
     }
+    if (news) {
+      Store.set(news.seen, news.id);
+      return startTour(false, news.steps) ? 'news' : false;
+    }
+    /* to someone new all of it is new, and none of it is shown him as news */
+    var own = appNews();
     Store.set('newsSeen', NEWS.id);
-    if (news) return startTour(false, NEWS.steps) ? 'news' : false;
+    if (own) Store.set('appNewsSeen', own.id);
     return startTour(false);
   }
 
@@ -12750,6 +12801,9 @@
     }).join('');
     dots.setAttribute('aria-label', 'الخطوة ' + ar(tour.at + 1) + ' من ' + ar(all.length));
     placeTour();
+    /* another language is written over the arabic a moment later and can be
+       taller, and the card then stood on the row it speaks of */
+    window.requestAnimationFrame(placeTour);
   }
 
   /* the box of what the step speaks of, on the screen, or null for the
@@ -13257,7 +13311,7 @@
       shareApp: shareApp, shareWords: shareWords, rateApp: rateApp, storeLink: storeLink, sendFeedback: sendFeedback,
       feedbackUrl: feedbackUrl, openOutside: openOutside, links: LINKS, countDay: countDay, maybeAskRating: maybeAskRating, cardWords: cardWords,
       offerPlay: offerPlay, onAndroidWeb: onAndroidWeb, offerArabic: offerArabic,
-      checkAppUpdate: checkAppUpdate, olderThan: olderThan, newsSteps: NEWS,
+      checkAppUpdate: checkAppUpdate, olderThan: olderThan, newsSteps: NEWS, appNews: appNews,
       handRecordToApp: handRecordToApp, sayRecordBack: sayRecordBack,
       cameBefore: cameBefore, firstOpenToday: firstOpenToday, openingState: opening, maybeStartTour: maybeStartTour, startTour: startTour, stepTour: stepTour, endTour: endTour,
       tourSteps: TOUR, tourState: tour

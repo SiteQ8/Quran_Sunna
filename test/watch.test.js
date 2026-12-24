@@ -156,6 +156,14 @@ test('the two ends of the Android line speak of the same things', () => {
     assert.match(read('watch/src/main/res/' + d + '/strings.xml'), new RegExp('name="' + k + '">[^<]+<'), d + ' lacks ' + k)));
 });
 
+test('what comes together from a watch is handed over one lot at a time, and counted once', () => {
+  const swift = fs.readFileSync(path.join(IOS, 'Sunnati/ReaderController.swift'), 'utf8');
+  const java = fs.readFileSync(path.join(DROID, 'app/src/main/java/com/eworldq8/sunnati/MainActivity.java'), 'utf8');
+  assert.match(swift, /guard loaded, !handing, let rows/);
+  assert.match(java, /if \(handing \|\| rows\.length\(\) == 0/);
+  [swift, java].forEach((s) => assert.ok(/handing = false[\s\S]{0,220}taken\([\s\S]{0,60}handCounted\(\)/.test(s), 'and what came meanwhile follows'));
+});
+
 test('a package without a watch is as it was, with nothing in it but the platform', () => {
   const gradle = fs.readFileSync(path.join(DROID, 'app/build.gradle'), 'utf8');
   const needs = [...gradle.slice(gradle.indexOf('dependencies {')).matchAll(/^ *(.*implementation.*)$/gm)].map((m) => m[1]);

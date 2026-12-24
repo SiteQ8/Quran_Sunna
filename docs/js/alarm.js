@@ -90,5 +90,5 @@
     K.toast('يرن المنبه في كل فجر حتى توقفه');
   };
 
-  window.FajrAlarm = { hand: hand, settings: settings, times: times };
+  window.FajrAlarm = { can: can, hand: hand, settings: settings, times: times };
 })(window);

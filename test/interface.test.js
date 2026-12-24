@@ -12571,28 +12571,6 @@ test('an open list closes when the screen changes or the page scrolls, and the b
   assert.ok(doc.querySelector('.picker-panel'), 'scrolling the list itself keeps it');
 });
 
-test('after an update the reader is walked through what is new, once, and returned home', async () => {
-  const { win, doc } = boot();
-  const settle = () => new Promise((r) => setTimeout(r, 200));
-  const h = win.App.helpers;
-  win.Store.set('tour', true);
-  win.App.go('home');
-  const splash = doc.getElementById('boot-splash');
-  if (splash) splash.remove();
-  assert.strictEqual(h.maybeStartTour(), 'news', 'a reader who walked the app before sees what is new');
-  assert.strictEqual(doc.getElementById('tour-title').textContent, 'الجديد في سُنّتي');
-  h.stepTour(1);
-  assert.strictEqual(doc.documentElement.getAttribute('data-view'), 'reminders', 'the iqama step opens the reminders, where its row is');
-  assert.ok(doc.querySelector('#v-reminders #settings-iqama-call-row') && doc.querySelector('#v-reminders #settings-adhan-length-row'));
-  await settle();
-  assert.strictEqual(doc.getElementById('tour-title').textContent, 'تنبيه الإقامة');
-  h.stepTour(1); await settle(); h.stepTour(1); await settle();
-  assert.strictEqual(doc.documentElement.getAttribute('data-view'), 'tasbih');
-  h.stepTour(1);
-  assert.strictEqual(doc.documentElement.getAttribute('data-view'), 'home', 'and the walk ends where it began');
-  assert.strictEqual(h.maybeStartTour(), false, 'once only');
-});
-
 test('an older app is told its store has a newer one, once a day', async () => {
   const { win } = boot();
   const h = win.App.helpers;

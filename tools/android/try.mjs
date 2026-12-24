@@ -107,7 +107,7 @@ say(await until('!!(window.App && App.state.view && Mushaf.ready() && window.Pla
    middle of it. */
 for (let i = 1; ; i++) {
   try {
-    await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("jumuahNightSheet", false); Store.set("placeAsked", true); localStorage.setItem("quran_sunna-notice", "1"); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1');
+    await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("appNewsSeen", (App.helpers.appNews() || {}).id || ""); Store.set("jumuahNightSheet", false); Store.set("placeAsked", true); localStorage.setItem("quran_sunna-notice", "1"); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1');
     await wait(3000);
     await until('App.state.view && Mushaf.ready() && document.documentElement.lang === "ar"', 60);
     await wait(4000);

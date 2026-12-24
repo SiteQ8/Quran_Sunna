@@ -298,5 +298,5 @@
 
   H.floating = floating;
 
-  window.Float = { tell: tell, counted: counted, settings: settings };
+  window.Float = { can: can, tell: tell, counted: counted, settings: settings };
 })(window, document);

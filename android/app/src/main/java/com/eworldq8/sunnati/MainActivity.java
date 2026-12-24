@@ -645,7 +645,11 @@ public class MainActivity extends Activity {
     private boolean started = false;
 
     /* A watch that has the app, and what was counted on it: kept until the page
-       says that it has them, so none is lost to a page that is asleep. */
+       says that it has them, so none is lost to a page that is asleep. One lot
+       is on its way at a time, or those that come together from a watch that was
+       away would each be handed over with the ones before it, and counted twice. */
+    private boolean handing = false;
+
     void listenToWatch() {
         WatchLink.start(this, new WatchLink.Ears() {
             @Override public void found() { tellPage("App.helpers.handWatch()"); }
@@ -656,11 +660,15 @@ public class MainActivity extends Activity {
 
     private void handCounted() {
         final String rows = WatchLink.waiting(this);
-        if (rows.length() == 0 || web == null) return;
+        if (handing || rows.length() == 0 || web == null) return;
+        handing = true;
         web.evaluateJavascript("(function(){try{return App.helpers.fromWatch(" + rows + ")}catch(e){return false}})()", new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String done) {
-                if ("true".equals(done)) WatchLink.taken(MainActivity.this, rows);
+                handing = false;
+                if (!"true".equals(done)) return;
+                WatchLink.taken(MainActivity.this, rows);
+                handCounted();
             }
         });
     }

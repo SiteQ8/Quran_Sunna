@@ -141,6 +141,8 @@
     /* the version whose «what's new» the reader has been shown, and the day
        an older app was last told an update is in its store */
     newsSeen: '',
+    /* the same for what came with the app from its store */
+    appNewsSeen: '',
     updateToldOn: '',
     /* the days the app has been opened, each counted once, and whether the
        reader has been asked to rate it, which happens once at most */

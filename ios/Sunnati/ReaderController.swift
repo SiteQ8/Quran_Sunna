@@ -928,12 +928,20 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     web.evaluateJavaScript("window.App&&App.helpers&&App.helpers.handWatch&&App.helpers.handWatch()")
   }
 
-  /* kept until the page says that it has them, so none is lost to a page that
-     is asleep or not yet open */
+  /* Kept until the page says that it has them, so none is lost to a page that
+     is asleep or not yet open. One lot is on its way at a time: several come
+     together from a watch that was away, and each was handed over with those
+     before it, which were then counted twice. */
+  private var handing = false
+
   private func handCounted() {
-    guard loaded, let rows = WatchLink.shared.waiting else { return }
-    web.evaluateJavaScript("!!(window.App&&App.helpers&&App.helpers.fromWatch&&App.helpers.fromWatch(\(rows)))") { done, _ in
-      if (done as? Bool) == true { WatchLink.shared.taken(rows) }
+    guard loaded, !handing, let rows = WatchLink.shared.waiting else { return }
+    handing = true
+    web.evaluateJavaScript("!!(window.App&&App.helpers&&App.helpers.fromWatch&&App.helpers.fromWatch(\(rows)))") { [weak self] done, _ in
+      self?.handing = false
+      guard (done as? Bool) == true else { return }
+      WatchLink.shared.taken(rows)
+      self?.handCounted()
     }
   }
 

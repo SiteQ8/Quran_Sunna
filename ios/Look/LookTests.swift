@@ -12,6 +12,7 @@ final class LookTests: XCTestCase {
      through the app, no sheet of a friday night over the page */
   private let regular = """
   localStorage.setItem('quran_sunna-notice','1');Store.set('tour',true);Store.set('newsSeen',App.helpers.newsSteps.id);\
+  Store.set('appNewsSeen',(App.helpers.appNews()||{}).id||'');\
   Store.set('jumuahNightSheet',false);Store.set('placeAsked',true);\
   var d=document.querySelector('dialog[open]');if(d)d.close();\
   if(App.helpers.tourState.open)App.helpers.endTour();App.kit.closeSheet();
