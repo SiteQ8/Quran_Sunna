@@ -62,7 +62,7 @@ jobs:
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -d pixel_5 \
             -k "system-images;android-${{ inputs.api }};google_apis;x86_64"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+            -gpu swiftshader_indirect -memory 2560 > emulator.log 2>&1 &
           timeout 90 adb wait-for-device || { cat emulator.log; exit 1; }
           timeout 420 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' \
             || { tail -40 emulator.log; exit 1; }
@@ -71,6 +71,15 @@ jobs:
 
       - name: جرّب
         run: node tools/android/try.mjs try
+
+      # when it fails, whether the phone itself went down under it
+      - name: حال الهاتف
+        if: failure()
+        run: |
+          pgrep -fa qemu | cut -c1-120 || echo "the emulator is gone"
+          free -m
+          sudo dmesg | tail -15
+          timeout 20 adb logcat -d -t 400 '*:E' | tail -60 || true
 
       - name: احفظ الصور
         if: always()

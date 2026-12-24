@@ -39,6 +39,7 @@ async function connect() {
       if (at) {
         socket = new WebSocket(at.webSocketDebuggerUrl);
         await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; setTimeout(() => no(new Error('the page did not open its door')), 8000); });
+        socket.onclose = () => { console.log('NOT   the page is still there: its door closed after ' + Math.round((Date.now() - began) / 1000) + 's'); process.exit(1); };
         socket.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
         return;
       }
@@ -56,7 +57,7 @@ function page(expression) {
   });
 }
 async function until(expression, seconds) {
-  for (let i = 0; i < (seconds || 30) * 2; i++) { try { if (await page(expression)) return true; } catch (e) { /* the page is still coming */ } await wait(500); }
+  for (const end = Date.now() + (seconds || 30) * 1000; Date.now() < end;) { try { if (await page(expression)) return true; } catch (e) { /* the page is still coming */ } await wait(500); }
   return false;
 }
 
