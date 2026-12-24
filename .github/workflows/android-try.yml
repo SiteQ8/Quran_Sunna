@@ -14,6 +14,12 @@ on:
         type: choice
         options: ['34', '30', '36']
         default: '34'
+      # the emulator goes down in silence with some of these, by its version
+      gpu:
+        description: 'من يرسم الشاشة'
+        type: choice
+        options: [guest, swiftshader_indirect, swangle_indirect, auto]
+        default: guest
 
 permissions:
   contents: read
@@ -61,8 +67,12 @@ jobs:
           sudo chmod 666 /dev/kvm
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -d pixel_5 \
             -k "system-images;android-${{ inputs.api }};google_apis;x86_64"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -memory 2560 > emulator.log 2>&1 &
+          cat > phone.sh <<'S'
+          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu "$1" -memory 4096 -cores 2
+          echo "the emulator ended with $?"
+          S
+          nohup bash phone.sh "${{ inputs.gpu }}" > emulator.log 2>&1 &
           timeout 90 adb wait-for-device || { cat emulator.log; exit 1; }
           timeout 420 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' \
             || { tail -40 emulator.log; exit 1; }
@@ -76,7 +86,7 @@ jobs:
       - name: حال الهاتف
         if: failure()
         run: |
-          pgrep -fa qemu | cut -c1-120 || echo "the emulator is gone"
+          tail -15 emulator.log
           free -m
           sudo dmesg | tail -15
           timeout 20 adb logcat -d -t 400 '*:E' | tail -60 || true
