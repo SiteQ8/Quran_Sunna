@@ -29,7 +29,10 @@ final class LookTests: XCTestCase {
      simulator can take a minute to come to it. */
   private func open(_ script: String, wait: UInt32 = 7) {
     let app = XCUIApplication()
-    app.launchArguments = ["-shooting", "-do", regular + "setTimeout(function(){" + script + "},1500);1"]
+    /* written in letters only: on their way to the app the arguments lose their
+       quotes, and the page was told to look for a word it does not have */
+    let whole = regular + "setTimeout(function(){" + script + "},1500);1"
+    app.launchArguments = ["-shooting", "-do", Data(whole.utf8).base64EncodedString()]
     app.launch()
     let page = app.webViews["did"]
     if page.waitForExistence(timeout: 120) { print("LOOK", page.value ?? "nothing said") } else { keep("never-ready") }

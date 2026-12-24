@@ -888,20 +888,21 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
   }
 
   #if DEBUG
-  /* -do <script>: what the trial on a simulator asks of the page (ios/Look), once
-     the page answers. The finish of its loading says little there, where it can
-     come half a minute after the page is in use. A build for the store is not
-     made with this in it. */
+  /* -do <script in base64>: what the trial on a simulator asks of the page
+     (ios/Look), once the page answers. The finish of its loading says little
+     there, where it can come half a minute after the page is in use. A build for
+     the store is not made with this in it. */
   private func doWhenReady(_ tries: Int = 0) {
     let args = ProcessInfo.processInfo.arguments
-    guard let d = args.firstIndex(of: "-do"), d + 1 < args.count, tries < 120 else { return }
+    guard let d = args.firstIndex(of: "-do"), d + 1 < args.count, tries < 120,
+          let script = Data(base64Encoded: args[d + 1]).flatMap({ String(data: $0, encoding: .utf8) }) else { return }
     web.evaluateJavaScript("!!(window.App && App.state && App.state.view && window.Mushaf && Mushaf.ready())") { ready, _ in
       guard (ready as? Bool) == true else {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.doWhenReady(tries + 1) }
         return
       }
       DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-        self.web.evaluateJavaScript(args[d + 1]) { _, error in
+        self.web.evaluateJavaScript(script) { _, error in
           /* how it went and where the page stands, for the trial to write down */
           let stands = "JSON.stringify([App.state.view, !!document.querySelector('dialog[open]'), Object.keys(localStorage).length, Math.round(performance.now())])"
           DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
