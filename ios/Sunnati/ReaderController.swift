@@ -868,9 +868,9 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     tellCanNotify()
     tellSides()
     loaded = true
+    if let kind = waitingKind { waitingKind = nil; cameFrom(kind) }
     askForWatch()
     handCounted()
-    if let kind = waitingKind { waitingKind = nil; cameFrom(kind) }
     let args = ProcessInfo.processInfo.arguments
     if args.contains("-probe") {
       DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.probe() }
