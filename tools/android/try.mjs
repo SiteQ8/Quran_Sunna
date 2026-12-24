@@ -17,12 +17,15 @@ const APP = 'com.eworldq8.sunnati';
 const OUT = process.argv[2] || 'try';
 fs.mkdirSync(OUT, { recursive: true });
 
-const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 27 });
+/* nothing here may wait for ever: a command that hangs is stopped and said */
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 27, timeout: 60000 });
+const began = Date.now();
 const sh = (cmd) => adb('shell', cmd).toString().trim();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
-const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']')); };
-const picture = (name) => fs.writeFileSync(path.join(OUT, name + '.png'), adb('exec-out', 'screencap', '-p'));
+const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']') + '  ' + Math.round((Date.now() - began) / 1000) + 's'); };
+const picture = (name) => { try { fs.writeFileSync(path.join(OUT, name + '.png'), adb('exec-out', 'screencap', '-p')); } catch (e) { console.log('      no picture of ' + name); } };
+setTimeout(() => { console.log('NOT   finished in twelve minutes'); picture('0-stopped'); process.exit(1); }, 12 * 60000);
 
 let socket = null, turn = 0;
 const waiting = new Map();
@@ -31,15 +34,15 @@ async function connect() {
   adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
   for (let i = 0; i < 40; i++) {
     try {
-      const list = await (await fetch('http://127.0.0.1:9333/json')).json();
+      const list = await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(5000) })).json();
       const at = list.find((t) => /sunnati\.3li\.info/.test(t.url));
       if (at) {
         socket = new WebSocket(at.webSocketDebuggerUrl);
-        await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; });
+        await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; setTimeout(() => no(new Error('the page did not open its door')), 8000); });
         socket.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
         return;
       }
-    } catch (e) { /* not yet */ }
+    } catch (e) { if (i % 10 === 9) console.log('      still waiting for the page: ' + e.message); }
     await wait(1000);
   }
   throw new Error('the page never answered');
@@ -68,13 +71,14 @@ function windowAt() {
 const session = () => { const all = sh('dumpsys media_session'); const i = all.indexOf('sunnati ' + APP); return i === -1 ? '' : all.slice(i, i + 1600); };
 const key = (code) => sh('input keyevent ' + code);
 const home = () => key(3);
-const back = () => sh('am start -W -n ' + APP + '/.MainActivity');
+const back = () => sh('am start -n ' + APP + '/.MainActivity');
 
 const api = +sh('getprop ro.build.version.sdk');
 console.log('android ' + sh('getprop ro.build.version.release') + ', api ' + api + ', web view ' + (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) || [])[1]);
 try { sh('pm grant ' + APP + ' android.permission.POST_NOTIFICATIONS'); } catch (e) { /* before android 13 there is nothing to grant */ }
-back();
-await wait(6000);
+console.log('      ' + back());
+await wait(8000);
+picture('0-first');
 await connect();
 say(await until('!!(window.App && App.state.view && Mushaf.ready() && window.Player && window.Float)', 60), 'the page opened, with the player and the window', await page('App.version'));
 await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("jumuahNightSheet", false); if (App.helpers.tourState.open) App.helpers.endTour(); 1');
