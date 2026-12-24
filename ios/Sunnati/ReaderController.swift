@@ -166,6 +166,9 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     web.allowsBackForwardNavigationGestures = false
     view.addSubview(web)
     web.load(URLRequest(url: site))
+    #if DEBUG
+    doWhenReady()
+    #endif
 
     /* The adhan and the recitations must keep sounding with the screen off,
        which is what the category is for. The session is not made active here:
@@ -867,19 +870,34 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
         self.web.evaluateJavaScript("window.App && App.helpers && App.helpers.openPage(\(n))")
       }
     }
-    /* -do <script>: what the trial on a simulator asks of the page (ios/Look).
-       A build for the store is not made with this in it. */
-    #if DEBUG
-    if let d = args.firstIndex(of: "-do"), d + 1 < args.count {
-      let script = args[d + 1]
-      DispatchQueue.main.asyncAfter(deadline: .now() + 6) { self.web.evaluateJavaScript(script) }
-    }
-    #endif
     guard let i = args.firstIndex(of: "-screen"), i + 1 < args.count else { return }
     let name = args[i + 1].filter { $0.isLetter }
     /* the page settles after loading, so the screen is asked for a moment later */
     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.show(name) }
   }
+
+  #if DEBUG
+  /* -do <script>: what the trial on a simulator asks of the page (ios/Look), once
+     the page answers. The finish of its loading says little there, where it can
+     come half a minute after the page is in use. A build for the store is not
+     made with this in it. */
+  private func doWhenReady(_ tries: Int = 0) {
+    let args = ProcessInfo.processInfo.arguments
+    guard let d = args.firstIndex(of: "-do"), d + 1 < args.count, tries < 120 else { return }
+    web.evaluateJavaScript("!!(window.App && App.state && App.state.view && window.Mushaf && Mushaf.ready())") { ready, _ in
+      guard (ready as? Bool) == true else {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.doWhenReady(tries + 1) }
+        return
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+        self.web.evaluateJavaScript(args[d + 1]) { _, error in
+          if let error = error { NSLog("sunnati trial: %@", String(describing: error)) }
+          self.web.accessibilityIdentifier = "did"
+        }
+      }
+    }
+  }
+  #endif
 
   /* The sides the screen keeps for itself, handed to the page as --sal and
      --sar. A phone held upright keeps none. iPhone Duo keeps a column for its

@@ -24,11 +24,14 @@ final class LookTests: XCTestCase {
     add(shot)
   }
 
-  /* opens the app and has the page do this once it has settled */
-  private func open(_ script: String, wait: UInt32 = 24) {
+  /* Opens the app and has the page do this once it is in use. The app marks its
+     web view when that is done (doWhenReady in ReaderController), since the
+     simulator can take a minute to come to it. */
+  private func open(_ script: String, wait: UInt32 = 7) {
     let app = XCUIApplication()
-    app.launchArguments = ["-shooting", "-do", regular + "setTimeout(function(){" + script + "},2000);1"]
+    app.launchArguments = ["-shooting", "-do", regular + "setTimeout(function(){" + script + "},1500);1"]
     app.launch()
+    if !app.webViews["did"].waitForExistence(timeout: 120) { keep("never-ready") }
     sleep(wait)
   }
 
@@ -119,7 +122,7 @@ final class LookTests: XCTestCase {
     answer(["Allow", "السماح", "OK"])
     keep("alarm-1-answered")
     /* one that rings in a minute, with the phone locked */
-    open("SunnatiApp.setFajrAlarm(JSON.stringify({at:[Date.now()+45000],t:'بقي على أذان الفجر 20 دقيقة',x:'إيقاف'}))", wait: 14)
+    open("SunnatiApp.setFajrAlarm(JSON.stringify({at:[Date.now()+45000],t:'بقي على أذان الفجر 20 دقيقة',x:'إيقاف'}))")
     toLock()
     sleep(50)
     keep("alarm-2-rings")
@@ -128,7 +131,7 @@ final class LookTests: XCTestCase {
   }
 
   func test6English() {
-    open("localStorage.setItem('sunnati.lang','en')", wait: 14)
+    open("localStorage.setItem('sunnati.lang','en')")
     open("App.state.surah=18;App.go('reader');App.helpers.reciteFrom(18, 10)")
     leave("english")
   }

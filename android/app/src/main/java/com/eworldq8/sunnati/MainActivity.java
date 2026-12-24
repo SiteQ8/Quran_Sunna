@@ -181,7 +181,10 @@ public class MainActivity extends Activity {
             @Override
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
                 if (small) shrink();
-                else if (!isInPictureInPictureMode()) { pageWidth = web.getWidth(); pageHeight = web.getHeight(); }
+                /* the size the page has on the whole screen, taken only while it
+                   is sure to stand there: android 11 lays it out at the size of
+                   the window before it says that there is one */
+                else if (onScreen && !isInPictureInPictureMode()) { pageWidth = web.getWidth(); pageHeight = web.getHeight(); }
             }
         });
         web.setFitsSystemWindows(false);
@@ -304,6 +307,8 @@ public class MainActivity extends Activity {
     /* what the page last asked the window to hold, or nothing */
     private JSONObject held;
     private boolean small;
+    /* the app is the one on the screen, and is not on its way into the window */
+    private boolean onScreen;
     private int pageWidth, pageHeight;
     /* when the app itself last opened something over the page */
     private volatile long sentOut;
@@ -374,7 +379,10 @@ public class MainActivity extends Activity {
 
     private boolean openWindow() {
         if (held == null || !canFloat(this)) return false;
-        try { return enterPictureInPictureMode(window()); } catch (Exception e) { return false; }
+        onScreen = false;
+        try { if (enterPictureInPictureMode(window())) return true; } catch (Exception e) { Log.w("sunnati", "window not opened", e); }
+        onScreen = true;
+        return false;
     }
 
     /* A share sheet, a map or the calendar is opened by the app and not left
@@ -410,6 +418,11 @@ public class MainActivity extends Activity {
     @SuppressLint("RtlHardcoded") // the corner is the page's, whichever way the phone reads
     private void fitPage() {
         if (web == null) return;
+        /* there are no bars to keep clear of in the window, though android 11
+           still counts the ones it stands beside */
+        root.setFitsSystemWindows(!small);
+        if (small) root.setPadding(0, 0, 0, 0);
+        root.requestApplyInsets();
         FrameLayout.LayoutParams fit = new FrameLayout.LayoutParams(
             small ? pageWidth : FrameLayout.LayoutParams.MATCH_PARENT,
             small ? pageHeight : FrameLayout.LayoutParams.MATCH_PARENT);
@@ -527,6 +540,7 @@ public class MainActivity extends Activity {
                    from android 11, but nothing reading this file, lint included,
                    can see that from in here */
                 if (Build.VERSION.SDK_INT < 30) return insets;
+                if (small) { v.setPadding(0, 0, 0, 0); return WindowInsets.CONSUMED; }
                 Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 Insets keyboard = insets.getInsets(WindowInsets.Type.ime());
                 v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, keyboard.bottom));
@@ -613,6 +627,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        onScreen = true;
         /* brought forward, perhaps from a notice: whatever sheet is due now
            is looked for again, since the page only looked at its first boot */
         if (started) tellPage("App.helpers.showDueSheets()");
@@ -636,6 +651,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         started = true;
+        onScreen = false;
         /* A recitation carries on when the reader leaves the app: pausing the
            page here would cut it off mid ayah, and it is stopped only when
            they stop it themselves. */
