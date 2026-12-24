@@ -7,10 +7,10 @@ import java.util.TimeZone;
  * The prayer times of a day for الكويت, as minutes after local midnight, in the
  * order fajr, sunrise, dhuhr, asr, maghrib, isha.
  *
- * A day the Ojeiri calendar has published is taken from its table exactly; any
- * other day is computed with the ministry's parameters, plus the two minutes on
- * isha the table showed all year. The arithmetic is a line for line port of the
- * app's prayer-engine.js, and the tests compare the two to the minute.
+ * A day is taken from the Ojeiri table, which holds every day of the year. If
+ * the table cannot be read, the day is computed with the ministry's parameters.
+ * The arithmetic is a line for line port of the app's prayer-engine.js, and the
+ * tests compare the two to the minute.
  */
 public final class PrayerTimes {
 
@@ -18,7 +18,6 @@ public final class PrayerTimes {
     public static final double KUWAIT_LNG = 47.9774;
     public static final double FAJR_ANGLE = 18.0;
     public static final double ISHA_ANGLE = 17.5;
-    public static final int ISHA_OFFSET_MINUTES = 2;
 
     private PrayerTimes() { }
 
@@ -64,7 +63,7 @@ public final class PrayerTimes {
         out[2] = (int) Math.round(fixHour(dhuhr + shift) * 60);
         out[3] = (int) Math.round(fixHour(asr + shift) * 60);
         out[4] = (int) Math.round(fixHour(sunset + shift) * 60);
-        out[5] = (int) Math.round(fixHour(isha + shift + ISHA_OFFSET_MINUTES / 60.0) * 60);
+        out[5] = (int) Math.round(fixHour(isha + shift) * 60);
         return out;
     }
 

@@ -17,20 +17,24 @@
   function fix(a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; }
 
   /* Calculation methods. fajr and isha are solar depression angles in degrees.
-     ishaMin means isha is a fixed number of minutes after maghrib instead of an angle. */
+     ishaMin means isha is a fixed number of minutes after maghrib instead of an angle,
+     and ishaRamadan is what that number becomes in Ramadan. */
   var METHODS = {
     MWL: { id: 3, name: 'رابطة العالم الإسلامي', fajr: 18, isha: 17 },
     ISNA: { id: 2, name: 'الجمعية الإسلامية لأمريكا الشمالية', fajr: 15, isha: 15 },
     Egypt: { id: 5, name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5 },
-    Makkah: { id: 4, name: 'أم القرى مكة المكرمة', fajr: 18.5, ishaMin: 90 },
+    /* Umm al-Qura calls isha an hour and a half after maghrib, and two hours
+       after it all through Ramadan, which is when the mosques of Saudi Arabia
+       call it. */
+    Makkah: { id: 4, name: 'أم القرى مكة المكرمة', fajr: 18.5, ishaMin: 90, ishaRamadan: 120 },
     Karachi: { id: 1, name: 'جامعة العلوم الإسلامية كراتشي', fajr: 18, isha: 18 },
     Tehran: { id: 7, name: 'معهد الجيوفيزياء بجامعة طهران', fajr: 17.7, isha: 14, maghrib: 4.5 },
     Jafari: { id: 0, name: 'الشيعة الاثنا عشرية', fajr: 16, isha: 14, maghrib: 4 },
     Kuwait: { id: 9, name: 'وزارة الأوقاف الكويتية', fajr: 18, isha: 17.5 },
-    /* The printed calendar the country actually follows. Its published days are
-       read from a table and any day beyond it falls back to the ministry's
-       parameters with the two minutes on isha that the table showed. */
-    Ojeiri: { id: 0, name: 'العجيري، الكويت', fajr: 18, isha: 17.5, table: 'OJEIRI', offsets: { isha: 2 } },
+    /* The printed calendar the country actually follows, read from its table.
+       Without the table the ministry's parameters stand in for it, and they
+       need no correction: over the year they sit on the calendar's own isha. */
+    Ojeiri: { id: 0, name: 'العجيري، الكويت', fajr: 18, isha: 17.5, table: 'OJEIRI' },
     Qatar: { id: 10, name: 'وزارة الأوقاف القطرية', fajr: 18, ishaMin: 90 },
     Singapore: { id: 11, name: 'المجلس الإسلامي بسنغافورة', fajr: 20, isha: 18 },
     Turkey: { id: 13, name: 'رئاسة الشؤون الدينية التركية', fajr: 18, isha: 17,
@@ -80,7 +84,7 @@
 
   Calculator.prototype.params = function () {
     var p = METHODS[this.method];
-    return { fajr: p.fajr, isha: p.isha, ishaMin: p.ishaMin, maghrib: p.maghrib };
+    return { fajr: p.fajr, isha: p.isha, ishaMin: this.ramadan ? p.ishaRamadan : p.ishaMin, maghrib: p.maghrib };
   };
 
   Calculator.prototype.midDay = function (jd, t) {
@@ -161,8 +165,7 @@
     var root = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : {});
     var table = root[name];
     if (!table) return null;
-    var key = date.getFullYear() + '-' + two(date.getMonth() + 1) + '-' + two(date.getDate());
-    var row = table[key];
+    var row = sameDay(table, date.getFullYear(), two(date.getMonth() + 1) + '-' + two(date.getDate()));
     if (!row || row.length !== 6) return null;
     return {
       fajr: row[0], sunrise: row[1], dhuhr: row[2], asr: row[3], sunset: row[4], maghrib: row[4], isha: row[5],
@@ -171,10 +174,36 @@
     };
   }
 
+  /* The calendar prints the same six minutes for a day in every year. The
+     Ramadan of 2025, as it was printed, agrees with the table of 2026 on all
+     of its 145 times, so a day of another year is read from the same day of
+     the year the table holds, and the 29th of February from the 28th. */
+  var PRINTED = '2026-';
+  function sameDay(table, year, day) {
+    return table[year + '-' + day] || table[PRINTED + day] || (day === '02-29' ? table[PRINTED + '02-28'] : null);
+  }
+
   function two(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* Whether a day is in Ramadan by the app's own calendar, moved by as many
+     days as the reader moved it to follow the sighting of his country. */
+  function inRamadan(date) {
+    if (root.Hijri && root.Hijri.toHijri) {
+      var moved = root.Store && root.Store.get ? root.Store.get('hijriAdjust') : 0;
+      return root.Hijri.toHijri(date, moved || 0).m === 9;
+    }
+    try {
+      return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', timeZone: 'UTC' })
+        .format(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))) === '9';
+    } catch (e) { return false; }
+  }
+
+  /* Muscat is reckoned by Umm al-Qura here, but the two hours are Saudi Arabia's own. */
+  function inOman(lat, lng) { return lat > 16 && lat < 26.6 && lng >= 52 && lng < 60.5; }
 
   Calculator.prototype.timesFor = function (date, tzOffsetHours) {
     var method = METHODS[this.method] || {};
+    this.ramadan = !!method.ishaRamadan && !inOman(this.lat, this.lng) && inRamadan(date);
     var published = method.table ? fromTable(method.table, date) : null;
     /* the printed table gives the asr of the majority, so a hanafi reader keeps
        the formula's later asr while taking the rest from the table */

@@ -35,8 +35,19 @@ public final class OjeiriTable implements PrayerTimes.PublishedTable {
         }
     }
 
+    /** the calendar prints the same minutes for a day in every year, so a year the
+     *  table does not hold is read from the one it does, and the 29th of February
+     *  from the 28th */
+    private static final int PRINTED = 2026;
+
     @Override
     public int[] lookup(int year, int month, int day) {
+        int[] own = row(year, month, day);
+        if (own != null) return own;
+        return row(PRINTED, month, month == 2 && day == 29 ? 28 : day);
+    }
+
+    private int[] row(int year, int month, int day) {
         return days.get(String.format(Locale.US, "%04d-%02d-%02d", year, month, day));
     }
 

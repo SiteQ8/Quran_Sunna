@@ -95,8 +95,8 @@ test('hanafi asr falls after shafi asr', () => {
   assert.strictEqual(shafi.fajr, hanafi.fajr, 'asr school must not move fajr');
 });
 
-test('fixed interval isha methods sit ninety minutes after maghrib', () => {
-  const date = new Date(2026, 2, 15, 12);
+test('fixed interval isha methods sit ninety minutes after maghrib outside ramadan', () => {
+  const date = new Date(2026, 4, 15, 12);
   const t = new PE.Calculator({ lat: 21.4225, lng: 39.8262, method: 'Makkah' }).timesFor(date, 3);
   assert.strictEqual(t.isha - t.maghrib, 90);
 });
@@ -271,4 +271,19 @@ test('an hour never comes out as zero or thirteen on the twelve hour clock', () 
     assert.ok(hour >= 1 && hour <= 12, m + ' minutes came out as ' + shown);
     assert.match(shown, /^\d{1,2}:\d{2} [صم]$/, m + ' came out as ' + shown);
   }
+});
+
+test('umm al-qura calls isha two hours after maghrib in ramadan, in saudi arabia and nowhere else', () => {
+  const gap = (method, lat, lng, tz, y, m, d) => {
+    const t = new PE.Calculator({ lat: lat, lng: lng, method: method }).timesFor(new Date(y, m - 1, d), tz);
+    return t.isha - t.maghrib;
+  };
+  [['مكة', 21.4225, 39.8262], ['الرياض', 24.7136, 46.6753], ['الدمام', 26.3927, 49.9777]].forEach(function (c) {
+    assert.strictEqual(gap('Makkah', c[1], c[2], 3, 2027, 2, 7), 90, c[0] + ' on the last day of شعبان');
+    assert.strictEqual(gap('Makkah', c[1], c[2], 3, 2027, 2, 8), 120, c[0] + ' on the first of رمضان');
+    assert.strictEqual(gap('Makkah', c[1], c[2], 3, 2027, 3, 8), 120, c[0] + ' on the last of رمضان');
+    assert.strictEqual(gap('Makkah', c[1], c[2], 3, 2027, 3, 9), 90, c[0] + ' on the day of العيد');
+  });
+  assert.strictEqual(gap('Makkah', 23.588, 58.3829, 4, 2027, 2, 8), 90, 'مسقط keeps its hour and a half');
+  assert.strictEqual(gap('Qatar', 25.2854, 51.531, 3, 2027, 2, 8), 90, 'and so does الدوحة');
 });

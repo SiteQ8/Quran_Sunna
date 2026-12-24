@@ -4862,16 +4862,53 @@ test('kuwait follows the ojeiri calendar, served from its published table', () =
   assert.ok(t.published, 'a day of 2026 comes from the table');
   assert.deepStrictEqual([t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha], [246, 327, 707, 919, 1086, 1165],
     'the sixth of september two thousand and twenty six, as the calendar prints it');
-  assert.strictEqual(Object.keys(win.OJEIRI).length, 364, 'a year of days');
+  assert.strictEqual(Object.keys(win.OJEIRI).length, 365, 'every day of the year');
 });
 
-test('beyond the table the ojeiri method falls back with its isha calibration', () => {
+test('the calendar repeats itself, so a later year is read from the same day of the printed one', () => {
+  /* the ramadan of 2025 as it was printed from the same calendar, five prayers a day */
+  const printed = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ojeiri-ramadan-2025.json'), 'utf8'));
   const { win } = boot();
-  const t = win.App.helpers.computeTimes(new Date(2027, 8, 5));
-  assert.ok(!t.published, 'no table for two thousand and twenty seven');
-  const ministry = new win.PrayerEngine.Calculator({ lat: 29.3759, lng: 47.9774, method: 'Kuwait' }).timesFor(new Date(2027, 8, 5), 3);
-  assert.strictEqual(t.isha - ministry.isha, 2, 'isha sits two minutes later, as the table showed all year');
-  assert.strictEqual(t.fajr, ministry.fajr);
+  let off = 0;
+  printed.forEach(function (r) {
+    const [y, m, d] = r.d.split('-').map(Number);
+    const t = win.App.helpers.computeTimes(new Date(y, m - 1, d));
+    [t.fajr, t.dhuhr, t.asr, t.maghrib, t.isha].forEach(function (v, i) { if (v !== r.t[i]) off++; });
+  });
+  assert.strictEqual(printed.length, 29);
+  assert.strictEqual(off, 0, 'times of 2025 that differ from the table of 2026: ' + off);
+  const next = win.App.helpers.computeTimes(new Date(2027, 8, 5));
+  assert.ok(next.published, 'and 2027 comes from the calendar too');
+  assert.deepStrictEqual([next.fajr, next.sunrise, next.dhuhr, next.asr, next.maghrib, next.isha], [246, 327, 707, 919, 1086, 1165]);
+  const leap = win.App.helpers.computeTimes(new Date(2028, 1, 29)), before = win.App.helpers.computeTimes(new Date(2028, 1, 28));
+  assert.strictEqual(leap.fajr, before.fajr, 'a leap day takes the day before it');
+});
+
+test('without its table the ojeiri method is the ministry\'s, and sits on the calendar\'s own isha', () => {
+  const PE = require(path.join(DOCS, 'js', 'prayer-engine.js'));
+  const table = JSON.parse(/var OJEIRI = (\{.*?\});/s.exec(fs.readFileSync(path.join(DOCS, 'data', 'ojeiri.js'), 'utf8'))[1]);
+  const calc = new PE.Calculator({ lat: 29.3759, lng: 47.9774, method: 'Ojeiri' });
+  const keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const sum = [0, 0, 0, 0, 0, 0];
+  Object.keys(table).forEach(function (day) {
+    const [y, m, d] = day.split('-').map(Number);
+    const t = calc.timesFor(new Date(y, m - 1, d), 3);
+    assert.ok(!t.published);
+    keys.forEach(function (k, i) { sum[i] += table[day][i] - t[k]; assert.ok(Math.abs(table[day][i] - t[k]) <= 2, day + ' ' + k); });
+  });
+  sum.forEach(function (s, i) { assert.ok(Math.abs(s / 365) < 0.5, keys[i] + ' leans by ' + (s / 365).toFixed(2)); });
+});
+
+test('the two hours of umm al-qura follow the day the reader says ramadan began', () => {
+  const { win } = boot();
+  win.Store.set('lat', 24.7136); win.Store.set('lng', 46.6753); win.Store.set('zone', 'Asia/Riyadh'); win.Store.set('method', 'Makkah');
+  const gap = (m, d) => { const t = win.App.helpers.computeTimes(new win.Date(2027, m - 1, d)); return t.isha - t.maghrib; };
+  assert.strictEqual(gap(2, 8), 120, 'the first of ramadan by the calendar');
+  win.Store.set('hijriAdjust', -1);
+  assert.strictEqual(gap(2, 8), 90, 'the thirtieth of شعبان when the crescent was not seen');
+  assert.strictEqual(gap(2, 9), 120);
+  assert.strictEqual(gap(3, 9), 120, 'and the month ends a day later with it');
+  win.Store.set('hijriAdjust', 0);
 });
 
 test('a hanafi reader keeps the later asr even on a published day', () => {
