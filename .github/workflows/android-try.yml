@@ -50,16 +50,22 @@ jobs:
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
 
       # the emulator is a virtual machine, and without this it runs in software
-      # and takes longer to start than the whole job is given
+      # and takes longer to start than the whole job is given. The tool that
+      # makes the phone and the one that runs it look for it in two places
+      # unless they are told of one.
       - name: شغّل الهاتف
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
         run: |
+          mkdir -p "$ANDROID_AVD_HOME"
           sudo chmod 666 /dev/kvm
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -d pixel_5 \
             -k "system-images;android-${{ inputs.api }};google_apis;x86_64"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
-          adb wait-for-device
-          timeout 420 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          timeout 90 adb wait-for-device || { cat emulator.log; exit 1; }
+          timeout 420 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' \
+            || { tail -40 emulator.log; exit 1; }
           adb shell wm size 1080x2340
           adb install -r android/app/build/outputs/apk/debug/*.apk
 
