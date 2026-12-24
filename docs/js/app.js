@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.88.168';
+  var VERSION = '8.89.169';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -3812,6 +3812,7 @@
     } else {
       body.innerHTML = '<div class="ayah-block">' + html + spans.join('') + '</div>';
     }
+    if (window.Reading) window.Reading.drawn('reader');
     if (state.recite && state.recite.s === n) markReciting(state.recite.a);
     var last = Store.get('lastRead');
     rememberPlace(n, last && last.s === n ? last.a : 1);
@@ -3928,7 +3929,7 @@
       return '<button class="service" data-act="' + act + '" data-ref="' + ref + '"' + (extra || '') + '>' + icon(iconName) + '<span>' + label + '</span></button>';
     };
     var html = '<p class="ayah-block sheet-ayah">' + esc(text) + '</p>' +
-      (meaningLang() ? '<div id="meaning-slot">' + meaningHtml(s, a, true) + '</div>' : '') +
+      (meaningLang() ? '<div id="meaning-slot">' + meaningHtml(s, a, true) + '</div>' : '<div id="words-slot" data-ref="' + ref + '"></div>') +
       '<p class="source">سورة ' + esc(meta ? meta.ar : '') + '، آية ' + ar(a) +
       '، الجزء ' + ar(Mushaf.juzOf(s, a)) + '، صفحة ' + ar(Mushaf.pageOf(s, a)) + '</p>' +
       (Store.note(s, a) ? '<p class="verse-note">' + esc(Store.note(s, a)) + '</p>' : '') +
@@ -3950,6 +3951,7 @@
       }).join('') + '</div>' +
       '<div id="tafsir-slot" style="margin-top:12px"></div>';
     openSheet('آية ' + ar(a), html);
+    if (window.Reading) window.Reading.words(s, a);
     if (meaningLang()) {
       var fill = function () {
         var slot = $('meaning-slot');
@@ -4771,6 +4773,8 @@
     fitPrintedLines(body);
     if (book) fitSpread(body);
 
+    if (window.Reading) window.Reading.drawn('page');
+
     if ($('page-prev')) $('page-prev').disabled = leaves.right <= 1;
     if ($('page-next')) $('page-next').disabled = leaves.left >= PAGES_IN_MUSHAF;
     if (window.scrollTo) window.scrollTo(0, 0);
@@ -4861,7 +4865,9 @@
         var whole = to >= words.length;
         var cls = 'ayah' + (marked[s + ':' + a] ? ' is-marked' : '');
         var sajda = whole && Mushaf.isSajda(s, a) ? '<span class="sajda-mark" title="موضع سجدة">۩</span>' : '';
-        return '<span class="' + cls + '" data-ayah="' + s + ':' + a + '" data-a="' + a + '">' +
+        /* a piece that begins within its verse says how much of it went before */
+        var after = from > 1 && window.Tajweed ? ' data-from="' + window.Tajweed.signs(words.slice(0, from - 1).join('')) + '"' : '';
+        return '<span class="' + cls + '" data-ayah="' + s + ':' + a + '" data-a="' + a + '"' + after + '>' +
           esc(piece.replace(SAJDA_SIGN, '')) + sajda +
           (whole ? '\u2060<span class="ayah-num" data-n="' + mushafDigits(a) + '" aria-label="آية ' + a + '"></span>' : '') +
           '</span>';
@@ -10670,6 +10676,7 @@
     setSwitch($('settings-sky'), skyOn());
     setSwitch($('settings-fast-note'), !!Store.get('fastNote'));
     if ($('settings-page-layout')) $('settings-page-layout').value = Store.get('pageLayout') || 'flow';
+    if (window.Reading) window.Reading.settings();
     if ($('settings-listen')) $('settings-listen').value = Store.get('listenAs') || '';
     if ($('settings-clock')) $('settings-clock').value = Store.get('clock') === '24' ? '24' : '12';
     if ($('settings-wird')) $('settings-wird').value = Store.get('wirdAt') || '';

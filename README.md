@@ -22,7 +22,7 @@ The Quran, prayer times and adhkar on your phone, without ads.
 
 يعمل بلا إنترنت بعد أول زيارة، ولا يطلب حسابا ولا يتتبعك، وهو على [متجر آبل](https://apps.apple.com/app/id6814355836) و[Google Play](https://play.google.com/store/apps/details?id=com.eworldq8.sunnati).
 
-![الإصدار](https://img.shields.io/badge/الإصدار-8.88.168-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
+![الإصدار](https://img.shields.io/badge/الإصدار-8.89.169-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
 
 <p align="center">
   <img src="docs/screens/page.png" width="230" alt="صفحة من المصحف">
@@ -56,7 +56,8 @@ The Quran, prayer times and adhkar on your phone, without ads.
 - بحث يفهم الرسم العثماني والإملاء المعتاد معا، فمن كتب الصابرين ومن كتب الصبرين وصل إلى الآيات نفسها
 - خطة ختمة توزع الصفحات على المدة التي تختارها، وعلامات للقراءة والمراجعة والحفظ والتدبر، وملاحظات على الآيات
 - تلاوة بأصوات 16 قارئا تتابع الآية على الشاشة، ويمكن حفظ السور للاستماع بلا إنترنت
-- التفسير الميسر، ومعاني الآيات بعشر لغات، ومشاركة الآية صورة أو مقطعا
+- التفسير الميسر، ومعاني الكلمات من كتاب السراج في بيان غريب القرآن، ومعاني الآيات بعشر لغات، ومشاركة الآية صورة أو مقطعا
+- ألوان التجويد على النص نفسه، تستخرج من ضبط المصحف حرفا حرفا ولا تغير فيه شيئا
 
 **الأذكار والسنن**
 
@@ -87,6 +88,9 @@ docs/
   js/hijri.js           التقويم الهجري والمناسبات
   js/store.js           الإعدادات وسجل اليوم والنسخ الاحتياطية
   js/mushaf.js          نص المصحف والبحث وخطة الختمة
+  js/tajweed.js         أحكام التجويد وألوانها
+  js/reading.js         دليل الألوان ومعاني الكلمات
+  js/own.js             تذكيرات المستخدم وأذكاره
   js/app.js             التنقل والعرض والتفاعل
   i18n/                 جداول اللغات العشر
   data/                 المصحف والأذكار والأحاديث والمدن والقراء

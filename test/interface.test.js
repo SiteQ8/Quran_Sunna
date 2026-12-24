@@ -3200,10 +3200,11 @@ test('nothing in the page reaches out to another site for something it needs', (
   const html = fs.readFileSync(path.join(DOCS, 'index.html'), 'utf8');
   /* a link the reader may follow is not a thing the page needs; a src is.
      the openstreetmap credit is required by the licence of its map, and the
-     geonames one by the licence of the names of the places, and the two
+     geonames one by the licence of the names of the places, and those of the
+     two encyclopedias by the terms their texts are given on, and the two
      store links in About take a reader in a browser to the apps. */
   const outside = [...html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map((m) => m[1])
-    .filter((u) => !/github\.com|3li\.info|hisnmuslim\.com|alojeiri\.com|openstreetmap\.org\/copyright|www\.geonames\.org\/$|apps\.apple\.com\/app\/id6814355836|play\.google\.com\/store\/apps\/details\?id=com\.eworldq8\.sunnati/.test(u));
+    .filter((u) => !/github\.com|3li\.info|hisnmuslim\.com|alojeiri\.com|openstreetmap\.org\/copyright|www\.geonames\.org\/$|quranenc\.com\/ar\/browse\/arabic_seraj$|hadeethenc\.com\/$|apps\.apple\.com\/app\/id6814355836|play\.google\.com\/store\/apps\/details\?id=com\.eworldq8\.sunnati/.test(u));
   assert.deepStrictEqual(outside, [],
     'the shell should stand on its own, found: ' + outside.join(', '));
 });

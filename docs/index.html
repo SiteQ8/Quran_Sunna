@@ -506,6 +506,7 @@
     <p id="reader-meta"></p>
   </div>
   <div id="reader-body"></div>
+  <button class="tajweed-key" id="reader-key" data-act="tajweed-key" aria-label="دليل ألوان التجويد" hidden></button>
   <button class="btn btn-ghost btn-block" id="reader-done" style="margin-top:18px"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>أنهيت هذه السورة</button>
 </section>
 
@@ -560,6 +561,15 @@
     <button class="btn btn-ghost btn-icon" id="page-jump" aria-label="اذهب إلى صفحة أو جزء أو آية"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg></button>
   </div>
   <div class="reader-body page-body" id="page-body"></div>
+  <button class="tajweed-key" id="page-key" data-act="tajweed-key" aria-label="دليل ألوان التجويد" hidden></button>
+  <section class="fold" id="page-words" hidden>
+    <button class="fold-head" data-act="page-words" aria-expanded="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-text"/></svg>
+      <span class="fold-title">معاني كلمات الصفحة</span>
+      <svg class="icon fold-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </button>
+    <div class="fold-body" id="page-words-list"></div>
+  </section>
   <div class="page-nav">
     <button class="btn btn-ghost" id="page-prev" aria-label="الصفحة السابقة"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-step-prev"/></svg><span class="bar-word">السابقة</span></button>
     <button class="btn btn-ghost" id="page-random" aria-label="افتح صفحة عشوائية"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
@@ -1048,6 +1058,8 @@
         <option value="flow">نص متّصل</option>
         <option value="madinah">كما طُبعت</option>
       </select></div>
+    <div class="setting" id="settings-tajweed-row" hidden><span><span class="setting-label">ألوان التجويد</span><br><span class="setting-note">تلون في المصحف مواضع المد والغنة والقلقلة وما لا ينطق، ودليلها تحت الصفحة</span></span>
+      <button class="switch" id="settings-tajweed" role="switch" aria-checked="false" aria-label="ألوان التجويد"></button></div>
     <div class="setting"><span><span class="setting-label">عند الاستماع لسورة</span><br><span class="setting-note">متّصلة بلا وقفة، أو مع تعليم كل آية</span></span>
       <select class="select" id="settings-listen">
         <option value="">اسألني كل مرة</option>
@@ -1298,6 +1310,8 @@
     <div class="card-head"><h2>المصادر</h2></div>
     <p class="setting-note">نص المصحف برواية حفص عن عاصم بالرسم العثماني، والأذكار من حصن المسلم، والأحاديث من الأربعين النووية، ثم التلاوات من شبكة القرآن المفتوحة، وخريطة المساجد وبياناتها من <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
     <p class="setting-note">أسماء الأماكن من <a href="https://www.geonames.org/">GeoNames</a></p>
+    <p class="setting-note">معاني كلمات القرآن من كتاب السراج في بيان غريب القرآن، كما تنشره موسوعة <a href="https://quranenc.com/ar/browse/arabic_seraj">QuranEnc.com</a></p>
+    <p class="setting-note">معاني الأحاديث بلغاتها من موسوعة <a href="https://hadeethenc.com/">HadeethEnc.com</a></p>
     <p class="setting-note" id="about-meanings" hidden></p>
   </div>
   <div class="card">
@@ -1441,9 +1455,11 @@
 <script src="js/hijri.js"></script>
 <script src="js/store.js"></script>
 <script src="js/mushaf.js"></script>
+<script src="js/tajweed.js"></script>
 <script src="js/verse-video.js"></script>
 <script src="js/app.js"></script>
 <script src="js/own.js"></script>
+<script src="js/reading.js"></script>
 <script src="js/notice.js"></script>
 </body>
 </html>

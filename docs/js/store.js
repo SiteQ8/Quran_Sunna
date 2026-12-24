@@ -93,6 +93,8 @@
     jumuahNightSheet: true,
     /* the painted sky of the hour in the niche of the clock */
     sky: true,
+    /* the colours of tajweed over the mushaf, laid only when asked for */
+    tajweed: false,
     jumuahNightArmed: '',
     qadaDone: {},
     afterPrayerOff: false,

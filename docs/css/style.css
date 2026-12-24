@@ -1620,6 +1620,52 @@ html:not([lang='ar']) .meter-head { flex-wrap: wrap; column-gap: var(--s3); row-
   border-radius: 6px;
 }
 
+/* the colours of tajweed (js/tajweed.js): laid over the letters by the
+   browser's own highlights, and each named here for the paper and for the
+   night, dark enough or light enough to be read as text */
+:root {
+  --tj-long: #a4133c; --tj-madd: #b93a0a; --tj-stop: #8a5a00;
+  --tj-ghunnah: #13703a; --tj-qalqalah: #1f4fbf; --tj-silent: #7b8087;
+}
+[data-theme='dark'] {
+  --tj-long: #ff7a6b; --tj-madd: #ffa25c; --tj-stop: #e6c25a;
+  --tj-ghunnah: #6fd08c; --tj-qalqalah: #8fb7ff; --tj-silent: #8d938f;
+}
+::highlight(tajweed-long) { color: #a4133c; }
+::highlight(tajweed-madd) { color: #b93a0a; }
+::highlight(tajweed-stop) { color: #8a5a00; }
+::highlight(tajweed-ghunnah) { color: #13703a; }
+::highlight(tajweed-qalqalah) { color: #1f4fbf; }
+::highlight(tajweed-silent) { color: #7b8087; }
+[data-theme='dark'] ::highlight(tajweed-long) { color: #ff7a6b; }
+[data-theme='dark'] ::highlight(tajweed-madd) { color: #ffa25c; }
+[data-theme='dark'] ::highlight(tajweed-stop) { color: #e6c25a; }
+[data-theme='dark'] ::highlight(tajweed-ghunnah) { color: #6fd08c; }
+[data-theme='dark'] ::highlight(tajweed-qalqalah) { color: #8fb7ff; }
+[data-theme='dark'] ::highlight(tajweed-silent) { color: #8d938f; }
+.tajweed-key {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s3); width: 100%; min-height: 44px;
+  margin-top: var(--s3); padding: var(--s2) var(--s3); align-items: center;
+  background: var(--raised); border-radius: var(--r-md); box-shadow: var(--shadow);
+  font-size: var(--step--1); color: var(--ink-2);
+}
+.tajweed-key[hidden] { display: none; }
+.tj-name { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tj-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+.tj-row .row-mark { background: none; }
+.tj-row .tj-dot { width: 18px; height: 18px; }
+.tj-long { background: var(--tj-long); } .tj-madd { background: var(--tj-madd); } .tj-stop { background: var(--tj-stop); }
+.tj-ghunnah { background: var(--tj-ghunnah); } .tj-qalqalah { background: var(--tj-qalqalah); } .tj-silent { background: var(--tj-silent); }
+/* the meanings of the uncommon words, with the verse and under the page */
+#page-words { margin-top: var(--s3); }
+.verse-words { margin: var(--s2) 0 var(--s3); padding: var(--s3) var(--s4); background: var(--sunken); border-radius: var(--r-md); }
+.word-line { font-family: var(--naskh); font-size: calc(1rem * var(--quran-scale)); line-height: 2; }
+.word-line b { color: var(--accent-ink); font-weight: 700; }
+.verse-words .source, #page-words .source { margin-top: var(--s2); }
+.page-verse { display: grid; grid-template-columns: 44px 1fr; align-items: start; border-bottom: 1px solid var(--line-soft); padding: var(--s1) 0; }
+.page-words-surah { margin: var(--s3) 0 var(--s1); }
+.page-verse-num { min-width: 44px; min-height: 44px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
 .ayah { white-space: normal; }
 .ayah-num {
   display: inline-block; position: relative; width: 1.9em; height: 1.9em;

@@ -424,7 +424,10 @@ test('the worker keeps the gazetteer once it is fetched, never in the shell, and
   const shell = /var SHELL = \[([\s\S]*?)\];/.exec(sw)[1];
   assert.ok(shell.indexOf('places') === -1, 'not every reader carries the names of the world');
   const carry = /function carryOver\(cache\) \{([\s\S]*?)\n\}/.exec(sw)[1];
-  assert.ok(/\|places\)\\\.json\$/.test(carry), 'an update moves the kept copy across as it is');
+  assert.ok(/\|places\|words\)\\\.json\$/.test(carry), 'an update moves the kept copy across as it is, and the words of the mushaf with it');
+  /* the hadiths were twenty and are forty two under the same names, so their
+     meanings are asked for again rather than moved */
+  assert.ok(/meanings\\\/hadith-\[a-z\]\+\\\.json\$\/\.test\(at\)\) \{\s*return cache\.add/.test(carry), 'and the hadiths are fetched again');
 
   /* asked for once with the network, then answered without it */
   const kept = new Map();
