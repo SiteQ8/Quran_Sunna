@@ -162,7 +162,7 @@ test('the page and the phone name the parts of the card alike', () => {
   const shared = swift('Shared/Sitting.swift');
   const page = fs.readFileSync(path.join(ROOT, 'docs/js/float.js'), 'utf8');
   const read = [...shared.matchAll(/(?:word|number)\("(\w+)"\)|row\["(\w+)"\]/g)].map((m) => m[1] || m[2])
-    .concat([...swift('Sunnati/Sitting.swift').matchAll(/row\["(\w+)"\]/g)].map((m) => m[1]));
+    .concat([...swift('Sunnati/SittingKeeper.swift').matchAll(/row\["(\w+)"\]/g)].map((m) => m[1]));
   assert.ok(read.length >= 12, 'got ' + read.join());
   new Set(read).forEach(function (key) {
     assert.ok(new RegExp('row\\.' + key + ' =|[{ ]' + key + ': ').test(page), 'the page never says ' + key);
