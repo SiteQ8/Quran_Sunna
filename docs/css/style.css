@@ -1931,6 +1931,8 @@ html:not([lang='ar']):not([lang='ur']):not([lang='fa']) .compass-north { display
 /* a month over its days is a heading, and a heading starts with a capital in
    the languages that have them, though their tables write the month small */
 html:not([lang='ar']) .cal-month::first-letter { text-transform: uppercase; }
+/* and so is the name of a screen, for the one named after a month */
+html:not([lang='ar']) .view-head h1::first-letter { text-transform: uppercase; }
 .compass-read { text-align: center; font-size: var(--step-3); font-weight: 300; direction: ltr; font-variant-numeric: tabular-nums; }
 
 /* ---------- misc ---------- */

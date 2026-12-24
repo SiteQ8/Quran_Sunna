@@ -352,6 +352,7 @@ test('a month over its timetable is said the way a heading says it', async () =>
   assert.strictEqual(win.I18n.tx('19 أكتوبر 2026'), '19\u00A0октября\u00A02026', 'after a day it is still that day\'s month');
   const CSS = fs.readFileSync(path.join(DOCS, 'css', 'style.css'), 'utf8');
   assert.match(CSS, /html:not\(\[lang='ar'\]\) \.cal-month::first-letter \{ text-transform: uppercase; \}/);
+  assert.match(CSS, /html:not\(\[lang='ar'\]\) \.view-head h1::first-letter \{ text-transform: uppercase; \}/, 'and so does a screen named after a month');
 });
 
 test('the compass keeps its north mark where north is still the Arabic letter', () => {
