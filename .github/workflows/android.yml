@@ -61,6 +61,14 @@ on:
         type: choice
         options: [alpha, production]
         default: alpha
+      # The watch goes with the phone, which has to carry the line to it. Play
+      # takes a watch's package only on a track of its own, wear:production or
+      # wear:qa for the internal test, and only once the form factor has been
+      # added by hand: Play Console, Advanced settings, Form factors, Wear OS.
+      wear:
+        description: 'ومعه تطبيق الساعة، بعد إضافة Wear OS في Play Console'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -153,7 +161,9 @@ jobs:
 
       - name: ابنِ ووقّع
         if: steps.signing.outputs.ready == 'yes'
-        run: cd android && ./gradlew --no-daemon bundleRelease assembleRelease
+        env:
+          WEAR: ${{ inputs.wear && '-Pwear :watch:bundleRelease' || '' }}
+        run: cd android && ./gradlew --no-daemon $WEAR :app:bundleRelease :app:assembleRelease
 
       # the fingerprint is printed so a mismatch with assetlinks.json shows in
       # the log rather than as a silent break in the domain link
@@ -172,6 +182,7 @@ jobs:
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
+            android/watch/build/outputs/bundle/release/*.aab
           retention-days: 14
 
       # Straight to the closed test when the service account is there. Google
@@ -201,11 +212,17 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
           TRACK: ${{ inputs.track || 'alpha' }}
+          WEAR: ${{ inputs.wear }}
         run: |
           pip install --quiet cryptography
           python3 tools/android/play-upload.py \
             --aab "$(ls android/app/build/outputs/bundle/release/*.aab | head -1)" \
             --track "$TRACK" --notes play/whatsnew
+          if [ "$WEAR" = true ]; then
+            python3 tools/android/play-upload.py \
+              --aab "$(ls android/watch/build/outputs/bundle/release/*.aab | head -1)" \
+              --track "$([ "$TRACK" = production ] && echo wear:production || echo wear:qa)" --notes play/whatsnew
+          fi
 
       - name: امسح المفتاح
         if: always()

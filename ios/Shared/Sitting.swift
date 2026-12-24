@@ -80,6 +80,9 @@ struct SittingIntent: LiveActivityIntent {
   init(_ key: String) { self.key = key }
 
   func perform() async throws -> some IntentResult {
+    #if DEBUG
+    NSLog("sunnati card: %@", key)
+    #endif
     if key == "add" {
       await SittingKeys.add()
     } else {

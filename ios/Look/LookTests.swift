@@ -66,6 +66,12 @@ final class LookTests: XCTestCase {
     board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.032)).press(forDuration: 1.3)
     sleep(2)
     keep(name + "-2-island-open")
+    if name == "count" {
+      /* the button of the island, with the phone open */
+      board.coordinate(withNormalizedOffset: CGVector(dx: 0.82, dy: 0.118)).tap()
+      sleep(2)
+      keep(name + "-2-island-added")
+    }
     XCUIDevice.shared.press(.home)
     sleep(1)
     toLock()
@@ -125,18 +131,39 @@ final class LookTests: XCTestCase {
     leave("long")
   }
 
+  /* The simulator of iOS 27 answers for the reader that no alarm is allowed and
+     never shows its question, so the leave is given in the settings, as a reader
+     who first refused would give it. And it does not ring while it is locked, so
+     the ringing is looked at on the home screen. */
   func test5Alarm() {
     open("App.go('reminders');document.getElementById('settings-fajr-alarm-row').scrollIntoView({block:'center'});SunnatiApp.askAlarm()")
     keep("alarm-0-asks")
     answer(["Allow", "السماح", "OK"])
     keep("alarm-1-answered")
-    /* one that rings in a minute, with the phone locked */
-    open("SunnatiApp.setFajrAlarm(JSON.stringify({at:[Date.now()+45000],t:'بقي على أذان الفجر 20 دقيقة',x:'إيقاف'}))")
-    toLock()
-    sleep(50)
-    keep("alarm-2-rings")
+
+    let app = XCUIApplication()
+    app.launchArguments = ["-shooting", "-settings"]
+    app.launch()
+    sleep(8)
+    keep("alarm-2-settings")
+    let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+    print("LOOK settings:", settings.switches.allElementsBoundByIndex.map { $0.label + "=" + String(describing: $0.value ?? "") })
+    let leave = settings.switches.matching(NSPredicate(format: "label CONTAINS[c] 'alarm'")).firstMatch
+    if leave.waitForExistence(timeout: 5) {
+      if (leave.value as? String) == "0" { leave.switches.firstMatch.exists ? leave.switches.firstMatch.tap() : leave.tap() }
+      sleep(2)
+      print("LOOK alarms allowed:", leave.value ?? "")
+    }
+    keep("alarm-3-allowed")
+
+    open("SunnatiApp.setFajrAlarm(JSON.stringify({at:[Date.now()+40000],t:'بقي على أذان الفجر 20 دقيقة',x:'إيقاف'}))")
+    XCUIDevice.shared.press(.home)
+    for i in 0..<5 {
+      sleep(9)
+      keep("alarm-4-rings-" + String(i))
+    }
     answer(["Stop", "إيقاف"])
-    keep("alarm-3-stopped")
+    keep("alarm-5-stopped")
   }
 
   func test6English() {

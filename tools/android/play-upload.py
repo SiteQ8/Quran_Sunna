@@ -152,7 +152,7 @@ def main():
             held = True
         if held:
             print('::warning::اعتُمد التحرير، لكن Google لا يرسله للمراجعة تلقائياً، فأرسله من Play Console في نظرة عامة على النشر')
-        elif a.track == 'production':
+        elif a.track.endswith('production'):
             print('اعتُمد التحرير، والإصدار في مراجعة Google ثم يصل الجميع')
         else:
             print('اعتُمد التحرير، والحزمة عند المختبرين')

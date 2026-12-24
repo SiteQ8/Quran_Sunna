@@ -894,6 +894,12 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
      the store is not made with this in it. */
   private func doWhenReady(_ tries: Int = 0) {
     let args = ProcessInfo.processInfo.arguments
+    /* -settings: the page of this app in the phone's settings, which only the
+       app itself can open */
+    if args.contains("-settings"), let page = URL(string: UIApplication.openSettingsURLString) {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) { UIApplication.shared.open(page) }
+      return
+    }
     guard let d = args.firstIndex(of: "-do"), d + 1 < args.count, tries < 120,
           let script = Data(base64Encoded: args[d + 1]).flatMap({ String(data: $0, encoding: .utf8) }) else { return }
     web.evaluateJavaScript("!!(window.App && App.state && App.state.view && window.Mushaf && Mushaf.ready())") { ready, _ in

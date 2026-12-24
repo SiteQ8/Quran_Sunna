@@ -94,8 +94,8 @@ jobs:
           ls "$RUNNER_TEMP/look" | head -40
           # what the app itself wrote down of anything the phone refused it
           xcrun simctl spawn "$PHONE" log show --last 45m --style compact \
-            --predicate 'process == "Sunnati" AND (eventMessage CONTAINS "sunnati" OR subsystem CONTAINS "AlarmKit")' 2>/dev/null \
-            | grep -v "^Timestamp" | cut -c1-400 | tail -40 | sed 's/^/LOG /' || true
+            --predicate '(process == "Sunnati" AND (eventMessage CONTAINS "sunnati" OR subsystem CONTAINS "AlarmKit")) OR eventMessage CONTAINS "SittingIntent"' 2>/dev/null \
+            | grep -v "^Timestamp" | cut -c1-400 | tail -60 | sed 's/^/LOG /' || true
 
       - name: احفظ الصور
         if: always() && inputs.look
