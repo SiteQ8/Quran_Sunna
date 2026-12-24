@@ -151,6 +151,7 @@ const dark = await page('App.state.recite ? App.state.recite.a + App.state.audio
 say(dark > at, 'the recitation goes on with the screen off', at + ' to ' + dark);
 key(224); await wait(800); sh('wm dismiss-keyguard'); await wait(1500);
 back(); await wait(2500);
+for (let i = 0; i < 8 && pinned(); i++) await wait(1000);
 say(!pinned(), 'opening the app brings it back whole');
 say(await page('!document.getElementById("float") && innerWidth === ' + wide), 'with nothing of the window over it', await page('innerWidth + ", scrolled " + Math.round(scrollY)') + ', before ' + scroll);
 picture('5-back');

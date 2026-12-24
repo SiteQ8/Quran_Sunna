@@ -93,6 +93,17 @@ jobs:
           free -m
           sudo dmesg | tail -15
           timeout 20 adb logcat -d -t 400 '*:E' | tail -60 || true
+          # what each thread stood at when the system said the app does not answer
+          timeout 30 adb root || true
+          sleep 4
+          timeout 60 adb shell 'cat /data/anr/* 2>/dev/null' > anr.txt || true
+          python3 - <<'P'
+          import re
+          for one in open('anr.txt', encoding='utf-8', errors='replace').read().split('----- pid ')[1:]:
+              if 'com.eworldq8.sunnati' in one[:400]:
+                  main = re.search(r'"main" prio.*?(?=\n\n)', one, re.S)
+                  print(one[:60].strip()); print(main.group(0)[:3500] if main else 'no main thread'); break
+          P
 
       - name: احفظ الصور
         if: always()
@@ -102,4 +113,5 @@ jobs:
           path: |
             try/*.png
             emulator.log
+            anr.txt
           retention-days: 14
