@@ -27,13 +27,21 @@ const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : '
 const picture = (name) => { try { fs.writeFileSync(path.join(OUT, name + '.png'), adb('exec-out', 'screencap', '-p')); } catch (e) { console.log('      no picture of ' + name); } };
 setTimeout(() => { console.log('NOT   finished in twelve minutes'); picture('0-stopped'); process.exit(1); }, 12 * 60000);
 
-let socket = null, turn = 0, life = '';
+let socket = null, turn = 0, life = '', ready = false;
+const alive = () => { try { return sh('pidof ' + APP); } catch (e) { return ''; } };
 const waiting = new Map();
 /* The line to the page. A new language opens the page again, and with it a new
    line; the app itself is to live through the whole trial. */
 async function connect() {
-  const pid = sh('pidof ' + APP);
-  if (life && pid !== life) say(false, 'the app lived on', 'was ' + life + ', is ' + pid);
+  let pid = alive();
+  if (life && pid !== life) {
+    /* the system writes down why it ended a process: its own services, which an
+       emulator just started brings up to date, take every app down that leans on
+       them, and that is not the app's doing */
+    const why = sh("logcat -d -b events | grep -E 'am_(kill|proc_died|crash|anr)' | grep " + APP + ' | tail -4 || true');
+    say(/am_crash|am_anr/.test(why) ? false : !ready, 'the app was taken down' + (ready ? ' in the middle of the trial' : ' before the trial began, and is opened again'), why || 'with no word of why');
+    if (!pid) { sh('am start -n ' + APP + '/.MainActivity'); await wait(8000); pid = alive(); }
+  }
   life = pid;
   adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
   for (let i = 0; i < 40; i++) {
@@ -101,6 +109,7 @@ await wait(3000);
 await until('App.state.view && Mushaf.ready() && document.documentElement.lang === "ar"', 60);
 await wait(4000);
 await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); return 1; })()');
+ready = true;
 say(await page('SunnatiApp.canFloat()'), 'this phone has the small window');
 
 /* ---- a recitation ---- */

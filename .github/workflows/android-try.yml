@@ -77,6 +77,9 @@ jobs:
           timeout 420 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' \
             || { tail -40 emulator.log; exit 1; }
           adb shell wm size 1080x2340
+          # the phone's own services bring themselves up to date in its first
+          # minute, and take down whatever leans on them as they do
+          sleep 45
           adb install -r android/app/build/outputs/apk/debug/*.apk
 
       - name: جرّب
