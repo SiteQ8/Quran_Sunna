@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- On android 11 and later an app sees no other app unless it says what it
          looks for; a link to another site opens in the phone's browser. -->
@@ -41,7 +42,12 @@
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:theme="@style/Theme.App">
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.App"
+        tools:targetApi="33">
+        <!-- the back gesture is answered through a callback (MainActivity), which
+             android 13, 14 and 15 only listen to when it is said here: without it
+             a step back closed the app from whatever screen it stood on -->
 
         <meta-data
             android:name="asset_statements"

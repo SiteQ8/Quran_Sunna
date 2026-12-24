@@ -147,6 +147,11 @@ say(await page('!document.getElementById("float") && innerWidth === ' + wide), '
 picture('5-back');
 
 /* ---- the back button ---- */
+const since = await page('performance.timeOrigin');
+await page('App.go("tasbih"); 1');
+await wait(800);
+key(4); await wait(1500);
+say(await page('App.state.view') === 'reader', 'a step back goes to the screen before', await stands());
 await page('App.go("home"); 1');
 await wait(500);
 console.log('      ' + await stands());
@@ -155,7 +160,8 @@ for (let i = 0; i < 6 && !pinned() && /mResumedActivity.*sunnati|topResumedActiv
   console.log('      back ' + (i + 1) + ': ' + await stands() + (pinned() ? ', in the window' : ''));
 }
 await wait(1500);
-say(await page('App.state.audio && !App.state.audio.paused').catch(() => false), 'the back button leaves the app and not the recitation');
+say(await page('App.state.audio && !App.state.audio.paused').catch(() => false), 'the last step back leaves the app and not the recitation');
+say(await page('performance.timeOrigin').catch(() => 0) === since, 'and opens nothing anew on the way');
 picture('6-back-button');
 back(); await wait(2500);
 console.log('      ' + await stands());

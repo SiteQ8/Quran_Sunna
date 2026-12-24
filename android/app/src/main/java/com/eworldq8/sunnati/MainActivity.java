@@ -123,6 +123,28 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, url)); } catch (Exception e) { Log.w("sunnati", "no browser for " + url); }
                 return true;
             }
+
+            /* A page opened again in its own place, in another language or after
+               an update, begins its steps anew. The steps before it belong to a
+               page that is gone, and a step back to one of them opened the app a
+               third time and cut what was sounding, rather than leaving. The
+               finish is told of every step within the page too, so the start is
+               what says that one was opened. */
+            private String place = "";
+            private boolean again;
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                String at = url.replaceAll("[?#].*$", "");
+                again = at.equals(place);
+                place = at;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (again) view.clearHistory();
+                again = false;
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
