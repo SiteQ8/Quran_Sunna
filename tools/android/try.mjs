@@ -66,6 +66,9 @@ async function until(expression, seconds) {
   return false;
 }
 
+/* where the page stands, and since when it has been this page: one opened anew
+   has another beginning */
+const stands = () => page('App.state.view + ", " + history.length + " steps, open since " + Math.round(performance.timeOrigin / 1000) % 10000 + ", " + (App.state.audio ? App.state.audio.paused ? "paused" : "sounding" : "silent")').catch((e) => 'no page: ' + e.message.slice(0, 120));
 const pinned = () => /mode=pinned|windowingMode=2\b/.test(sh('dumpsys activity activities'));
 function windowAt() {
   /* the task the system pinned, and where it stands */
@@ -111,7 +114,8 @@ say(/description=[^\n]*سورة الكهف/.test(before), 'which names the surah
 picture('1-reader');
 const scroll = await page('Math.round(scrollY)');
 home();
-await wait(6000);
+await wait(1500); picture('2-window-at-once');
+await wait(4000);
 say(pinned(), 'leaving opens the small window', JSON.stringify(windowAt()));
 say(await page('!!document.getElementById("float")'), 'and the page draws what stands in it');
 say(await page('innerWidth') === wide && await page('innerHeight') === high, 'and keeps its own size under it', await page('innerWidth + "x" + innerHeight') + ' was ' + wide + 'x' + high);
@@ -125,7 +129,7 @@ say(await page('App.state.audio.paused'), 'pause pauses');
 say(/state=(PAUSED\(2\)|2)/.test(session()), 'and the phone knows it');
 key(79); await wait(1800);
 say(!(await page('App.state.audio.paused')), 'the one button of a headset plays');
-sh('cmd statusbar expand-notifications'); await wait(2500); picture('3-shade'); sh('cmd statusbar collapse'); await wait(1200);
+sh('cmd statusbar expand-notifications'); await wait(2500); picture('3-shade'); sh('cmd statusbar collapse'); await wait(3000);
 
 const box = windowAt();
 if (box) {
@@ -145,11 +149,16 @@ picture('5-back');
 /* ---- the back button ---- */
 await page('App.go("home"); 1');
 await wait(500);
-for (let i = 0; i < 6 && !pinned() && /mResumedActivity.*sunnati|topResumedActivity=.*sunnati/.test(sh('dumpsys activity activities')); i++) { key(4); await wait(1500); }
+console.log('      ' + await stands());
+for (let i = 0; i < 6 && !pinned() && /mResumedActivity.*sunnati|topResumedActivity=.*sunnati/.test(sh('dumpsys activity activities')); i++) {
+  key(4); await wait(1500);
+  console.log('      back ' + (i + 1) + ': ' + await stands() + (pinned() ? ', in the window' : ''));
+}
 await wait(1500);
 say(await page('App.state.audio && !App.state.audio.paused').catch(() => false), 'the back button leaves the app and not the recitation');
 picture('6-back-button');
-back(); await wait(2000);
+back(); await wait(2500);
+console.log('      ' + await stands());
 
 /* ---- a whole surah, stopped from outside ---- */
 await page('Store.set("reciter", "ar.minshawi"); App.helpers.playWholeSurah(36); 1');
