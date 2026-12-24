@@ -1,9 +1,10 @@
-/* The Apple Watch. The iPhone's app carries one of its own (ios/Watch) with the
-   coming prayer, the day's times, a tasbih, the adhkar and the qibla. It works
-   nothing out for itself: what it shows is worked out here and handed over
-   whole, in the reader's own language, a month of days at a time, so a watch
-   whose phone is not opened for weeks still knows the next prayer. What is
-   counted on the wrist comes back here and is added to its day. */
+/* The watches. The iPhone's app carries one of its own (ios/Watch), and beside
+   the Android app stands another (android/watch), each with the coming prayer,
+   the day's times, a tasbih, the adhkar and the qibla. Neither works anything
+   out for itself: what it shows is worked out here and handed over whole, in
+   the reader's own language, a month of days at a time, so a watch whose phone
+   is not opened for weeks still knows the next prayer. What is counted on the
+   wrist comes back here and is added to its day. */
 (function (window) {
   'use strict';
 
@@ -53,6 +54,7 @@
 
   function data() {
     var widget = H.widgetData(), named = names(widget), at = H.place();
+    var known = at && isFinite(at.lat) && isFinite(at.lng);
     var titles = {};
     LISTS.forEach(function (key) {
       if (typeof AZKAR_DB !== 'undefined' && AZKAR_DB[key]) titles[key] = K.tongue(AZKAR_DB[key].title);
@@ -61,7 +63,11 @@
       v: 1, lang: widget.lang, rtl: widget.dir !== 'ltr', digits: widget.digits,
       h24: Store.get('clock') === '24', am: widget.words.am, pm: widget.words.pm,
       place: widget.place,
-      qibla: at && isFinite(at.lat) && isFinite(at.lng) ? +window.PrayerEngine.qibla(at.lat, at.lng).toFixed(1) : null,
+      qibla: known ? +window.PrayerEngine.qibla(at.lat, at.lng).toFixed(1) : null,
+      /* where the reader is, to a tenth of a degree: enough for a watch to know
+         how far its needle stands from the true north there, with no leave
+         asked for a place of its own */
+      at: known ? [+(+at.lat).toFixed(1), +(+at.lng).toFixed(1)] : null,
       names: FIVE.map(function (k) { return named[k] || ''; }), friday: named.friday,
       days: days(),
       phrases: H.phraseList().map(function (p) { return { t: p.own ? p.t : K.tongue(p.t), n: p.target }; }),

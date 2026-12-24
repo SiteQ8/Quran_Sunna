@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next">Следующий намаз</string>
+    <string name="sample">Магриб</string>
+    <string name="empty">Откройте Sunnati на телефоне один раз, и время намаза появится на часах</string>
+</resources>

@@ -141,10 +141,16 @@ public final class Bridge {
     public void pageReady() {
         host.runOnUiThread(new Runnable() {
             @Override public void run() {
-                if (host instanceof MainActivity) ((MainActivity) host).dismissSplash();
+                if (!(host instanceof MainActivity)) return;
+                ((MainActivity) host).dismissSplash();
+                ((MainActivity) host).listenToWatch();
             }
         });
     }
+
+    /** What a watch shows, worked out by the page once it is told of one. */
+    @JavascriptInterface
+    public void setWatchData(String json) { WatchLink.send(host, json); }
 
     /** Whether something is sounding, so the app knows not to pause the page
      *  when the reader leaves it. */

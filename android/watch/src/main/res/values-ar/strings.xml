@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next">الصلاة القادمة</string>
+    <string name="sample">المغرب</string>
+    <string name="empty">افتح سنتي على هاتفك مرة لتصل المواقيت إلى الساعة</string>
+</resources>

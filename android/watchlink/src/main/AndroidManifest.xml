@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- woken by Google's services when the watch has counted something, or
+             when the app is put on a watch; nothing else can reach it, for only
+             they are let through the wear scheme -->
+        <service
+            android:name="com.eworldq8.sunnati.WatchLinkService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED"/>
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/counted"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED"/>
+                <data android:scheme="wear" android:host="*"/>
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

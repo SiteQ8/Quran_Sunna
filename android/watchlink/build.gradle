@@ -1,0 +1,23 @@
+/* The phone's end of the line to a watch, in a module of its own, so what it
+   needs of Google's comes into the package only when a build asks for it. */
+plugins { id 'com.android.library' }
+
+android {
+    namespace 'com.eworldq8.sunnati.link'
+    compileSdk 36
+    defaultConfig { minSdk 26 }
+
+    /* as in the phone's package: nothing lint warns of is let stand */
+    lint {
+        warningsAsErrors true
+        abortOnError true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-wearable:20.0.1'
+}

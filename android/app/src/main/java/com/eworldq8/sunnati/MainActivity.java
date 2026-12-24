@@ -31,6 +31,7 @@ import android.view.WindowInsetsController;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import android.webkit.GeolocationPermissions;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -642,6 +643,27 @@ public class MainActivity extends Activity {
     }
 
     private boolean started = false;
+
+    /* A watch that has the app, and what was counted on it: kept until the page
+       says that it has them, so none is lost to a page that is asleep. */
+    void listenToWatch() {
+        WatchLink.start(this, new WatchLink.Ears() {
+            @Override public void found() { tellPage("App.helpers.handWatch()"); }
+            @Override public void counted() { handCounted(); }
+        });
+        handCounted();
+    }
+
+    private void handCounted() {
+        final String rows = WatchLink.waiting(this);
+        if (rows.length() == 0 || web == null) return;
+        web.evaluateJavascript("(function(){try{return App.helpers.fromWatch(" + rows + ")}catch(e){return false}})()", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String done) {
+                if ("true".equals(done)) WatchLink.taken(MainActivity.this, rows);
+            }
+        });
+    }
 
     private void tellPage(String script) {
         if (web == null) return;

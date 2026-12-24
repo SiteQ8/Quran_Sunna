@@ -1,0 +1,79 @@
+/* The app of an Android watch. It works nothing out for itself: the phone's app
+   hands it a month of days (docs/js/watch.js, android/watchlink), and it shows
+   the coming prayer, the day's times, a tasbih, the adhkar and the qibla. Built
+   with  ./gradlew -Pwear :watch:bundleRelease  and sent on a track of its own. */
+plugins { id 'com.android.application' }
+
+/* the faces and the icon are the phone's own, and the adhkar are those the
+   other watch carries: copied from where they are rather than kept twice */
+def shared = layout.buildDirectory.dir('shared')
+tasks.register('shared', Copy) {
+    from("$rootDir/app/src/main/res") {
+        include 'font/plex_*_regular.ttf', 'font/plex_*_semibold.ttf'
+        include 'mipmap-*/ic_launcher*', 'drawable/ic_launcher_*.xml', 'drawable/ic_notification.xml'
+        into 'res'
+    }
+    from("$rootDir/../ios/Watch") {
+        include 'adhkar.json'
+        into 'assets'
+    }
+    into shared
+}
+preBuild.dependsOn 'shared'
+
+android {
+    namespace 'com.eworldq8.sunnati.watch'
+    compileSdk 36
+
+    defaultConfig {
+        /* one app on the phone and on the wrist, so the two are let speak to
+           each other; the store tells them apart by the number of the build */
+        applicationId "com.eworldq8.sunnati"
+        minSdk 30
+        targetSdk 36
+        versionCode 1000458
+        versionName "8.92.172"
+    }
+
+    sourceSets.main.res.srcDir "$buildDir/shared/res"
+    sourceSets.main.assets.srcDir "$buildDir/shared/assets"
+
+    signingConfigs {
+        release {
+            def props = new Properties()
+            def file = rootProject.file('keystore.properties')
+            if (file.exists()) {
+                props.load(new FileInputStream(file))
+                storeFile rootProject.file(props['storeFile'])
+                storePassword props['storePassword']
+                keyAlias props['keyAlias']
+                keyPassword props['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    /* as in the phone's package: nothing lint warns of is let stand */
+    lint {
+        warningsAsErrors true
+        abortOnError true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-wearable:20.0.1'
+    implementation 'androidx.wear.watchface:watchface-complications-data-source:1.3.0'
+}

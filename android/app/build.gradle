@@ -8,8 +8,8 @@ android {
         applicationId "com.eworldq8.sunnati"
         minSdk 26
         targetSdk 36
-        versionCode 457
-        versionName "8.91.171"
+        versionCode 458
+        versionName "8.92.172"
 
         /* The address the wrapper opens. Everything the app does lives there, so
            a fix published to the site reaches anyone who installed this without
@@ -66,6 +66,8 @@ android {
     buildFeatures {
         buildConfig true
     }
+    /* a line to a watch that says there is none, unless the build has one */
+    if (!project.hasProperty('wear')) sourceSets.main.java.srcDir 'src/alone/java'
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -73,5 +75,7 @@ android {
 }
 
 dependencies {
-    /* nothing: the page runs in the platform's own web view */
+    /* nothing: the page runs in the platform's own web view. Only a build with
+       the watch (-Pwear) has the line to it. */
+    if (project.hasProperty('wear')) implementation project(':watchlink')
 }

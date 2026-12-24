@@ -1,0 +1,88 @@
+# The app of an Android watch, on an emulator of one: built, installed, gone
+# through as a reader does, and its screens kept as pictures
+# (tools/android/try-watch.mjs says each). Run by hand. It signs nothing and
+# sends nothing to a store.
+
+name: Android on a watch
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'الساعة: Wear OS 5 أو 3 أو 6'
+        type: choice
+        options: ['android-34;android-wear;x86_64', 'android-30;android-wear;x86', 'android-36;android-wear-signed;x86_64']
+        default: 'android-34;android-wear;x86_64'
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0 platform-tools emulator system-images;${{ inputs.image }}'
+
+      - name: تخزين gradle
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-wear-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+
+      # the phone's package with the line to a watch in it is built too, so the
+      # two are known to stand together
+      - name: ابنِ للتجربة
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon -Pwear :watch:lintDebug :watchlink:lintDebug :watch:assembleDebug :app:assembleDebug
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: شغّل الساعة
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+          IMAGE: ${{ inputs.image }}
+        run: |
+          mkdir -p "$ANDROID_AVD_HOME"
+          sudo chmod 666 /dev/kvm
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n watch -d wearos_large_round -k "system-images;$IMAGE"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd watch -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swangle_indirect -memory 2048 -cores 2 > emulator.log 2>&1 &
+          timeout 90 adb wait-for-device || { cat emulator.log; exit 1; }
+          timeout 420 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' \
+            || { tail -40 emulator.log; exit 1; }
+          sleep 40
+          adb install -r android/watch/build/outputs/apk/debug/*.apk
+
+      - name: جرّب
+        run: node tools/android/try-watch.mjs try-watch
+
+      - name: حال الساعة
+        if: failure()
+        run: |
+          tail -15 emulator.log
+          timeout 20 adb logcat -d -t 400 '*:E' | tail -60 || true
+
+      - name: احفظ الصور
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-watch
+          path: |
+            try-watch/*.png
+            emulator.log
+          retention-days: 14

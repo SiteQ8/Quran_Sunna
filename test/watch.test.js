@@ -1,4 +1,4 @@
-/* What the iPhone hands its watch, and what comes back from the wrist. */
+/* What a phone hands its watch, and what comes back from the wrist. */
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -6,6 +6,8 @@ const path = require('node:path');
 const { boot } = require('./page.js');
 
 const IOS = path.join(__dirname, '..', 'ios');
+const DROID = path.join(__dirname, '..', 'android');
+const WRIST = path.join(DROID, 'watch/src/main/java/com/eworldq8/sunnati/watch');
 
 const now = new Date(2026, 11, 24, 18);
 function watched(more) {
@@ -42,6 +44,7 @@ test('a phone with one hands it a month of days, as the page itself works them o
   assert.strictEqual(w.phrases[0].t, 'سبحان الله');
   assert.strictEqual(w.phrases[0].n, 33);
   assert.ok(w.qibla > 215 && w.qibla < 235, 'the qibla of Kuwait is south west, got ' + w.qibla);
+  assert.deepStrictEqual(w.at, [29.4, 48], 'and the place no nearer than a tenth of a degree');
   Object.keys(w.words).forEach((k) => assert.ok(w.words[k], k + ' has its word'));
   assert.strictEqual(Object.keys(w.titles).length, 4);
   /* a watch takes no more than this from its phone at once */
@@ -91,7 +94,8 @@ test('the watch reads every part of what it is handed, by the names the page giv
     .matchAll(/^ {2,4}let (\w+): (\S.*)$/gm)].map((m) => [m[1], m[2]]);
   const whole = swift.slice(swift.indexOf('  let v: Int'), swift.indexOf('struct Prayer'));
   const names = [...whole.matchAll(/^  let (\w+): /gm)].map((m) => m[1]);
-  assert.deepStrictEqual(names.slice().sort(), Object.keys(w).sort());
+  /* the iPhone's watch is told the true north by its own system */
+  assert.deepStrictEqual(names.concat('at').sort(), Object.keys(w).sort());
   assert.deepStrictEqual(fields('Day').map((f) => f[0]).sort(), Object.keys(w.days[0]).sort());
   assert.deepStrictEqual(fields('Phrase').map((f) => f[0]).sort(), Object.keys(w.phrases[0]).sort());
   /* and every word it asks for is one it is given */
@@ -100,6 +104,67 @@ test('the watch reads every part of what it is handed, by the names the page giv
   const asked = [...screens.matchAll(/word\("(\w+)"\)/g)].map((m) => m[1]);
   assert.ok(asked.length > 8);
   asked.forEach((k) => assert.ok(w.words[k], 'the page never gives ' + k));
+});
+
+test('and so does the watch of an Android phone', () => {
+  const app = watched({ platform: () => 'android' });
+  const { win } = boot({ bridge: app, now: now });
+  win.App.helpers.handWatch();
+  const w = JSON.parse(app.heard[0]);
+  const java = fs.readFileSync(path.join(WRIST, 'Handed.java'), 'utf8');
+  const read = (of) => [...new Set([...java.matchAll(new RegExp('\\b' + of + '\\.(?:opt|get|is)\\w*\\("(\\w+)"', 'g'))].map((m) => m[1]))];
+  /* the first of these are read of the whole, and of each of its days */
+  const known = Object.keys(w).concat(Object.keys(w.days[0]));
+  read('o').forEach((k) => assert.ok(known.includes(k), 'the page never gives ' + k));
+  Object.keys(w.days[0]).forEach((k) => assert.ok(read('o').includes(k), 'a day has ' + k + ' and it is not read'));
+  /* what it has no use for: the number of the shape, the name of the language,
+     and the name of the place, which the phone shows */
+  assert.deepStrictEqual(Object.keys(w).filter((k) => !read('o').includes(k)).sort(), ['lang', 'place', 'v']);
+  assert.deepStrictEqual(read('one').sort(), Object.keys(w.phrases[0]).sort());
+  const screens = fs.readdirSync(WRIST).map((f) => fs.readFileSync(path.join(WRIST, f), 'utf8')).join('\n');
+  const asked = [...screens.matchAll(/(?:word|said)\("(\w+)"/g)].map((m) => m[1]).concat('facing', 'turn');
+  assert.ok(asked.length > 8);
+  asked.forEach((k) => assert.ok(w.words[k], 'the page never gives ' + k));
+});
+
+test('the two ends of the Android line speak of the same things', () => {
+  const read = (f) => fs.readFileSync(path.join(DROID, f), 'utf8');
+  const link = read('watchlink/src/main/java/com/eworldq8/sunnati/WatchLink.java');
+  const hears = read('watchlink/src/main/AndroidManifest.xml');
+  const wrist = read('watch/src/main/java/com/eworldq8/sunnati/watch/HandedService.java');
+  const takes = read('watch/src/main/AndroidManifest.xml');
+  assert.ok(link.includes('DATA = "/watch"') && wrist.includes('DATA = "/watch"') && takes.includes('android:pathPrefix="/watch"'));
+  assert.ok(link.includes('COUNTED = "/counted"') && wrist.includes('COUNTED = "/counted/"') && hears.includes('android:pathPrefix="/counted"'));
+  /* each looks for the other by the name it goes by */
+  const named = /WATCH = "(\w+)"/.exec(link)[1];
+  assert.ok(read('watch/src/main/res/values/wear.xml').includes('<item>' + named + '</item>'));
+  ['"n"', '"k"', '"at"'].forEach((k) => assert.ok(link.includes(k), k));
+  const all = fs.readdirSync(WRIST).map((f) => fs.readFileSync(path.join(WRIST, f), 'utf8')).join('\n');
+  assert.ok(all.includes('tell(this, "n", owed)') && all.includes('tell(this, "k", list.key)') && wrist.includes('.put("at", at)'));
+  /* one name and one number for the two, the watch's a million on, as the store
+     asks of two packages of one app */
+  const of = (f, re) => re.exec(read(f))[1];
+  const code = /versionCode (\d+)/, name = /versionName "([\d.]+)"/, id = /applicationId "([\w.]+)"/;
+  assert.strictEqual(+of('watch/build.gradle', code), 1000000 + +of('app/build.gradle', code));
+  assert.strictEqual(of('watch/build.gradle', name), of('app/build.gradle', name));
+  assert.strictEqual(of('watch/build.gradle', id), of('app/build.gradle', id));
+  /* its few words of its own, in every language the phone's has */
+  const tongues = fs.readdirSync(path.join(DROID, 'app/src/main/res')).filter((d) => /^values-(?!night|v\d)/.test(d)).sort();
+  const own = fs.readdirSync(path.join(DROID, 'watch/src/main/res')).filter((d) => /^values-(?!night|v\d)/.test(d)).sort();
+  assert.deepStrictEqual(own, tongues);
+  own.concat('values').forEach((d) => ['next', 'sample', 'empty'].forEach((k) =>
+    assert.match(read('watch/src/main/res/' + d + '/strings.xml'), new RegExp('name="' + k + '">[^<]+<'), d + ' lacks ' + k)));
+});
+
+test('a package without a watch is as it was, with nothing in it but the platform', () => {
+  const gradle = fs.readFileSync(path.join(DROID, 'app/build.gradle'), 'utf8');
+  const needs = [...gradle.slice(gradle.indexOf('dependencies {')).matchAll(/^ *(.*implementation.*)$/gm)].map((m) => m[1]);
+  assert.deepStrictEqual(needs, ["if (project.hasProperty('wear')) implementation project(':watchlink')"]);
+  /* and the class that says there is no watch answers to the same words */
+  const words = (f) => [...fs.readFileSync(path.join(DROID, f, 'src/' + (f === 'app' ? 'alone' : 'main') + '/java/com/eworldq8/sunnati/WatchLink.java'), 'utf8')
+    .matchAll(/public static (?:synchronized )?(\w+ \w+\([^)]*\))/g)].map((m) => m[1].replace(/ \w+([,)])/g, '$1').replace('Ears listening', 'Ears')).sort();
+  assert.deepStrictEqual(words('app'), words('watchlink'));
+  assert.strictEqual(words('app').length, 4);
 });
 
 test('the adhkar on the watch are the app\'s own, word for word', () => {

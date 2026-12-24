@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name" translatable="false">سُنّتي</string>
+    <string name="next">Next prayer</string>
+    <string name="sample">Maghrib</string>
+    <string name="empty">Open Sunnati on your phone once, and the prayer times will reach your watch</string>
+</resources>

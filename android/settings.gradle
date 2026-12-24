@@ -14,3 +14,11 @@ dependencyResolutionManagement {
 }
 rootProject.name = "سُنّتي"
 include ':app'
+/* The watch: an app of its own, and in the phone's the line between the two,
+   which only Google's library gives. Both are built when they are asked for
+   (-Pwear), and the package that is built otherwise stays as it was, with
+   nothing in it but the platform. */
+if (startParameter.projectProperties.containsKey('wear')) {
+    include ':watch'
+    include ':watchlink'
+}

@@ -72,7 +72,7 @@ command -v javac >/dev/null 2>&1 || {
 javac -Xlint:all -Werror -d "$SDK/out" --release 17 \
   -cp "$SDK/android-36/android.jar" \
   "$SDK/gen/com/eworldq8/sunnati/R.java" "$SDK/gen/com/eworldq8/sunnati/BuildConfig.java" \
-  "$HERE"/android/app/src/main/java/com/eworldq8/sunnati/*.java >"$SDK/javac.log" 2>&1 && STATUS=0 || STATUS=$?
+  "$HERE"/android/app/src/main/java/com/eworldq8/sunnati/*.java "$HERE"/android/app/src/alone/java/com/eworldq8/sunnati/*.java >"$SDK/javac.log" 2>&1 && STATUS=0 || STATUS=$?
 
 grep -v "^warning: \[options\]" "$SDK/javac.log" || true
 
