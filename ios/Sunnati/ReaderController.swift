@@ -902,8 +902,14 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       }
       DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
         self.web.evaluateJavaScript(args[d + 1]) { _, error in
-          if let error = error { NSLog("sunnati trial: %@", String(describing: error)) }
-          self.web.accessibilityIdentifier = "did"
+          /* how it went and where the page stands, for the trial to write down */
+          let stands = "JSON.stringify([App.state.view, !!document.querySelector('dialog[open]'), Object.keys(localStorage).length, Math.round(performance.now())])"
+          DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            self.web.evaluateJavaScript(stands) { said, wrong in
+              self.web.accessibilityValue = [said, error, wrong].map { $0.map { String(describing: $0) } ?? "-" }.joined(separator: " | ")
+              self.web.accessibilityIdentifier = "did"
+            }
+          }
         }
       }
     }

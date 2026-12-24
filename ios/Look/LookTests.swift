@@ -31,7 +31,8 @@ final class LookTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-shooting", "-do", regular + "setTimeout(function(){" + script + "},1500);1"]
     app.launch()
-    if !app.webViews["did"].waitForExistence(timeout: 120) { keep("never-ready") }
+    let page = app.webViews["did"]
+    if page.waitForExistence(timeout: 120) { print("LOOK", page.value ?? "nothing said") } else { keep("never-ready") }
     sleep(wait)
   }
 

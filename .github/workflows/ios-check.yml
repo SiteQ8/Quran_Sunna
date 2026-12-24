@@ -12,6 +12,9 @@ on:
         description: 'جرّبه على محاكي وصوّر شاشة القفل'
         type: boolean
         default: false
+      only:
+        description: 'اختبار واحد من ios/Look، مثل test2Count'
+        default: ''
       watch:
         description: 'ابنِ تطبيق الساعة وصوّر شاشاته'
         type: boolean
@@ -72,6 +75,8 @@ jobs:
 
       - name: جرّبه على المحاكي
         if: inputs.look
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           cd ios && xcodegen generate --spec look.yml
           for want in "iPhone 18 Pro" "iPhone 17 Pro" "iPhone 16 Pro"; do
@@ -80,8 +85,9 @@ jobs:
           echo "::notice::$PHONE"
           set -o pipefail
           xcodebuild test -project Sunnati.xcodeproj -scheme Look -destination "platform=iOS Simulator,name=$PHONE" \
+            ${ONLY:+-only-testing:Look/LookTests/$ONLY} \
             -resultBundlePath "$RUNNER_TEMP/look.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 \
-            | tee "$RUNNER_TEMP/build.log" | grep -E "error:|Test Case|BUILD|TEST" || true
+            | tee "$RUNNER_TEMP/build.log" | grep -E "error:|Test Case|BUILD|TEST|^LOOK" || true
           mkdir -p "$RUNNER_TEMP/look"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/look.xcresult" --output-path "$RUNNER_TEMP/look" || true
           ls "$RUNNER_TEMP/look" | head -40

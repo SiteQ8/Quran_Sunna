@@ -78,7 +78,8 @@ private struct Faces: View {
 }
 #endif
 
-/* a ring that fills from the top */
+/* A ring that fills from the top the way a clock goes, whichever way the page
+   reads: a shape is turned over with the page, and this one began at the foot. */
 struct Ring: View {
   let part: Double
   var width: CGFloat = 6
@@ -86,11 +87,14 @@ struct Ring: View {
   var body: some View {
     ZStack {
       Circle().stroke(Ink.track, lineWidth: width)
-      Circle().trim(from: 0, to: max(0.004, part))
-        .stroke(Ink.gold, style: StrokeStyle(lineWidth: width, lineCap: .round))
-        .rotationEffect(.degrees(-90))
+      if part > 0 {
+        Circle().trim(from: 0, to: part)
+          .stroke(Ink.gold, style: StrokeStyle(lineWidth: width, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+      }
     }
     .padding(width / 2)
+    .environment(\.layoutDirection, .leftToRight)
   }
 }
 
@@ -138,15 +142,16 @@ struct TimesPage: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 5) {
           Text(d.day(at).map { (gone ? d.word("tomorrow") + " " : "") + $0.w } ?? "")
-            .font(plex(15, .semibold, rtl: d.rtl)).foregroundStyle(Ink.gold)
-          Text(d.day(at)?.h ?? "").font(plex(12, rtl: d.rtl)).foregroundStyle(Ink.quiet).padding(.bottom, 3)
+            .font(plex(15, .semibold, rtl: d.rtl)).foregroundStyle(Ink.gold).padding(.horizontal, 9)
+          Text(d.day(at)?.h ?? "").font(plex(12, rtl: d.rtl)).foregroundStyle(Ink.quiet).padding(.horizontal, 9).padding(.bottom, 3)
           ForEach(rows) { p in
             HStack {
               Text(p.name)
-              Spacer()
-              Text(d.clock(p.at)).monospacedDigit()
+              Spacer(minLength: 6)
+              Text(d.clock(p.at)).monospacedDigit().layoutPriority(1)
             }
             .font(plex(16, p == next ? .semibold : .regular, rtl: d.rtl))
+            .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.vertical, 5).padding(.horizontal, 9)
             .background(p == next ? Ink.deep : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 9))
             .accessibilityElement(children: .combine)
@@ -204,6 +209,9 @@ struct TasbihPage: View {
         Spacer()
         small("list.bullet", d.word("tasbih")) { choosing = true }
       }
+      /* in the corners under the ring, where the watch keeps its own */
+      .padding(.horizontal, 10).padding(.bottom, 8)
+      .ignoresSafeArea(.container, edges: .bottom)
     }
     .onDisappear { WatchStore.shared.send() }
     .sheet(isPresented: $choosing) {
@@ -240,12 +248,17 @@ struct AdhkarPage: View {
 
   var body: some View {
     NavigationStack {
-      List(Adhkar.all) { list in
-        NavigationLink(value: list) {
-          Text(d.titles[list.key] ?? list.title).font(plex(16, rtl: d.rtl))
+      /* its name is the first row and not a title: a watch set to another
+         language keeps its clock where an Arabic title stands */
+      List {
+        Text(d.word("adhkar")).font(plex(15, .semibold, rtl: d.rtl)).foregroundStyle(Ink.gold)
+          .listRowBackground(Color.clear)
+        ForEach(Adhkar.all) { list in
+          NavigationLink(value: list) {
+            Text(d.titles[list.key] ?? list.title).font(plex(16, rtl: d.rtl))
+          }
         }
       }
-      .navigationTitle(d.word("adhkar"))
       .navigationDestination(for: DhikrList.self) { DhikrReader(d: d, list: $0) }
     }
   }
