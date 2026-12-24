@@ -85,6 +85,8 @@ async function take(shot) {
       placeAsked: true, notifyAsked: true, tour: true, lat: 29.3759, lng: 47.9774, city: 'الكويت'
     }));
     localStorage.setItem('sunnati.greet', 'الكويت');
+    /* the note of a first visit has been read */
+    localStorage.setItem('quran_sunna-notice', '1');
     localStorage.setItem('sunnati.lastPage', '249');
     /* the app opened in the language drawn, as a reader who chose it would */
     if (lang !== 'ar') localStorage.setItem('sunnati.lang', lang);
@@ -99,7 +101,7 @@ async function take(shot) {
   await page.clock.runFor(12000);
   await page.evaluate(() => {
     const st = document.createElement('style');
-    st.textContent = '#banner,#toast,.toast,#sheet{display:none!important}::-webkit-scrollbar{display:none}';
+    st.textContent = '#banner,#toast,.toast,#sheet,#tour{display:none!important}::-webkit-scrollbar{display:none}';
     document.head.appendChild(st);
     /* a month of use, as a reader's iPad would show it */
     const today = App.helpers.sunnahDay();

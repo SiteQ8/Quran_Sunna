@@ -32,19 +32,21 @@ export const STORES = {
 
 export const CAPTIONS = {
   ar: {
-    splash: { top: 'شاشة بدء من بلدك', sub: 'لوحة من تراث بلدك بليله ونهاره، وترحيبٌ بأهله' },
-    home: { top: 'أوقات الصلاة والأذان', sub: 'تقويم العجيري للكويت، وحسابٌ في جهازك لكل مكان' },
-    sky: { top: 'سماء الوقت', sub: 'تتبدّل مع مواقيت الصلاة في مدينتك من الفجر إلى العشاء' },
+    splash: { top: 'شاشة بدء من بلدك', sub: 'لوحة من تراث بلدك بليله ونهاره، وترحيب بأهله' },
+    home: { top: 'أوقات الصلاة والأذان', sub: 'تقويم العجيري للكويت، وحساب في جهازك لكل مكان' },
+    ramadan: { top: 'رمضان يوما بيوم', sub: 'السحور والإفطار في مدينتك، وصيامك وختمة الشهر' },
+    sky: { top: 'سماء الوقت', sub: 'تتبدل مع مواقيت الصلاة في مدينتك من الفجر إلى العشاء' },
     sections: { top: 'كل ما تحتاجه في يومك', sub: 'القبلة والمساجد والقضاء والعمرة والختمة والأدعية' },
-    mushaf: { top: 'المصحف كاملاً بلا شبكة', sub: 'برواية حفص بالرسم العثماني، ٦٠٤ صفحات وتفسير' },
-    azkar: { top: 'أذكارك في وقتها', sub: 'الصباح والمساء وأذكار اليوم، بعدّادٍ يحفظ أين وصلت' },
-    prayers: { top: 'صلاتي', sub: 'تابع فروضك وكيف أدّيتها' },
+    mushaf: { top: 'المصحف كاملا بلا شبكة', sub: 'برواية حفص بالرسم العثماني، ٦٠٤ صفحات وتفسير' },
+    azkar: { top: 'أذكارك في وقتها', sub: 'الصباح والمساء وأذكار اليوم، بعداد يحفظ أين وصلت' },
+    prayers: { top: 'صلاتي', sub: 'تابع فروضك وكيف أديتها' },
     qibla: { top: 'القبلة', sub: 'بوصلة تدور مع جهازك نحو الكعبة' },
     'mushaf-pad': { top: 'المصحف صفحتان متقابلتان', sub: 'برواية حفص بالرسم العثماني، ٦٠٤ صفحات وتفسير بلا شبكة' }
   },
   en: {
     splash: { top: 'A painted welcome', sub: 'A painting of the Gulf by day or by night, and a greeting to the people of your city' },
     home: { top: 'Prayer times and adhan', sub: 'The Al-Ojeiri calendar for Kuwait, and calculation on your device everywhere else' },
+    ramadan: { top: 'Ramadan, day by day', sub: 'Suhoor and iftar in your town, your fasts, your khatmah and the last ten nights' },
     sky: { top: 'Sky of the hour', sub: 'It changes with the prayer times of your city, from Fajr to Isha' },
     sections: { top: 'All you need in your day', sub: 'Qibla, mosques, make-up prayers, Umrah, khatmah and duas' },
     mushaf: { top: 'The full Mushaf, offline', sub: 'Hafs in the Uthmani script, 604\u00a0pages, with the meanings in English' },
@@ -56,6 +58,7 @@ export const CAPTIONS = {
   id: {
     splash: { top: 'Salam pembuka', sub: 'Lukisan Teluk di siang atau malam hari, dan salam untuk warga kota Anda' },
     home: { top: 'Waktu salat dan azan', sub: 'Kalender Al-Ojeiri untuk Kuwait, dan dihitung di perangkat Anda untuk tempat lain' },
+    ramadan: { top: 'Ramadan hari demi hari', sub: 'Sahur dan berbuka di kota Anda, puasa Anda, khatam, dan sepuluh malam terakhir' },
     sky: { top: 'Langit sesuai waktu', sub: 'Berubah mengikuti waktu salat di kota Anda, dari Subuh hingga Isya' },
     sections: { top: 'Kebutuhan harian Anda', sub: 'Kiblat, masjid, qada, umrah, khatam, dan doa' },
     mushaf: { top: 'Mushaf tanpa internet', sub: 'Riwayat Hafs, rasm Utsmani, 604\u00a0halaman, dengan terjemahan bahasa Indonesia' },
@@ -67,6 +70,7 @@ export const CAPTIONS = {
   ms: {
     splash: { top: 'Salam pembuka', sub: 'Lukisan Teluk Arab pada waktu siang atau malam, dan salam buat penduduk bandar anda' },
     home: { top: 'Waktu solat dan azan', sub: 'Takwim Al-Ojeiri untuk Kuwait, dan dikira dalam peranti anda di tempat lain' },
+    ramadan: { top: 'Ramadan hari demi hari', sub: 'Sahur dan berbuka di bandar anda, puasa anda, khatam dan sepuluh malam terakhir' },
     sky: { top: 'Langit mengikut waktu', sub: 'Berubah mengikut waktu solat di bandar anda, dari Subuh hingga Isyak' },
     sections: { top: 'Keperluan harian anda', sub: 'Kiblat, masjid, qada, umrah, khatam dan doa' },
     mushaf: { top: 'Mushaf tanpa internet', sub: 'Riwayat Hafs, rasm Uthmani, 604\u00a0halaman, berserta terjemahan bahasa Melayu' },
@@ -78,6 +82,7 @@ export const CAPTIONS = {
   fr: {
     splash: { top: 'Un accueil peint', sub: 'Un tableau du Golfe, de jour ou de nuit, et un salut aux habitants de votre ville' },
     home: { top: 'Horaires de prière et adhan', sub: 'Le calendrier d\'Al-Ojeiri au Koweït, et un calcul sur votre appareil partout ailleurs' },
+    ramadan: { top: 'Le Ramadan jour par jour', sub: 'Sohour et iftar dans votre ville, vos jeûnes, votre khatma et les dix dernières nuits' },
     sky: { top: 'Ciel de l\'heure', sub: 'Il change avec les horaires de prière de votre ville, du Fajr à l\'Icha' },
     sections: { top: 'Tout pour votre journée', sub: 'Qibla, mosquées, rattrapage, omra, khatma et dou\'as' },
     mushaf: { top: 'Le Coran complet, hors ligne', sub: 'Lecture de Hafs, écriture uthmanie, 604\u00a0pages, avec le sens en français' },
@@ -89,6 +94,7 @@ export const CAPTIONS = {
   tr: {
     splash: { top: 'Resimli bir karşılama', sub: 'Gündüz ya da gece bir Körfez tablosu ve şehrinizin halkına selam' },
     home: { top: 'Namaz vakitleri ve ezan', sub: 'Kuveyt için el-Uceyrî takvimi, başka her yerde cihazınızda hesaplama' },
+    ramadan: { top: 'Gün gün Ramazan', sub: 'Şehrinizde sahur ve iftar, oruçlarınız, hatminiz ve son on gece' },
     sky: { top: 'Vaktin gökyüzü', sub: 'Şehrinizin namaz vakitleriyle birlikte sabahtan yatsıya değişir' },
     sections: { top: 'Gününüz için her şey', sub: 'Kıble, camiler, kaza borçları, umre, hatim ve dualar' },
     mushaf: { top: 'İnternetsiz tam Mushaf', sub: 'Hafs rivayeti, resm-i Osmânî, 604\u00a0sayfa ve Türkçe meal' },
@@ -100,6 +106,7 @@ export const CAPTIONS = {
   ru: {
     splash: { top: 'Приветствие в красках', sub: 'Картина Залива днём или ночью и приветствие жителям вашего города' },
     home: { top: 'Время намазов и азан', sub: 'Календарь аль-Уджейри для Кувейта и расчёт на вашем устройстве для любого места' },
+    ramadan: { top: 'Рамадан день за днём', sub: 'Сухур и ифтар в вашем городе, ваш пост, хатм и последние десять ночей' },
     sky: { top: 'Небо текущего часа', sub: 'Меняется вместе со временем намазов в вашем городе, от фаджра до иши' },
     sections: { top: 'Всё нужное на день', sub: 'Кибла, мечети, восполнение, умра, хатм и дуа' },
     mushaf: { top: 'Весь Коран без интернета', sub: 'Чтение Хафса, усманское письмо, 604\u00a0страницы и перевод смыслов на русский' },
@@ -111,6 +118,7 @@ export const CAPTIONS = {
   bn: {
     splash: { top: 'ছবিতে আঁকা স্বাগতম', sub: 'দিনে বা রাতে উপসাগরের একটি চিত্র, আর আপনার শহরের মানুষের প্রতি সালাম' },
     home: { top: 'নামাজের সময় ও আজান', sub: 'কুয়েতের জন্য আল-উজাইরি ক্যালেন্ডার, আর অন্য সব জায়গার হিসাব আপনার ডিভাইসেই' },
+    ramadan: { top: 'রমজানের প্রতিটি দিন', sub: 'আপনার শহরের সেহরি ও ইফতার, আপনার রোজা, খতম ও শেষ দশক' },
     sky: { top: 'সময়ের আকাশ', sub: 'আপনার শহরের নামাজের সময়ের সাথে ফজর থেকে এশা পর্যন্ত বদলায়' },
     sections: { top: 'আপনার দিনের সব প্রয়োজন', sub: 'কিবলা, মসজিদ, কাজা, ওমরাহ, খতম ও দোয়া' },
     mushaf: { top: 'সম্পূর্ণ কুরআন, ইন্টারনেট ছাড়াই', sub: 'হাফসের রেওয়ায়েত, উসমানি লিপি, ৬০৪\u00a0পৃষ্ঠা, সাথে বাংলা অর্থ' },
@@ -122,6 +130,7 @@ export const CAPTIONS = {
   ur: {
     splash: { top: 'رنگوں بھرا استقبال', sub: 'دن یا رات میں خلیج کی ایک تصویر، اور آپ کے شہر کے لوگوں کو سلام' },
     home: { top: 'اوقاتِ نماز اور اذان', sub: 'کویت کے لیے العجیری کیلنڈر، اور ہر دوسری جگہ کا حساب آپ کے آلے میں' },
+    ramadan: { top: 'رمضان، دن بہ دن', sub: 'آپ کے شہر میں سحری اور افطار، آپ کے روزے، ختمِ قرآن اور آخری عشرہ' },
     sky: { top: 'وقت کا آسمان', sub: 'آپ کے شہر کے اوقاتِ نماز کے ساتھ فجر سے عشاء تک بدلتا ہے' },
     sections: { top: 'آپ کے دن کی ہر ضرورت', sub: 'قبلہ، مساجد، قضا، عمرہ، ختمِ قرآن اور دعائیں' },
     mushaf: { top: 'پورا مصحف، انٹرنیٹ کے بغیر', sub: 'روایتِ حفص، رسمِ عثمانی، 604\u00a0صفحات، اردو ترجمے کے ساتھ' },
@@ -133,6 +142,7 @@ export const CAPTIONS = {
   fa: {
     splash: { top: 'خوشامدی رنگین', sub: 'تابلویی از خلیج در روز یا شب، و درود بر اهل شهر شما' },
     home: { top: 'اوقات نماز و اذان', sub: 'تقویم العجیری برای کویت، و محاسبه روی دستگاه شما برای هر جای دیگر' },
+    ramadan: { top: 'رمضان، روز به روز', sub: 'سحری و افطار در شهر شما، روزه‌های شما، ختم قرآن و دههٔ آخر' },
     sky: { top: 'آسمان لحظه', sub: 'با اوقات نماز شهر شما از صبح تا عشا تغییر می‌کند' },
     sections: { top: 'هرآنچه روزتان لازم دارد', sub: 'قبله، مساجد، قضا، عمره، ختم قرآن و دعاها' },
     mushaf: { top: 'مصحف کامل، بدون اینترنت', sub: 'روایت حفص، رسم عثمانی، ۶۰۴\u00a0صفحه، با ترجمهٔ فارسی' },

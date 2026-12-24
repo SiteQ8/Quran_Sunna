@@ -5440,7 +5440,7 @@ test('the store listing describes the app as it is, within the store limits', ()
   const tool = fs.readFileSync(path.join(__dirname, '..', 'tools', 'android', 'play-listing.py'), 'utf8');
   assert.ok(tool.indexOf("('short.txt', 'shortDescription', 80)") !== -1 && tool.indexOf("('full.txt', 'fullDescription', 4000)") !== -1,
     'and the tool that writes them holds the same limits');
-  ['العجيري', 'صفحة صفحة', 'مئة واثنان وثلاثون باباً', 'المنح العلية', 'الصلاة الإبراهيمية', 'السدو'].forEach(function (k) {
+  ['العجيري', 'صفحة صفحة', 'مئة واثنان وثلاثون بابا', 'المنح العلية', 'الصلاة الإبراهيمية', 'السدو'].forEach(function (k) {
     assert.ok(full.indexOf(k) !== -1, 'the listing should mention ' + k);
   });
   assert.ok(full.indexOf('رفيق') === -1, 'no companion');
@@ -12102,7 +12102,7 @@ test('every page shows the scenes of the Arabic one, in its order, at the sizes 
 
 test('the words over the pictures are written for every language, the Arabic as the Arabic pictures carry them', async () => {
   const { STORES, CAPTIONS, target } = await captionsModule();
-  const scenes = ['splash', 'home', 'sky', 'sections', 'mushaf', 'azkar', 'prayers', 'qibla', 'mushaf-pad'];
+  const scenes = ['splash', 'home', 'ramadan', 'sky', 'sections', 'mushaf', 'azkar', 'prayers', 'qibla', 'mushaf-pad'];
   for (const lang of Object.keys(STORES)) {
     if (!STORES[lang].play && !STORES[lang].appStore) {
       assert.ok(!CAPTIONS[lang], lang + ' has no page, so no words are written for one');
@@ -12114,9 +12114,9 @@ test('the words over the pictures are written for every language, the Arabic as 
       assert.ok(!STORE_DASH.test(c.top + c.sub), `${lang} ${scene} has no dash`);
     }
   }
-  assert.deepStrictEqual(CAPTIONS.ar.home, { top: 'أوقات الصلاة والأذان', sub: 'تقويم العجيري للكويت، وحسابٌ في جهازك لكل مكان' });
+  assert.deepStrictEqual(CAPTIONS.ar.home, { top: 'أوقات الصلاة والأذان', sub: 'تقويم العجيري للكويت، وحساب في جهازك لكل مكان' });
   assert.deepStrictEqual(CAPTIONS.ar['mushaf-pad'], { top: 'المصحف صفحتان متقابلتان', sub: 'برواية حفص بالرسم العثماني، ٦٠٤ صفحات وتفسير بلا شبكة' });
-  Object.values(CAPTIONS.ar).forEach((c) => assert.ok((c.top + c.sub).indexOf('.') === -1, 'no full stop in the Arabic'));
+  Object.values(CAPTIONS.ar).forEach((c) => assert.ok(!/[.\u064b-\u0652]/.test(c.top + c.sub), 'no full stop in the Arabic, and no vowel marks'));
   /* Arabic is drawn into the folders it always had, any other language beside them */
   const ar = target('ar');
   assert.deepStrictEqual([ar.phone, ar.ipad, ar.play], ['ios/screenshots/6.9-inch', 'ios/screenshots/ipad-13', 'play/listing/phone']);
@@ -12271,7 +12271,7 @@ test('the App Store page is written in every language with each version sent, ea
     assert.strictEqual(byKind(code, 'APP_IPHONE_DUO').length, 0, code + ' is not given the Arabic iPhone Duo pictures');
   }
   assert.strictEqual(byKind('ar-SA', 'APP_IPHONE_67').length + byKind('ar-SA', 'APP_IPAD_PRO_3GEN_129').length, 0, 'the Arabic pictures already there stay');
-  assert.ok(/the 6\.9 inch screenshots are there already \(6\)/.test(sent.log));
+  assert.ok(sent.log.indexOf('the 6.9 inch screenshots are there already (' + pngsIn(path.join(STORE_ROOT, 'ios', 'screenshots', '6.9-inch')).length + ')') !== -1);
   assert.deepStrictEqual(byKind('ar-SA', 'IPHONE_67').map((u) => u[1]), ['sky-day.mp4'], 'the film goes to the Arabic page');
   assert.deepStrictEqual(byKind('ar-SA', 'APP_IPHONE_DUO').map((u) => u[1]), ['closed-1-home-outer.png'], 'and so do the iPhone Duo pictures of the run');
   assert.ok(!sent.calls.some((c) => c[0] === 'SEND'), 'and a run told not to send sends nothing');

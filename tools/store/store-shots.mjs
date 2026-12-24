@@ -8,7 +8,7 @@
      python3 -m http.server 8765 --directory docs &
      node tools/store/store-shots.mjs [language]
 
-   → ios/screenshots/6.9-inch/*.png   six, 1320 × 2868, for the 6.9 inch set
+   → ios/screenshots/6.9-inch/*.png   seven, 1320 × 2868, for the 6.9 inch set
    → play/listing/phone/*.png         eight, 1080 × 1920, for Google Play
 
    That is Arabic, with no language given. Any other the app speaks is drawn
@@ -46,12 +46,15 @@ async function playwright() {
 /* Kuwait keeps one offset all year; the 25th of October, as the film */
 const DAY = new Date('2026-10-25T00:00:00+03:00').getTime();
 const at = (h, m) => DAY + (h * 60 + m) * 60000;
+/* and the fifteenth of Ramadan 1448 for the month's own screen, half an hour before the iftar */
+const FAST = new Date('2027-02-22T17:12:00+03:00').getTime();
 
 /* what each screen says over it: what it is, and what is worth knowing, in
    the words of captions.mjs for the language drawn */
 const SHOTS = [
   { name: 'splash', time: at(20, 40) },
   { name: 'home', time: at(17, 40) },
+  { name: 'ramadan', time: FAST },
   { name: 'sky', time: at(17, 16) },
   { name: 'sections', time: at(17, 40) },
   { name: 'mushaf', time: at(17, 40) },
@@ -59,10 +62,14 @@ const SHOTS = [
   { name: 'prayers', time: at(17, 40) },
   { name: 'qibla', time: at(17, 40) }
 ].map((s) => Object.assign(s, T.words[s.name]));
-/* Apple shows the first three in a search, so the six it takes lead with
-   the country, the hour and the sky; Play takes all eight */
-const IOS = ['splash', 'home', 'sky', 'mushaf', 'azkar', 'sections'];
-const PLAY = ['splash', 'home', 'sky', 'sections', 'mushaf', 'azkar', 'prayers', 'qibla'];
+/* Apple shows the first three in a search, so its set leads with the country
+   and the hour */
+/* From the new year to the feast the month's own screen stands third, and Play,
+   which takes eight at most, gives up the qibla for it, which the sections name
+   already. After the feast this is false, and every language is drawn again. */
+const SEASON = true;
+const IOS = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'azkar', 'sections'].filter(Boolean);
+const PLAY = ['splash', 'home', SEASON && 'ramadan', 'sky', 'sections', 'mushaf', 'azkar', 'prayers', !SEASON && 'qibla'].filter(Boolean);
 
 const { chromium } = await playwright();
 const browser = await chromium.launch();
@@ -90,6 +97,8 @@ async function take(shot) {
       placeAsked: true, notifyAsked: true, lat: 29.3759, lng: 47.9774, city: 'الكويت'
     }));
     localStorage.setItem('sunnati.greet', 'الكويت');
+    /* the note of a first visit has been read */
+    localStorage.setItem('quran_sunna-notice', '1');
     localStorage.setItem('sunnati.lastPage', '249');
     /* the app opened in the language drawn, as a reader who chose it would */
     if (lang !== 'ar') localStorage.setItem('sunnati.lang', lang);
@@ -140,7 +149,7 @@ async function take(shot) {
   await page.clock.runFor(12000);
   await page.evaluate(() => {
     const st = document.createElement('style');
-    st.textContent = '#banner,#toast,.toast,#sheet{display:none!important}::-webkit-scrollbar{display:none}';
+    st.textContent = '#banner,#toast,.toast,#sheet,#tour{display:none!important}::-webkit-scrollbar{display:none}';
     document.head.appendChild(st);
     /* a month of use, as a reader's phone would show it */
     const today = App.helpers.sunnahDay();
@@ -212,6 +221,15 @@ async function take(shot) {
       for (let k = 0; k < 2; k++) { await page.mouse.click(card.x, card.y); await settle(page, 300); }
     }
     await settle(page, 600);
+  } else if (shot.name === 'ramadan') {
+    /* half the month behind the reader: one fast owed, and the khatma on its way */
+    await page.evaluate(() => {
+      const today = App.helpers.sunnahDay();
+      for (let n = 0; n < 15; n++) Store.updateDay((rec) => { rec.ramadan = n === 9 ? 2 : 1; }, new Date(today.getFullYear(), today.getMonth(), today.getDate() - n, 12));
+      Store.setReadPages(302);
+      App.go('ramadan'); window.scrollTo(0, 0);
+    });
+    await settle(page, 900);
   } else {
     await page.evaluate((v) => { App.go(v); window.scrollTo(0, 0); }, shot.name);
     await settle(page, 900);
