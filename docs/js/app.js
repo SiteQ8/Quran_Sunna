@@ -7978,6 +7978,7 @@
   }
 
   function handWidgetData() {
+    if (window.Watch) window.Watch.hand();
     var app = bridge();
     if (!app || !app.setWidgetData || typeof Hijri === 'undefined') return false;
     var json;
@@ -13266,7 +13267,7 @@
     /* what the screens kept in files of their own are built with */
     kit: {
       $: $, $$: $$, esc: esc, ar: ar, icon: icon, tongue: tongue, toast: toast, buzz: buzz, bind: bind, SAID: SAID,
-      count: count, daysOf: daysOf, ayat: ayat, minutesOf: minutesOf, clockText: clockText, prayerNames: PRAYER_NAMES,
+      count: count, daysOf: daysOf, ayat: ayat, minutesOf: minutesOf, tasbihat: tasbihat, clockText: clockText, prayerNames: PRAYER_NAMES,
       openSheet: openSheet, closeSheet: closeSheet, confirmSheet: confirmSheet, setSwitch: setSwitch, enhance: enhanceSelects, syncPickers: syncPickers,
       bridge: bridge, inIosApp: inIosApp, surahMeta: surahMeta, fetchJson: fetchJson, stopAudio: stopAudio
     }

@@ -2595,5 +2595,9 @@ window.I18n && window.I18n.add({
  "سورة {0}": "Surah {0}",
  "ليس في هذه الصفحة كلمة يشرحها الكتاب": "Kitab ini tidak menghuraikan perkataan pada halaman ini",
  "تحميل المعاني أول مرة يحتاج اتصالا بالإنترنت": "Memuat turun makna kali pertama memerlukan internet",
- "هذا الملف ليس نسخة احتياطية من التطبيق": "Fail ini bukan sandaran daripada aplikasi ini"
+ "هذا الملف ليس نسخة احتياطية من التطبيق": "Fail ini bukan sandaran daripada aplikasi ini",
+ "أتممتها": "Selesai",
+ "أنت الآن مواجه القبلة": "Anda menghadap kiblat",
+ "أدر ساعتك حتى يستقيم السهم لأعلى": "Pusingkan jam anda sehingga anak panah menghala lurus ke atas",
+ "أضيفت من ساعتك {0}": "Ditambah daripada jam anda: {0}"
 });

@@ -2598,5 +2598,9 @@ window.I18n && window.I18n.add({
  "سورة {0}": "Sourate {0}",
  "ليس في هذه الصفحة كلمة يشرحها الكتاب": "Le livre n'explique aucun mot de cette page",
  "تحميل المعاني أول مرة يحتاج اتصالا بالإنترنت": "Le premier téléchargement des sens demande une connexion",
- "هذا الملف ليس نسخة احتياطية من التطبيق": "Ce fichier n'est pas une sauvegarde de l'application"
+ "هذا الملف ليس نسخة احتياطية من التطبيق": "Ce fichier n'est pas une sauvegarde de l'application",
+ "أتممتها": "Terminé",
+ "أنت الآن مواجه القبلة": "Vous êtes face à la qibla",
+ "أدر ساعتك حتى يستقيم السهم لأعلى": "Tournez votre montre jusqu'à ce que la flèche pointe vers le haut",
+ "أضيفت من ساعتك {0}": "Ajouté depuis votre montre : {0}"
 });

@@ -30,6 +30,7 @@ var SHELL = [
   './js/player.js',
   './js/float.js',
   './js/alarm.js',
+  './js/watch.js',
   './js/notice.js',
   './about/guide.js',
   './about/guide.css',

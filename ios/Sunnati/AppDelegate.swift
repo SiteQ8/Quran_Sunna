@@ -15,6 +15,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
   func application(_ app: UIApplication,
                    didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     UNUserNotificationCenter.current().delegate = Notifier.shared
+    WatchLink.shared.start()
     return true
   }
 }

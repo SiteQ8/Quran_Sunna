@@ -12,6 +12,10 @@ on:
         description: 'جرّبه على محاكي وصوّر شاشة القفل'
         type: boolean
         default: false
+      watch:
+        description: 'ابنِ تطبيق الساعة وصوّر شاشاته'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,6 +41,7 @@ jobs:
 
   check:
     needs: pick
+    if: ${{ !inputs.watch }}
     runs-on: ${{ needs.pick.outputs.runner }}
     timeout-minutes: 30
     steps:
@@ -86,6 +91,89 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ios-look
+          path: |
+            ${{ runner.temp }}/look
+            ${{ runner.temp }}/build.log
+          retention-days: 14
+
+  # The watch's app: compiled inside the iPhone's, as it is sent, and then run on
+  # a watch of its own with what a phone would have handed it at this moment.
+  watch:
+    needs: pick
+    if: inputs.watch
+    runs-on: ${{ needs.pick.outputs.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: ما تعرضه الساعة
+        run: |
+          npm install --no-audit --no-fund
+          for l in ar en; do node tools/ios/watch-sample.mjs $l "$RUNNER_TEMP/$l.json"; done
+
+      - name: Xcode
+        env:
+          WANT: ${{ needs.pick.outputs.xcode }}
+        run: |
+          X=$(ls -d /Applications/Xcode*"$WANT"*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: XcodeGen
+        run: brew install xcodegen && cd ios && xcodegen generate --spec watch.yml
+
+      - name: ابنِ الاثنين بلا توقيع
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild -project Sunnati.xcodeproj -scheme Sunnati -destination 'generic/platform=iOS' \
+            -configuration Release -derivedDataPath "$RUNNER_TEMP/phone" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|BUILD" || true
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/build.log"
+          find "$RUNNER_TEMP/phone/Build/Products/Release-iphoneos/Sunnati.app/Watch" -maxdepth 3 | head -20
+
+      - name: صوّر الساعة
+        run: |
+          xcrun simctl list runtimes | grep -q watchOS || xcodebuild -downloadPlatform watchOS
+          cd ios
+          xcodebuild -project Sunnati.xcodeproj -scheme Watch -destination 'generic/platform=watchOS Simulator' \
+            -configuration Debug -derivedDataPath "$RUNNER_TEMP/wrist" CODE_SIGNING_ALLOWED=NO build \
+            2>&1 | tee -a "$RUNNER_TEMP/build.log" | grep -E "error:|BUILD" || true
+          APP=$(find "$RUNNER_TEMP/wrist/Build/Products" -maxdepth 2 -name 'Watch.app' | head -1)
+          mkdir -p "$RUNNER_TEMP/look"
+          OS=$(xcrun simctl list runtimes | grep watchOS | tail -1 | sed 's/.* - //')
+          # the largest of today's watches and the smallest one on sale
+          for want in "Ultra" "4[0-2]mm"; do
+            KIND=$(xcrun simctl list devicetypes | grep "Apple Watch" | grep -E "$want" | tail -1 | sed 's/.*(\(com[^)]*\)).*/\1/')
+            [ -n "$KIND" ] || continue
+            ID=$(xcrun simctl create "look-$RANDOM" "$KIND" "$OS") || continue
+            NAME=$(echo "$KIND" | sed 's/.*Apple-Watch-//')
+            echo "$NAME on $OS"
+            xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b | tail -1
+            xcrun simctl install "$ID" "$APP"
+            xcrun simctl privacy "$ID" grant location com.eworldq8.sunnati.watchkitapp || true
+            for l in ar en; do
+              for page in 0 1 2 3 4 9; do
+                xcrun simctl launch --terminate-running-process "$ID" com.eworldq8.sunnati.watchkitapp \
+                  -data "$(cat "$RUNNER_TEMP/$l.json")" -page $page >/dev/null
+                sleep 6
+                xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-$page.png" >/dev/null 2>&1
+              done
+            done
+            xcrun simctl shutdown "$ID"
+          done
+          ls "$RUNNER_TEMP/look"
+
+      - name: احفظ الصور
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-watch
           path: |
             ${{ runner.temp }}/look
             ${{ runner.temp }}/build.log

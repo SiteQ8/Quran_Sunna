@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>ar</string>
+  <key>CFBundleLocalizations</key><array><string>ar</string><string>en</string><string>id</string><string>ms</string><string>fr</string><string>ha</string><string>tr</string><string>ru</string><string>bn</string><string>ur</string><string>fa</string></array>
+  <key>CFBundleDisplayName</key><string>سُنّتي</string>
+  <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+  <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+  <!-- an app of the watch, which comes with the one of the phone and is told
+       its times by it -->
+  <key>WKApplication</key><true/>
+  <key>WKCompanionAppBundleIdentifier</key><string>com.eworldq8.sunnati</string>
+  <!-- the app's own faces, as on the phone -->
+  <key>UIAppFonts</key>
+  <array>
+    <string>IBMPlexSansArabic-Regular.ttf</string>
+    <string>IBMPlexSansArabic-SemiBold.ttf</string>
+    <string>IBMPlexSans-Regular.ttf</string>
+    <string>IBMPlexSans-SemiBold.ttf</string>
+  </array>
+  <!-- the qibla: with the reader's leave the watch knows the true north -->
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>يعرف التطبيق بموقعك جهة الشمال الحقيقي فيضبط سهم القبلة، ولا يغادر موقعك ساعتك</string>
+  <key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict>
+</plist>

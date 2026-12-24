@@ -7528,8 +7528,8 @@
    "index.html:420",
    "index.html:733",
    "index.html:1272",
-   "js/app.js:8428",
-   "js/app.js:8541",
+   "js/app.js:8429",
+   "js/app.js:8542",
    "js/hijri.js:8"
   ]
  },
@@ -7634,7 +7634,7 @@
   "kind": "text",
   "where": [
    "index.html:472",
-   "js/app.js:12595"
+   "js/app.js:12596"
   ]
  },
  {
@@ -7672,7 +7672,7 @@
   "where": [
    "index.html:479",
    "index.html:603",
-   "js/app.js:8552"
+   "js/app.js:8553"
   ]
  },
  {
@@ -7681,8 +7681,8 @@
   "where": [
    "index.html:480",
    "index.html:610",
-   "js/app.js:8472",
-   "js/app.js:8545"
+   "js/app.js:8473",
+   "js/app.js:8546"
   ]
  },
  {
@@ -7802,7 +7802,7 @@
   "where": [
    "index.html:515",
    "index.html:666",
-   "js/app.js:8540"
+   "js/app.js:8541"
   ]
  },
  {
@@ -8072,7 +8072,7 @@
    "index.html:894",
    "js/app.js:3360",
    "js/app.js:7673",
-   "js/app.js:8544"
+   "js/app.js:8545"
   ]
  },
  {
@@ -8089,7 +8089,7 @@
    "index.html:591",
    "index.html:919",
    "js/app.js:3368",
-   "js/app.js:8548"
+   "js/app.js:8549"
   ]
  },
  {
@@ -8097,7 +8097,7 @@
   "kind": "text",
   "where": [
    "index.html:592",
-   "js/app.js:12597"
+   "js/app.js:12598"
   ]
  },
  {
@@ -8195,7 +8195,7 @@
    "index.html:1194",
    "index.html:1200",
    "js/app.js:6335",
-   "js/app.js:12137",
+   "js/app.js:12138",
    "data/azkar.js AZKAR_DB.*.title"
   ]
  },
@@ -8281,7 +8281,7 @@
   "kind": "text",
   "where": [
    "index.html:667",
-   "js/app.js:8540"
+   "js/app.js:8541"
   ]
  },
  {
@@ -8303,7 +8303,7 @@
   "kind": "text",
   "where": [
    "index.html:688",
-   "js/app.js:12599"
+   "js/app.js:12600"
   ]
  },
  {
@@ -8318,7 +8318,7 @@
   "kind": "text",
   "where": [
    "index.html:695",
-   "js/app.js:8550"
+   "js/app.js:8551"
   ]
  },
  {
@@ -8370,7 +8370,7 @@
   "kind": "text",
   "where": [
    "index.html:713",
-   "js/app.js:8539"
+   "js/app.js:8540"
   ]
  },
  {
@@ -8442,8 +8442,8 @@
   "kind": "text",
   "where": [
    "index.html:739",
-   "js/app.js:8429",
-   "js/app.js:8452"
+   "js/app.js:8430",
+   "js/app.js:8453"
   ]
  },
  {
@@ -8451,8 +8451,8 @@
   "kind": "text",
   "where": [
    "index.html:739",
-   "js/app.js:8429",
-   "js/app.js:8452"
+   "js/app.js:8430",
+   "js/app.js:8453"
   ]
  },
  {
@@ -8496,7 +8496,7 @@
   "kind": "text",
   "where": [
    "index.html:757",
-   "js/app.js:8543"
+   "js/app.js:8544"
   ]
  },
  {
@@ -8638,7 +8638,7 @@
   "where": [
    "index.html:783",
    "index.html:784",
-   "js/app.js:8157"
+   "js/app.js:8158"
   ]
  },
  {
@@ -8669,7 +8669,7 @@
    "index.html:791",
    "index.html:1284",
    "js/app.js:6467",
-   "js/app.js:12140",
+   "js/app.js:12141",
    "data/content.js RAMADAN_SUNAN[].i[].h"
   ]
  },
@@ -8700,7 +8700,7 @@
   "kind": "text",
   "where": [
    "index.html:800",
-   "js/app.js:8542"
+   "js/app.js:8543"
   ]
  },
  {
@@ -8716,7 +8716,7 @@
   "where": [
    "index.html:809",
    "js/app.js:3362",
-   "js/app.js:8354"
+   "js/app.js:8355"
   ]
  },
  {
@@ -8782,7 +8782,7 @@
   "where": [
    "index.html:831",
    "js/app.js:3363",
-   "js/app.js:8537"
+   "js/app.js:8538"
   ]
  },
  {
@@ -8817,7 +8817,8 @@
   "key": "ابدأ من جديد",
   "kind": "text",
   "where": [
-   "index.html:842"
+   "index.html:842",
+   "js/watch.js:72"
   ]
  },
  {
@@ -8861,7 +8862,8 @@
   "where": [
    "index.html:855",
    "js/app.js:3364",
-   "js/app.js:8538"
+   "js/app.js:8539",
+   "js/watch.js:73"
   ]
  },
  {
@@ -8899,7 +8901,7 @@
   "where": [
    "index.html:881",
    "js/app.js:7676",
-   "js/app.js:12619"
+   "js/app.js:12620"
   ]
  },
  {
@@ -8928,7 +8930,7 @@
   "kind": "text",
   "where": [
    "index.html:902",
-   "js/app.js:8546"
+   "js/app.js:8547"
   ]
  },
  {
@@ -8950,7 +8952,7 @@
   "kind": "text",
   "where": [
    "index.html:913",
-   "js/app.js:8547"
+   "js/app.js:8548"
   ]
  },
  {
@@ -9000,7 +9002,7 @@
   "kind": "text",
   "where": [
    "index.html:936",
-   "js/app.js:8549"
+   "js/app.js:8550"
   ]
  },
  {
@@ -9015,7 +9017,7 @@
   "kind": "text",
   "where": [
    "index.html:942",
-   "js/app.js:8551"
+   "js/app.js:8552"
   ]
  },
  {
@@ -9114,7 +9116,7 @@
   "kind": "text",
   "where": [
    "index.html:984",
-   "js/app.js:8554"
+   "js/app.js:8555"
   ]
  },
  {
@@ -9259,7 +9261,7 @@
   "where": [
    "index.html:1023",
    "js/app.js:2033",
-   "js/app.js:9280"
+   "js/app.js:9281"
   ]
  },
  {
@@ -9282,7 +9284,7 @@
   "where": [
    "index.html:1031",
    "index.html:1139",
-   "js/app.js:8553"
+   "js/app.js:8554"
   ]
  },
  {
@@ -9327,7 +9329,7 @@
   "where": [
    "index.html:1039",
    "index.html:1040",
-   "js/app.js:12206"
+   "js/app.js:12207"
   ]
  },
  {
@@ -9615,7 +9617,7 @@
   "kind": "text",
   "where": [
    "index.html:1106",
-   "js/app.js:11025"
+   "js/app.js:11026"
   ]
  },
  {
@@ -9630,7 +9632,7 @@
   "kind": "text",
   "where": [
    "index.html:1112",
-   "js/app.js:10848"
+   "js/app.js:10849"
   ]
  },
  {
@@ -9735,7 +9737,7 @@
   "where": [
    "index.html:1129",
    "js/app.js:3898",
-   "js/app.js:12601"
+   "js/app.js:12602"
   ]
  },
  {
@@ -9764,7 +9766,7 @@
   "kind": "text",
   "where": [
    "index.html:1139",
-   "js/app.js:8553"
+   "js/app.js:8554"
   ]
  },
  {
@@ -9849,7 +9851,7 @@
   "where": [
    "index.html:1154",
    "index.html:1155",
-   "js/app.js:12617"
+   "js/app.js:12618"
   ]
  },
  {
@@ -10069,7 +10071,7 @@
   "kind": "text",
   "where": [
    "index.html:1180",
-   "js/app.js:8240"
+   "js/app.js:8241"
   ]
  },
  {
@@ -10091,7 +10093,7 @@
   "kind": "text",
   "where": [
    "index.html:1182",
-   "js/app.js:12615"
+   "js/app.js:12616"
   ]
  },
  {
@@ -10099,7 +10101,7 @@
   "kind": "text",
   "where": [
    "index.html:1182",
-   "js/app.js:8235"
+   "js/app.js:8236"
   ]
  },
  {
@@ -10172,7 +10174,7 @@
    "index.html:1201",
    "index.html:1207",
    "js/app.js:6342",
-   "js/app.js:12137",
+   "js/app.js:12138",
    "data/azkar.js AZKAR_DB.*.title",
    "data/content.js CURRENT_SUNNAH.*.items[] (up to its comma)"
   ]
@@ -10213,7 +10215,7 @@
    "index.html:1210",
    "index.html:1216",
    "js/app.js:6350",
-   "js/app.js:12138"
+   "js/app.js:12139"
   ]
  },
  {
@@ -10238,7 +10240,7 @@
    "index.html:1217",
    "index.html:1223",
    "js/app.js:6354",
-   "js/app.js:12138"
+   "js/app.js:12139"
   ]
  },
  {
@@ -10262,7 +10264,7 @@
    "index.html:1224",
    "index.html:1230",
    "js/app.js:6358",
-   "js/app.js:12139"
+   "js/app.js:12140"
   ]
  },
  {
@@ -10374,7 +10376,7 @@
   "kind": "text",
   "where": [
    "index.html:1244",
-   "js/app.js:12198"
+   "js/app.js:12199"
   ]
  },
  {
@@ -10479,7 +10481,7 @@
   "kind": "text",
   "where": [
    "index.html:1254",
-   "js/app.js:12198",
+   "js/app.js:12199",
    "data/extras.js WIRD_ITEMS[].t"
   ]
  },
@@ -10562,7 +10564,7 @@
   "where": [
    "index.html:1274",
    "js/app.js:6456",
-   "js/app.js:12139",
+   "js/app.js:12140",
    "data/content.js RAMADAN_SUNAN[].i[].h"
   ]
  },
@@ -10620,7 +10622,7 @@
   "kind": "text",
   "where": [
    "index.html:1280",
-   "js/app.js:12139"
+   "js/app.js:12140"
   ]
  },
  {
@@ -10649,7 +10651,7 @@
   "kind": "text",
   "where": [
    "index.html:1282",
-   "js/app.js:12140"
+   "js/app.js:12141"
   ]
  },
  {
@@ -10706,7 +10708,7 @@
   "kind": "text",
   "where": [
    "index.html:1290",
-   "js/app.js:12198"
+   "js/app.js:12199"
   ]
  },
  {
@@ -11040,8 +11042,8 @@
   "kind": "text",
   "where": [
    "index.html:1398",
-   "js/app.js:8690",
-   "js/app.js:12744",
+   "js/app.js:8691",
+   "js/app.js:12745",
    "js/float.js:71"
   ]
  },
@@ -11159,9 +11161,9 @@
   "kind": "text",
   "where": [
    "js/app.js:16",
-   "js/app.js:8768",
-   "js/app.js:9270",
-   "js/app.js:9297"
+   "js/app.js:8769",
+   "js/app.js:9271",
+   "js/app.js:9298"
   ]
  },
  {
@@ -11169,7 +11171,7 @@
   "kind": "text",
   "where": [
    "js/app.js:17",
-   "js/app.js:9271"
+   "js/app.js:9272"
   ]
  },
  {
@@ -11177,7 +11179,7 @@
   "kind": "text",
   "where": [
    "js/app.js:18",
-   "js/app.js:8768",
+   "js/app.js:8769",
    "data/content.js SUNNAH_TRACKER[].s",
    "data/extras.js PROPHET_DAY[].time"
   ]
@@ -11187,8 +11189,8 @@
   "kind": "text",
   "where": [
    "js/app.js:19",
-   "js/app.js:8768",
-   "js/app.js:9275",
+   "js/app.js:8769",
+   "js/app.js:9276",
    "data/extras.js PROPHET_DAY[].time"
   ]
  },
@@ -11197,8 +11199,8 @@
   "kind": "text",
   "where": [
    "js/app.js:20",
-   "js/app.js:8768",
-   "js/app.js:9276",
+   "js/app.js:8769",
+   "js/app.js:9277",
    "data/content.js SUNNAH_TRACKER[].s",
    "data/extras.js PROPHET_DAY[].time"
   ]
@@ -11208,8 +11210,8 @@
   "kind": "text",
   "where": [
    "js/app.js:21",
-   "js/app.js:8768",
-   "js/app.js:9277",
+   "js/app.js:8769",
+   "js/app.js:9278",
    "data/extras.js PROPHET_DAY[].time"
   ]
  },
@@ -11385,7 +11387,7 @@
   "kind": "text",
   "where": [
    "js/app.js:151",
-   "js/app.js:8246"
+   "js/app.js:8247"
   ]
  },
  {
@@ -11400,7 +11402,7 @@
   "kind": "text",
   "where": [
    "js/app.js:151",
-   "js/app.js:8246"
+   "js/app.js:8247"
   ]
  },
  {
@@ -11408,7 +11410,7 @@
   "kind": "text",
   "where": [
    "js/app.js:151",
-   "js/app.js:8246"
+   "js/app.js:8247"
   ]
  },
  {
@@ -11416,7 +11418,7 @@
   "kind": "text",
   "where": [
    "js/app.js:151",
-   "js/app.js:8246"
+   "js/app.js:8247"
   ]
  },
  {
@@ -11424,7 +11426,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:151",
-   "js/app.js:8246"
+   "js/app.js:8247"
   ]
  },
  {
@@ -11432,7 +11434,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:151",
-   "js/app.js:8246"
+   "js/app.js:8247"
   ]
  },
  {
@@ -11764,7 +11766,7 @@
   "where": [
    "js/app.js:1199",
    "js/app.js:1215",
-   "js/app.js:10903"
+   "js/app.js:10904"
   ],
   "holes": [
    "place().n"
@@ -11789,7 +11791,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:1715",
-   "js/app.js:8243"
+   "js/app.js:8244"
   ],
   "holes": [
    "c.prev.ar"
@@ -11836,7 +11838,7 @@
    "js/app.js:1841",
    "js/app.js:2893",
    "js/app.js:7672",
-   "js/app.js:12591"
+   "js/app.js:12592"
   ]
  },
  {
@@ -11852,7 +11854,7 @@
   "kind": "text",
   "where": [
    "js/app.js:2033",
-   "js/app.js:9281"
+   "js/app.js:9282"
   ]
  },
  {
@@ -11886,8 +11888,8 @@
   "kind": "text",
   "where": [
    "js/app.js:2061",
-   "js/app.js:8105",
-   "js/app.js:8455"
+   "js/app.js:8106",
+   "js/app.js:8456"
   ]
  },
  {
@@ -12112,7 +12114,7 @@
   "kind": "text",
   "where": [
    "js/app.js:2260",
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
@@ -12120,7 +12122,7 @@
   "kind": "text",
   "where": [
    "js/app.js:2260",
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
@@ -12128,7 +12130,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:2260",
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
@@ -12136,7 +12138,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:2260",
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
@@ -12300,7 +12302,7 @@
    "js/app.js:2513",
    "js/app.js:2516",
    "js/app.js:7397",
-   "js/app.js:11248"
+   "js/app.js:11249"
   ],
   "holes": [
    "SALAWAT_RECITER.n"
@@ -12394,8 +12396,8 @@
    "js/app.js:2798",
    "js/app.js:2951",
    "js/app.js:5923",
-   "js/app.js:12258",
-   "js/app.js:12265"
+   "js/app.js:12259",
+   "js/app.js:12266"
   ]
  },
  {
@@ -12546,7 +12548,7 @@
    "js/app.js:7334",
    "js/app.js:7488",
    "js/app.js:7611",
-   "js/app.js:8436"
+   "js/app.js:8437"
   ],
   "holes": [
    "ar(done)",
@@ -12754,8 +12756,8 @@
    "js/app.js:3567",
    "js/app.js:3597",
    "js/app.js:7705",
-   "js/app.js:8246",
-   "js/app.js:9979"
+   "js/app.js:8247",
+   "js/app.js:9980"
   ],
   "holes": [
    "daysOf(eid.days, true)"
@@ -12802,7 +12804,7 @@
   "where": [
    "js/app.js:3587",
    "js/app.js:3595",
-   "js/app.js:9977"
+   "js/app.js:9978"
   ],
   "holes": [
    "esc(fast.names)"
@@ -12903,7 +12905,7 @@
    "js/app.js:3835",
    "js/app.js:4525",
    "js/app.js:4768",
-   "js/app.js:10853"
+   "js/app.js:10854"
   ]
  },
  {
@@ -12979,7 +12981,7 @@
   "where": [
    "js/app.js:3897",
    "js/app.js:3952",
-   "js/app.js:8104"
+   "js/app.js:8105"
   ]
  },
  {
@@ -13234,7 +13236,7 @@
   "where": [
    "js/app.js:4266",
    "js/app.js:6573",
-   "js/app.js:12178"
+   "js/app.js:12179"
   ]
  },
  {
@@ -13582,7 +13584,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:5375",
-   "js/app.js:11152"
+   "js/app.js:11153"
   ],
   "holes": [
    "meta ? meta.ar : ''",
@@ -13889,7 +13891,7 @@
   "kind": "text",
   "where": [
    "js/app.js:5902",
-   "js/app.js:11829"
+   "js/app.js:11830"
   ]
  },
  {
@@ -14326,7 +14328,7 @@
   "kind": "text",
   "where": [
    "js/app.js:6677",
-   "js/app.js:11218"
+   "js/app.js:11219"
   ]
  },
  {
@@ -14569,7 +14571,7 @@
   "kind": "text",
   "where": [
    "js/app.js:7033",
-   "js/app.js:8068"
+   "js/app.js:8069"
   ]
  },
  {
@@ -14577,7 +14579,7 @@
   "kind": "text",
   "where": [
    "js/app.js:7033",
-   "js/app.js:8068"
+   "js/app.js:8069"
   ]
  },
  {
@@ -14585,7 +14587,7 @@
   "kind": "text",
   "where": [
    "js/app.js:7033",
-   "js/app.js:8068"
+   "js/app.js:8069"
   ]
  },
  {
@@ -14593,7 +14595,7 @@
   "kind": "text",
   "where": [
    "js/app.js:7033",
-   "js/app.js:8068"
+   "js/app.js:8069"
   ]
  },
  {
@@ -14601,7 +14603,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:7033",
-   "js/app.js:8068"
+   "js/app.js:8069"
   ]
  },
  {
@@ -14609,7 +14611,7 @@
   "kind": "pattern",
   "where": [
    "js/app.js:7033",
-   "js/app.js:8068"
+   "js/app.js:8069"
   ]
  },
  {
@@ -14783,7 +14785,7 @@
   "where": [
    "js/app.js:7230",
    "js/app.js:7279",
-   "js/app.js:8466"
+   "js/app.js:8467"
   ]
  },
  {
@@ -14890,7 +14892,7 @@
   "kind": "text",
   "where": [
    "js/app.js:7261",
-   "js/app.js:11199"
+   "js/app.js:11200"
   ]
  },
  {
@@ -15078,9 +15080,9 @@
   "kind": "text",
   "where": [
    "js/app.js:7456",
-   "js/app.js:11536",
-   "js/app.js:11546",
-   "js/app.js:11553",
+   "js/app.js:11537",
+   "js/app.js:11547",
+   "js/app.js:11554",
    "js/own.js:198"
   ]
  },
@@ -15089,9 +15091,9 @@
   "kind": "text",
   "where": [
    "js/app.js:7456",
-   "js/app.js:11536",
-   "js/app.js:11546",
-   "js/app.js:11553",
+   "js/app.js:11537",
+   "js/app.js:11547",
+   "js/app.js:11554",
    "js/own.js:198"
   ]
  },
@@ -15100,9 +15102,9 @@
   "kind": "text",
   "where": [
    "js/app.js:7456",
-   "js/app.js:11536",
-   "js/app.js:11546",
-   "js/app.js:11553",
+   "js/app.js:11537",
+   "js/app.js:11547",
+   "js/app.js:11554",
    "js/own.js:198"
   ]
  },
@@ -15111,9 +15113,9 @@
   "kind": "text",
   "where": [
    "js/app.js:7456",
-   "js/app.js:11536",
-   "js/app.js:11546",
-   "js/app.js:11553",
+   "js/app.js:11537",
+   "js/app.js:11547",
+   "js/app.js:11554",
    "js/own.js:198"
   ]
  },
@@ -15122,9 +15124,9 @@
   "kind": "text",
   "where": [
    "js/app.js:7456",
-   "js/app.js:11536",
-   "js/app.js:11546",
-   "js/app.js:11553",
+   "js/app.js:11537",
+   "js/app.js:11547",
+   "js/app.js:11554",
    "js/own.js:198"
   ]
  },
@@ -15133,9 +15135,9 @@
   "kind": "pattern",
   "where": [
    "js/app.js:7456",
-   "js/app.js:11536",
-   "js/app.js:11546",
-   "js/app.js:11553",
+   "js/app.js:11537",
+   "js/app.js:11547",
+   "js/app.js:11554",
    "js/own.js:198"
   ]
  },
@@ -15144,9 +15146,9 @@
   "kind": "pattern",
   "where": [
    "js/app.js:7456",
-   "js/app.js:11536",
-   "js/app.js:11546",
-   "js/app.js:11553",
+   "js/app.js:11537",
+   "js/app.js:11547",
+   "js/app.js:11554",
    "js/own.js:198"
   ]
  },
@@ -15155,8 +15157,8 @@
   "kind": "text",
   "where": [
    "js/app.js:7457",
-   "js/app.js:9715",
-   "js/app.js:9757"
+   "js/app.js:9716",
+   "js/app.js:9758"
   ]
  },
  {
@@ -15289,7 +15291,7 @@
   "kind": "text",
   "where": [
    "js/app.js:7676",
-   "js/app.js:9593",
+   "js/app.js:9594",
    "js/float.js:220"
   ]
  },
@@ -15351,30 +15353,30 @@
   "key": "لم أبدأ بها",
   "kind": "text",
   "where": [
-   "js/app.js:8029"
+   "js/app.js:8030"
   ]
  },
  {
   "key": "أحفظها الآن",
   "kind": "text",
   "where": [
-   "js/app.js:8029",
-   "js/app.js:8104"
+   "js/app.js:8030",
+   "js/app.js:8105"
   ]
  },
  {
   "key": "حفظتها",
   "kind": "text",
   "where": [
-   "js/app.js:8029",
-   "js/app.js:8104"
+   "js/app.js:8030",
+   "js/app.js:8105"
   ]
  },
  {
   "key": "حفظت {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8064"
+   "js/app.js:8065"
   ],
   "holes": [
    "ayat(ayatKept)"
@@ -15384,7 +15386,7 @@
   "key": "حفظت {0}، وتحفظ الآن {1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8068"
+   "js/app.js:8069"
   ],
   "holes": [
    "count(kept, 'سورة واحدة', 'سورتين', 'سور', 'سورة')",
@@ -15395,43 +15397,43 @@
   "key": "اضغط سورة من القائمة لتعلّمها حفظتها أو تحفظها الآن",
   "kind": "text",
   "where": [
-   "js/app.js:8069"
+   "js/app.js:8070"
   ]
  },
  {
   "key": "مراجعة اليوم",
   "kind": "text",
   "where": [
-   "js/app.js:8074"
+   "js/app.js:8075"
   ]
  },
  {
   "key": "افتحها في المصحف",
   "kind": "text",
   "where": [
-   "js/app.js:8075",
-   "js/app.js:8104"
+   "js/app.js:8076",
+   "js/app.js:8105"
   ]
  },
  {
   "key": "راجعتها",
   "kind": "text",
   "where": [
-   "js/app.js:8075"
+   "js/app.js:8076"
   ]
  },
  {
   "key": "راجعتها اليوم",
   "kind": "text",
   "where": [
-   "js/app.js:8077"
+   "js/app.js:8078"
   ]
  },
  {
   "key": "آخر مراجعة {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8077"
+   "js/app.js:8078"
   ],
   "holes": [
    "whenItFalls(dateOfStamp(due.r))"
@@ -15441,35 +15443,35 @@
   "key": "لم تراجعها بعد",
   "kind": "text",
   "where": [
-   "js/app.js:8077"
+   "js/app.js:8078"
   ]
  },
  {
   "key": "إذا علّمت سورة حفظتها جاءتك هنا في دورها للمراجعة، الأقدم مراجعة أولاً",
   "kind": "text",
   "where": [
-   "js/app.js:8080"
+   "js/app.js:8081"
   ]
  },
  {
   "key": "اكتب سعر غرام الفضة ليُحسب النصاب",
   "kind": "text",
   "where": [
-   "js/app.js:8150"
+   "js/app.js:8151"
   ]
  },
  {
   "key": "اكتب سعر غرام الذهب ليُحسب النصاب",
   "kind": "text",
   "where": [
-   "js/app.js:8150"
+   "js/app.js:8151"
   ]
  },
  {
   "key": "مالك {0} دون النصاب {1}، فلا زكاة عليه",
   "kind": "pattern",
   "where": [
-   "js/app.js:8152"
+   "js/app.js:8153"
   ],
   "holes": [
    "zakatNumber(f.total)",
@@ -15480,140 +15482,140 @@
   "key": "ربع العشر، أي اثنان ونصف في المئة، إذا حال على المال حول هجري",
   "kind": "text",
   "where": [
-   "js/app.js:8154"
+   "js/app.js:8155"
   ]
  },
  {
   "key": "الزكاة الواجبة",
   "kind": "text",
   "where": [
-   "js/app.js:8155"
+   "js/app.js:8156"
   ]
  },
  {
   "key": "المال الذي تجب فيه",
   "kind": "text",
   "where": [
-   "js/app.js:8156"
+   "js/app.js:8157"
   ]
  },
  {
   "key": "زكاتك",
   "kind": "text",
   "where": [
-   "js/app.js:8160"
+   "js/app.js:8161"
   ]
  },
  {
   "key": "صاع واحد",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "صاعان",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "آصع",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "صاعاً",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "صاعين",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "{#0} آصع",
   "kind": "pattern",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "{#0} صاعاً",
   "kind": "pattern",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "{#0} صاع",
   "kind": "pattern",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "كيلوغرام واحد",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "كيلوغرامين",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "كيلوغرامات",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "كيلوغراماً",
   "kind": "text",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "{#0} كيلوغرامات",
   "kind": "pattern",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "{#0} كيلوغراماً",
   "kind": "pattern",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "{#0} كيلوغرام",
   "kind": "pattern",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ]
  },
  {
   "key": "{0}، أي نحو {1} من غالب قوت البلد، تُخرج قبل صلاة العيد",
   "kind": "pattern",
   "where": [
-   "js/app.js:8163"
+   "js/app.js:8164"
   ],
   "holes": [
    "count(f.people, 'صاع واحد', 'صاعان', 'آصع', 'صاعاً')",
@@ -15624,122 +15626,112 @@
   "key": "صاع من طعام عن كل فرد، نحو 3 كيلوغرامات من غالب قوت البلد",
   "kind": "text",
   "where": [
-   "js/app.js:8164"
+   "js/app.js:8165"
   ]
  },
  {
   "key": "بعد خمس دقائق",
   "kind": "text",
   "where": [
-   "js/app.js:8204"
+   "js/app.js:8205"
   ]
  },
  {
   "key": "بعد عشر دقائق",
   "kind": "text",
   "where": [
-   "js/app.js:8204"
+   "js/app.js:8205"
   ]
  },
  {
   "key": "بعد ربع ساعة",
   "kind": "text",
   "where": [
-   "js/app.js:8204"
+   "js/app.js:8205"
   ]
  },
  {
   "key": "بعد ثلث ساعة",
   "kind": "text",
   "where": [
-   "js/app.js:8204"
+   "js/app.js:8205"
   ]
  },
  {
   "key": "اضبط دقائق الإقامة أولاً، فالتنبيه يتبعها",
   "kind": "text",
   "where": [
-   "js/app.js:8234"
+   "js/app.js:8235"
   ]
  },
  {
   "key": "اضبطها على مسجدك، فيعدّ لها الحساب في الرئيسية من الأذان إلى الإقامة",
   "kind": "text",
   "where": [
-   "js/app.js:8240"
+   "js/app.js:8241"
   ]
  },
  {
   "key": "لا تُعرض",
   "kind": "text",
   "where": [
-   "js/app.js:8246"
+   "js/app.js:8247"
   ]
  },
  {
   "key": "أُضيف يوم إلى ما عليك من القضاء",
   "kind": "text",
   "where": [
-   "js/app.js:8297"
+   "js/app.js:8298"
   ]
  },
  {
   "key": "الإمساك",
   "kind": "text",
   "where": [
-   "js/app.js:8310",
-   "js/app.js:10126",
-   "js/app.js:10125"
+   "js/app.js:8311",
+   "js/app.js:10127",
+   "js/app.js:10126"
   ]
  },
  {
   "key": "آخر السحور، الفجر",
   "kind": "text",
   "where": [
-   "js/app.js:8310"
+   "js/app.js:8311"
   ]
  },
  {
   "key": "الإفطار، المغرب",
   "kind": "text",
   "where": [
-   "js/app.js:8310"
+   "js/app.js:8311"
   ]
  },
  {
   "key": "صيام اليوم",
   "kind": "text",
   "where": [
-   "js/app.js:8315"
+   "js/app.js:8316"
   ]
  },
  {
   "key": "علّمته يوماً أفطرت فيه، وهو في القضاء",
   "kind": "text",
   "where": [
-   "js/app.js:8319",
-   "js/app.js:8315"
+   "js/app.js:8320",
+   "js/app.js:8316"
   ]
  },
  {
   "key": "الليلة ليلة العيد، فكبّر، وأخرج زكاة الفطر قبل الصلاة إن لم تخرجها",
   "kind": "text",
   "where": [
-   "js/app.js:8326"
+   "js/app.js:8327"
   ]
  },
  {
   "key": "الليلة ليلة {#0}، من ليالي الوتر في العشر الأواخر",
-  "kind": "pattern",
-  "where": [
-   "js/app.js:8327"
-  ],
-  "holes": [
-   "ar(night)"
-  ]
- },
- {
-  "key": "الليلة ليلة {#0} من العشر الأواخر",
   "kind": "pattern",
   "where": [
    "js/app.js:8328"
@@ -15749,24 +15741,34 @@
   ]
  },
  {
+  "key": "الليلة ليلة {#0} من العشر الأواخر",
+  "kind": "pattern",
+  "where": [
+   "js/app.js:8329"
+  ],
+  "holes": [
+   "ar(night)"
+  ]
+ },
+ {
   "key": "صلاة التراويح",
   "kind": "text",
   "where": [
-   "js/app.js:8332"
+   "js/app.js:8333"
   ]
  },
  {
   "key": "من قام رمضان إيماناً واحتساباً غُفر له ما تقدم من ذنبه",
   "kind": "text",
   "where": [
-   "js/app.js:8332"
+   "js/app.js:8333"
   ]
  },
  {
   "key": "يبدأ {0} بحساب أم القرى، والعبرة برؤية الهلال في بلدك",
   "kind": "pattern",
   "where": [
-   "js/app.js:8351"
+   "js/app.js:8352"
   ],
   "holes": [
    "esc(whenItFalls(ahead.date))"
@@ -15776,23 +15778,23 @@
   "key": "رمضان اليوم",
   "kind": "text",
   "where": [
-   "js/app.js:8352",
-   "js/app.js:8392"
+   "js/app.js:8353",
+   "js/app.js:8393"
   ]
  },
  {
   "key": "رمضان غداً إن شاء الله",
   "kind": "text",
   "where": [
-   "js/app.js:8352",
-   "js/app.js:8392"
+   "js/app.js:8353",
+   "js/app.js:8393"
   ]
  },
  {
   "key": "رمضان بعد {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8352"
+   "js/app.js:8353"
   ],
   "holes": [
    "daysOf(ahead.days, true)"
@@ -15802,7 +15804,7 @@
   "key": "عليك {0} من القضاء",
   "kind": "pattern",
   "where": [
-   "js/app.js:8354"
+   "js/app.js:8355"
   ],
   "holes": [
    "esc(daysOf(owed))"
@@ -15812,14 +15814,14 @@
   "key": "اقضها قبل أن يدخل الشهر",
   "kind": "text",
   "where": [
-   "js/app.js:8354"
+   "js/app.js:8355"
   ]
  },
  {
   "key": "اليوم {#0} من رمضان",
   "kind": "pattern",
   "where": [
-   "js/app.js:8364"
+   "js/app.js:8365"
   ],
   "holes": [
    "ar(d)"
@@ -15829,8 +15831,8 @@
   "key": "بقي {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8365",
-   "js/app.js:9459"
+   "js/app.js:8366",
+   "js/app.js:9460"
   ],
   "holes": [
    "daysOf(left)"
@@ -15840,19 +15842,11 @@
   "key": "آخر يوم",
   "kind": "text",
   "where": [
-   "js/app.js:8365"
+   "js/app.js:8366"
   ]
  },
  {
   "key": "ورد من القرآن",
-  "kind": "text",
-  "where": [
-   "js/app.js:8369",
-   "data/extras.js WIRD_ITEMS[].t"
-  ]
- },
- {
-  "key": "صدقة ولو يسيرة",
   "kind": "text",
   "where": [
    "js/app.js:8370",
@@ -15860,18 +15854,26 @@
   ]
  },
  {
+  "key": "صدقة ولو يسيرة",
+  "kind": "text",
+  "where": [
+   "js/app.js:8371",
+   "data/extras.js WIRD_ITEMS[].t"
+  ]
+ },
+ {
   "key": "يحلّ الأكل والشرب حتى أذان الفجر، والإمساك قبله بعشر دقائق كما تطبعه التقاويم",
   "kind": "text",
   "where": [
-   "js/app.js:8377",
-   "js/app.js:8375"
+   "js/app.js:8378",
+   "js/app.js:8376"
   ]
  },
  {
   "key": "{0}، يبدأ {1} بحساب أم القرى، والعبرة برؤية الهلال في بلدك",
   "kind": "pattern",
   "where": [
-   "js/app.js:8392"
+   "js/app.js:8393"
   ],
   "holes": [
    "esc(ahead.days <= 0 ? 'رمضان اليوم' : 'رمضان غداً إن شاء الله')",
@@ -15882,7 +15884,7 @@
   "key": "رمضان {#0} هـ",
   "kind": "pattern",
   "where": [
-   "js/app.js:8414"
+   "js/app.js:8415"
   ],
   "holes": [
    "ar(m.y)"
@@ -15892,15 +15894,15 @@
   "key": "تعذّر بناء هذا الشهر",
   "kind": "text",
   "where": [
-   "js/app.js:8415",
-   "js/app.js:9840"
+   "js/app.js:8416",
+   "js/app.js:9841"
   ]
  },
  {
   "key": "{#0} رمضان، {1} {#2} {3}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8428"
+   "js/app.js:8429"
   ],
   "holes": [
    "ar(day.d)",
@@ -15913,7 +15915,7 @@
   "key": "صمت {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8439"
+   "js/app.js:8440"
   ],
   "holes": [
    "daysOf(fasted)"
@@ -15923,7 +15925,7 @@
   "key": "أفطرت {0} تُقضى",
   "kind": "pattern",
   "where": [
-   "js/app.js:8440"
+   "js/app.js:8441"
   ],
   "holes": [
    "daysOf(broke)"
@@ -15933,49 +15935,49 @@
   "key": "ليلة واحدة",
   "kind": "text",
   "where": [
-   "js/app.js:8441"
+   "js/app.js:8442"
   ]
  },
  {
   "key": "ليلتين",
   "kind": "text",
   "where": [
-   "js/app.js:8441"
+   "js/app.js:8442"
   ]
  },
  {
   "key": "ليالٍ",
   "kind": "text",
   "where": [
-   "js/app.js:8441"
+   "js/app.js:8442"
   ]
  },
  {
   "key": "ليلة",
   "kind": "text",
   "where": [
-   "js/app.js:8441"
+   "js/app.js:8442"
   ]
  },
  {
   "key": "{#0} ليالٍ",
   "kind": "pattern",
   "where": [
-   "js/app.js:8441"
+   "js/app.js:8442"
   ]
  },
  {
   "key": "{#0} ليلة",
   "kind": "pattern",
   "where": [
-   "js/app.js:8441"
+   "js/app.js:8442"
   ]
  },
  {
   "key": "صليت التراويح {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8441"
+   "js/app.js:8442"
   ],
   "holes": [
    "count(prayed, 'ليلة واحدة', 'ليلتين', 'ليالٍ', 'ليلة')"
@@ -15985,21 +15987,21 @@
   "key": "اضغط يوماً لتعلّمه صمته أو أفطرت فيه",
   "kind": "text",
   "where": [
-   "js/app.js:8443"
+   "js/app.js:8444"
   ]
  },
  {
   "key": "تُعلَّم الأيام إذا جاء الشهر",
   "kind": "text",
   "where": [
-   "js/app.js:8443"
+   "js/app.js:8444"
   ]
  },
  {
   "key": "اليوم {#0} من رمضان، {1} {#2} {3}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8451"
+   "js/app.js:8452"
   ],
   "holes": [
    "ar(h.d)",
@@ -16012,14 +16014,14 @@
   "key": "اليوم الذي أفطرت فيه يُضاف إلى ما عليك في القضاء، فإن مسحت علامته حُذف منه",
   "kind": "text",
   "where": [
-   "js/app.js:8452"
+   "js/app.js:8453"
   ]
  },
  {
   "key": "بقي من ختمتك {0}، فلتختم قبل العيد اقرأ نحو {1} كل يوم",
   "kind": "pattern",
   "where": [
-   "js/app.js:8467"
+   "js/app.js:8468"
   ],
   "holes": [
    "pages(TOTAL_PAGES - read)",
@@ -16030,7 +16032,7 @@
   "key": "لتختم في الشهر اقرأ نحو {0} كل يوم، أي جزءاً كل يوم تقريباً",
   "kind": "pattern",
   "where": [
-   "js/app.js:8470"
+   "js/app.js:8471"
   ],
   "holes": [
    "pages(Math.ceil(TOTAL_PAGES / 30), true)"
@@ -16040,14 +16042,14 @@
   "key": "ختمة رمضان",
   "kind": "text",
   "where": [
-   "js/app.js:8472"
+   "js/app.js:8473"
   ]
  },
  {
   "key": "تبدأ العشر الأواخر بمغرب اليوم العشرين، بعد {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8492"
+   "js/app.js:8493"
   ],
   "holes": [
    "daysOf(20 - d, true)"
@@ -16057,14 +16059,14 @@
   "key": "كان النبي ﷺ يجتهد فيها ما لا يجتهد في غيرها، فأكثر فيها من القيام والدعاء",
   "kind": "text",
   "where": [
-   "js/app.js:8493"
+   "js/app.js:8494"
   ]
  },
  {
   "key": "العشر الأواخر",
   "kind": "text",
   "where": [
-   "js/app.js:8494",
+   "js/app.js:8495",
    "data/content.js RAMADAN_SUNAN[].g"
   ]
  },
@@ -16072,164 +16074,164 @@
   "key": "من الميقات إلى التحلل، على دليل المعتمر",
   "kind": "text",
   "where": [
-   "js/app.js:8537"
+   "js/app.js:8538"
   ]
  },
  {
   "key": "اتجاه الكعبة من موقعك",
   "kind": "text",
   "where": [
-   "js/app.js:8538"
+   "js/app.js:8539"
   ]
  },
  {
   "key": "أقرب المساجد إليك على الخريطة",
   "kind": "text",
   "where": [
-   "js/app.js:8539"
+   "js/app.js:8540"
   ]
  },
  {
   "key": "الصيام والقيام والعشر الأواخر",
   "kind": "text",
   "where": [
-   "js/app.js:8541"
+   "js/app.js:8542"
   ]
  },
  {
   "key": "ما تحفظه من القرآن ومراجعته",
   "kind": "text",
   "where": [
-   "js/app.js:8542"
+   "js/app.js:8543"
   ]
  },
  {
   "key": "المال والذهب والتجارة وزكاة الفطر",
   "kind": "text",
   "where": [
-   "js/app.js:8543"
+   "js/app.js:8544"
   ]
  },
  {
   "key": "الأذكار اليومية وحصن المسلم كاملاً",
   "kind": "text",
   "where": [
-   "js/app.js:8544"
+   "js/app.js:8545"
   ]
  },
  {
   "key": "وزّع المصحف على أيامك",
   "kind": "text",
   "where": [
-   "js/app.js:8545"
+   "js/app.js:8546"
   ]
  },
  {
   "key": "بث مباشر ومؤقت إيقاف",
   "kind": "text",
   "where": [
-   "js/app.js:8546"
+   "js/app.js:8547"
   ]
  },
  {
   "key": "اثنان وأربعون حديثا بنصها كاملا",
   "kind": "text",
   "where": [
-   "js/app.js:8547"
+   "js/app.js:8548"
   ]
  },
  {
   "key": "من الكتاب والسنة",
   "kind": "text",
   "where": [
-   "js/app.js:8548"
+   "js/app.js:8549"
   ]
  },
  {
   "key": "آيات وأدعية ثابتة",
   "kind": "text",
   "where": [
-   "js/app.js:8549"
+   "js/app.js:8550"
   ]
  },
  {
   "key": "مواقيت كل يوم في صفحة",
   "kind": "text",
   "where": [
-   "js/app.js:8550"
+   "js/app.js:8551"
   ]
  },
  {
   "key": "المناسبات والمواسم",
   "kind": "text",
   "where": [
-   "js/app.js:8551"
+   "js/app.js:8552"
   ]
  },
  {
   "key": "تتبّع حفظك",
   "kind": "text",
   "where": [
-   "js/app.js:8552"
+   "js/app.js:8553"
   ]
  },
  {
   "key": "الحساب والمظهر والنسخ",
   "kind": "text",
   "where": [
-   "js/app.js:8554"
+   "js/app.js:8555"
   ]
  },
  {
   "key": "عن التطبيق",
   "kind": "text",
   "where": [
-   "js/app.js:8555"
+   "js/app.js:8556"
   ]
  },
  {
   "key": "المصادر وما يحتاج إنترنت",
   "kind": "text",
   "where": [
-   "js/app.js:8555"
+   "js/app.js:8556"
   ]
  },
  {
   "key": "العبادة",
   "kind": "text",
   "where": [
-   "js/app.js:8564"
+   "js/app.js:8565"
   ]
  },
  {
   "key": "القرآن والحديث",
   "kind": "text",
   "where": [
-   "js/app.js:8565"
+   "js/app.js:8566"
   ]
  },
  {
   "key": "المواقيت والأماكن",
   "kind": "text",
   "where": [
-   "js/app.js:8566"
+   "js/app.js:8567"
   ]
  },
  {
   "key": "التطبيق",
   "kind": "text",
   "where": [
-   "js/app.js:8567"
+   "js/app.js:8568"
   ]
  },
  {
   "key": "النسخة {#0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8590",
-   "js/app.js:10855",
-   "js/app.js:12531",
-   "js/app.js:13064"
+   "js/app.js:8591",
+   "js/app.js:10856",
+   "js/app.js:12532",
+   "js/app.js:13065"
   ],
   "holes": [
    "ar(VERSION)"
@@ -16239,35 +16241,35 @@
   "key": "تمّت",
   "kind": "text",
   "where": [
-   "js/app.js:8680"
+   "js/app.js:8681"
   ]
  },
  {
   "key": "تقبّل الله منك",
   "kind": "text",
   "where": [
-   "js/app.js:8680"
+   "js/app.js:8681"
   ]
  },
  {
   "key": "حلّ لك كل ما حُرّم عليك بالإحرام. واحمد الله أن بلّغك بيته وأعانك على إتمام نسكك.",
   "kind": "text",
   "where": [
-   "js/app.js:8680"
+   "js/app.js:8681"
   ]
  },
  {
   "key": "أنت الآن في",
   "kind": "text",
   "where": [
-   "js/app.js:8688"
+   "js/app.js:8689"
   ]
  },
  {
   "key": "{0}، صفحة {#1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8716"
+   "js/app.js:8717"
   ],
   "holes": [
    "esc(UMRAH_SOURCE.b)",
@@ -16278,7 +16280,7 @@
   "key": "و{0}، {1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8730"
+   "js/app.js:8731"
   ],
   "holes": [
    "UMRAH_SOURCE_2.b",
@@ -16289,14 +16291,14 @@
   "key": "من مرّ على ميقات وهو يريد العمرة لزمه الإحرام منه، ومن كان مسكنه دونها أحرم من مكانه، وأهل مكة يُحرمون للعمرة من الحلّ خارج حدود الحرم كالتنعيم.",
   "kind": "text",
   "where": [
-   "js/app.js:8748"
+   "js/app.js:8749"
   ]
  },
  {
   "key": "{0}، ويبعد {#1} كم عن مكة",
   "kind": "pattern",
   "where": [
-   "js/app.js:8750"
+   "js/app.js:8751"
   ],
   "holes": [
    "esc(m.w)",
@@ -16307,7 +16309,7 @@
   "key": "ويُسمّى اليوم {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8751"
+   "js/app.js:8752"
   ],
   "holes": [
    "esc(m.now)"
@@ -16317,35 +16319,35 @@
   "key": "يحرم على المعتمر بعد إحرامه من الميقات",
   "kind": "text",
   "where": [
-   "js/app.js:8757"
+   "js/app.js:8758"
   ]
  },
  {
   "key": "ويجوز للمحرم",
   "kind": "text",
   "where": [
-   "js/app.js:8758"
+   "js/app.js:8759"
   ]
  },
  {
   "key": "مما يقع فيه بعض الناس",
   "kind": "text",
   "where": [
-   "js/app.js:8758"
+   "js/app.js:8759"
   ]
  },
  {
   "key": "تقبّل الله",
   "kind": "text",
   "where": [
-   "js/app.js:8806"
+   "js/app.js:8807"
   ]
  },
  {
   "key": "أذكار ما بعد {0:prayer}",
   "kind": "pattern",
   "where": [
-   "js/app.js:8825"
+   "js/app.js:8826"
   ],
   "holes": [
    "name"
@@ -16355,22 +16357,22 @@
   "key": "افتح الباب كاملاً",
   "kind": "text",
   "where": [
-   "js/app.js:8826"
+   "js/app.js:8827"
   ]
  },
  {
   "key": "لا تعرضها بعد كل صلاة",
   "kind": "text",
   "where": [
-   "js/app.js:8826"
+   "js/app.js:8827"
   ]
  },
  {
   "key": "{#0} م",
   "kind": "pattern",
   "where": [
-   "js/app.js:8864",
-   "js/app.js:10380"
+   "js/app.js:8865",
+   "js/app.js:10381"
   ],
   "holes": [
    "ar(m)"
@@ -16380,7 +16382,7 @@
   "key": "{#0} كم",
   "kind": "pattern",
   "where": [
-   "js/app.js:8864"
+   "js/app.js:8865"
   ],
   "holes": [
    "ar((m / 1000).toFixed(1))"
@@ -16390,46 +16392,46 @@
   "key": "الطريق",
   "kind": "text",
   "where": [
-   "js/app.js:8928",
-   "js/app.js:9065"
+   "js/app.js:8929",
+   "js/app.js:9066"
   ]
  },
  {
   "key": "حدّد موقعك من الإعدادات لتظهر المساجد حولك",
   "kind": "text",
   "where": [
-   "js/app.js:9040"
+   "js/app.js:9041"
   ]
  },
  {
   "key": "جاري البحث عن المساجد حولك…",
   "kind": "text",
   "where": [
-   "js/app.js:9046",
-   "js/app.js:9207"
+   "js/app.js:9047",
+   "js/app.js:9208"
   ]
  },
  {
   "key": "لم يُعثر على مساجد مسجّلة حولك.",
   "kind": "text",
   "where": [
-   "js/app.js:9051"
+   "js/app.js:9052"
   ]
  },
  {
   "key": "تحديث",
   "kind": "text",
   "where": [
-   "js/app.js:9051",
-   "js/app.js:9071",
-   "js/app.js:9222"
+   "js/app.js:9052",
+   "js/app.js:9072",
+   "js/app.js:9223"
   ]
  },
  {
   "key": "{#0} حولك",
   "kind": "pattern",
   "where": [
-   "js/app.js:9062"
+   "js/app.js:9063"
   ],
   "holes": [
    "ar(state.mosques.length)"
@@ -16439,7 +16441,7 @@
   "key": "أرِني {0} على الخريطة",
   "kind": "pattern",
   "where": [
-   "js/app.js:9065"
+   "js/app.js:9066"
   ],
   "holes": [
    "esc(m.n)"
@@ -16449,52 +16451,52 @@
   "key": "هذه المساجد التي وُجدت حولك آخر مرة، لأن خوادم الخرائط مشغولة الآن",
   "kind": "text",
   "where": [
-   "js/app.js:9071"
+   "js/app.js:9072"
   ]
  },
  {
   "key": "مسجد",
   "kind": "text",
   "where": [
-   "js/app.js:9132",
-   "js/app.js:9182",
-   "js/app.js:9247",
-   "js/app.js:9249"
+   "js/app.js:9133",
+   "js/app.js:9183",
+   "js/app.js:9248",
+   "js/app.js:9250"
   ]
  },
  {
   "key": "خوادم الخرائط مشغولة الآن، وليس معناه أن لا مساجد حولك، فجرّب بعد قليل",
   "kind": "text",
   "where": [
-   "js/app.js:9222"
+   "js/app.js:9223"
   ]
  },
  {
   "key": "تعذّر فتح الطريق",
   "kind": "text",
   "where": [
-   "js/app.js:9239"
+   "js/app.js:9240"
   ]
  },
  {
   "key": "مسجد قريب",
   "kind": "text",
   "where": [
-   "js/app.js:9248"
+   "js/app.js:9249"
   ]
  },
  {
   "key": "تعذّر فتح الخريطة",
   "kind": "text",
   "where": [
-   "js/app.js:9259"
+   "js/app.js:9260"
   ]
  },
  {
   "key": "في {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9394"
+   "js/app.js:9395"
   ],
   "holes": [
    "where.n"
@@ -16504,7 +16506,7 @@
   "key": "مواقيت الصلاة اليوم{0}:",
   "kind": "pattern",
   "where": [
-   "js/app.js:9394"
+   "js/app.js:9395"
   ],
   "holes": [
    "where ? ' في ' + where.n : ''"
@@ -16514,7 +16516,7 @@
   "key": "الفجر {0}، الظهر {1}، العصر {2}، المغرب {3}، العشاء {4}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9394"
+   "js/app.js:9395"
   ],
   "holes": [
    "clockText(t.fajr)",
@@ -16528,87 +16530,88 @@
   "key": "مواقيت اليوم",
   "kind": "text",
   "where": [
-   "js/app.js:9398",
-   "js/app.js:12593"
+   "js/app.js:9399",
+   "js/app.js:12594",
+   "js/watch.js:70"
   ]
  },
  {
   "key": "الفطر",
   "kind": "text",
   "where": [
-   "js/app.js:9404"
+   "js/app.js:9405"
   ]
  },
  {
   "key": "الأضحى",
   "kind": "text",
   "where": [
-   "js/app.js:9405"
+   "js/app.js:9406"
   ]
  },
  {
   "key": "الغسل والتطيّب ولبس أحسن الثياب",
   "kind": "text",
   "where": [
-   "js/app.js:9418",
-   "js/app.js:9423"
+   "js/app.js:9419",
+   "js/app.js:9424"
   ]
  },
  {
   "key": "الأكل قبل الخروج، تمرات وتراً",
   "kind": "text",
   "where": [
-   "js/app.js:9419"
+   "js/app.js:9420"
   ]
  },
  {
   "key": "التكبير من ليلة العيد إلى الصلاة: الله أكبر الله أكبر، لا إله إلا الله، والله أكبر الله أكبر ولله الحمد",
   "kind": "text",
   "where": [
-   "js/app.js:9420"
+   "js/app.js:9421"
   ]
  },
  {
   "key": "الخروج ماشياً، والرجوع من طريق آخر",
   "kind": "text",
   "where": [
-   "js/app.js:9421",
-   "js/app.js:9426"
+   "js/app.js:9422",
+   "js/app.js:9427"
   ]
  },
  {
   "key": "التهنئة: تقبّل الله منا ومنكم",
   "kind": "text",
   "where": [
-   "js/app.js:9422"
+   "js/app.js:9423"
   ]
  },
  {
   "key": "ألا يأكل حتى يرجع فيأكل من أضحيته",
   "kind": "text",
   "where": [
-   "js/app.js:9424"
+   "js/app.js:9425"
   ]
  },
  {
   "key": "التكبير المطلق في أيام العشر، والمقيّد بعد الصلوات إلى آخر أيام التشريق",
   "kind": "text",
   "where": [
-   "js/app.js:9425"
+   "js/app.js:9426"
   ]
  },
  {
   "key": "الأضحية بعد الصلاة، لا قبلها",
   "kind": "text",
   "where": [
-   "js/app.js:9427"
+   "js/app.js:9428"
   ]
  },
  {
   "key": "عيد {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9429"
+   "js/app.js:9430"
   ],
   "holes": [
    "which"
@@ -16618,7 +16621,7 @@
   "key": "نحو {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9430"
+   "js/app.js:9431"
   ],
   "holes": [
    "at"
@@ -16628,7 +16631,7 @@
   "key": "صلاة العيد{0}، بعد ارتفاع الشمس قدر رمح",
   "kind": "pattern",
   "where": [
-   "js/app.js:9430"
+   "js/app.js:9431"
   ],
   "holes": [
    "at ? ' نحو ' + at : ''"
@@ -16638,28 +16641,28 @@
   "key": "واحدة",
   "kind": "text",
   "where": [
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
   "key": "اثنتان",
   "kind": "text",
   "where": [
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
   "key": "اثنتين",
   "kind": "text",
   "where": [
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
   "key": "عليك {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9447"
+   "js/app.js:9448"
   ],
   "holes": [
    "count(owed[k], 'واحدة', 'اثنتان', 'صلوات', 'صلاة')"
@@ -16669,21 +16672,21 @@
   "key": "ليس عليك شيء",
   "kind": "text",
   "where": [
-   "js/app.js:9447"
+   "js/app.js:9448"
   ]
  },
  {
   "key": "قضيتها",
   "kind": "text",
   "where": [
-   "js/app.js:9448"
+   "js/app.js:9449"
   ]
  },
  {
   "key": "{#0} عليك",
   "kind": "pattern",
   "where": [
-   "js/app.js:9452"
+   "js/app.js:9453"
   ],
   "holes": [
    "ar(total)"
@@ -16693,16 +16696,16 @@
   "key": "لا شيء عليك",
   "kind": "text",
   "where": [
-   "js/app.js:9452",
-   "js/app.js:9457",
-   "js/app.js:9459"
+   "js/app.js:9453",
+   "js/app.js:9458",
+   "js/app.js:9460"
   ]
  },
  {
   "key": "{0} عليك",
   "kind": "pattern",
   "where": [
-   "js/app.js:9457"
+   "js/app.js:9458"
   ],
   "holes": [
    "daysOf(owedDays)"
@@ -16712,7 +16715,7 @@
   "key": "من {0} إلى الكعبة {#1} كيلومتراً",
   "kind": "pattern",
   "where": [
-   "js/app.js:9473"
+   "js/app.js:9474"
   ],
   "holes": [
    "p.n",
@@ -16723,7 +16726,7 @@
   "key": "{0}، والزاوية من الشمال الحقيقي، فوجّه أعلى الجهاز نحو الشمال ثم اتبع السهم",
   "kind": "pattern",
   "where": [
-   "js/app.js:9475"
+   "js/app.js:9476"
   ],
   "holes": [
    "where"
@@ -16733,7 +16736,7 @@
   "key": "{0}، وأنت الآن مواجه القبلة",
   "kind": "pattern",
   "where": [
-   "js/app.js:9478"
+   "js/app.js:9479"
   ],
   "holes": [
    "where"
@@ -16743,7 +16746,7 @@
   "key": "{0}، فأدر نفسك {#1} درجة حتى يستقيم السهم لأعلى",
   "kind": "pattern",
   "where": [
-   "js/app.js:9480"
+   "js/app.js:9481"
   ],
   "holes": [
    "where",
@@ -16754,28 +16757,28 @@
   "key": "فُعّلت البوصلة",
   "kind": "text",
   "where": [
-   "js/app.js:9551"
+   "js/app.js:9552"
   ]
  },
  {
   "key": "لم يُسمح باستخدام البوصلة",
   "kind": "text",
   "where": [
-   "js/app.js:9552"
+   "js/app.js:9553"
   ]
  },
  {
   "key": "تعذّر تفعيل البوصلة",
   "kind": "text",
   "where": [
-   "js/app.js:9553"
+   "js/app.js:9554"
   ]
  },
  {
   "key": "سبحان الله",
   "kind": "text",
   "where": [
-   "js/app.js:9561",
+   "js/app.js:9562",
    "data/extras.js TASBIH_PHRASES[].t"
   ]
  },
@@ -16783,7 +16786,7 @@
   "key": "أذكار هذا الوقت: {0}، {#1} من {#2}، وحصن المسلم كاملاً",
   "kind": "pattern",
   "where": [
-   "js/app.js:9574"
+   "js/app.js:9575"
   ],
   "holes": [
    "def.title",
@@ -16795,7 +16798,7 @@
   "key": "الهدف {#0}، بلغت الهدف",
   "kind": "pattern",
   "where": [
-   "js/app.js:9592",
+   "js/app.js:9593",
    "js/float.js:128",
    "js/float.js:220"
   ],
@@ -16807,7 +16810,7 @@
   "key": "الهدف {#0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9592",
+   "js/app.js:9593",
    "js/float.js:127",
    "js/float.js:220"
   ],
@@ -16819,7 +16822,7 @@
   "key": "أضف ذكرا",
   "kind": "text",
   "where": [
-   "js/app.js:9599",
+   "js/app.js:9600",
    "js/own.js:192"
   ]
  },
@@ -16827,7 +16830,7 @@
   "key": "مجموع اليوم {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9602"
+   "js/app.js:9603"
   ],
   "holes": [
    "tasbihat(Store.day().tasbih || 0)"
@@ -16837,7 +16840,7 @@
   "key": "بلغت {#0} في {1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9628"
+   "js/app.js:9629"
   ],
   "holes": [
    "ar(current.target)",
@@ -16848,22 +16851,22 @@
   "key": "إلغاء",
   "kind": "text",
   "where": [
-   "js/app.js:9650"
+   "js/app.js:9651"
   ]
  },
  {
   "key": "المؤقت متوقف",
   "kind": "text",
   "where": [
-   "js/app.js:9673"
+   "js/app.js:9674"
   ]
  },
  {
   "key": "سيتوقف البث بعد {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9675",
-   "js/app.js:9693"
+   "js/app.js:9676",
+   "js/app.js:9694"
   ],
   "holes": [
    "minutesOf(left, true)"
@@ -16873,112 +16876,112 @@
   "key": "شغّل إذاعة أولاً ثم اختر متى يتوقف البث",
   "kind": "text",
   "where": [
-   "js/app.js:9681"
+   "js/app.js:9682"
   ]
  },
  {
   "key": "أُلغي المؤقت",
   "kind": "text",
   "where": [
-   "js/app.js:9683"
+   "js/app.js:9684"
   ]
  },
  {
   "key": "توقف البث",
   "kind": "text",
   "where": [
-   "js/app.js:9690"
+   "js/app.js:9691"
   ]
  },
  {
   "key": "يناير",
   "kind": "text",
   "where": [
-   "js/app.js:9775"
+   "js/app.js:9776"
   ]
  },
  {
   "key": "فبراير",
   "kind": "text",
   "where": [
-   "js/app.js:9775"
+   "js/app.js:9776"
   ]
  },
  {
   "key": "مارس",
   "kind": "text",
   "where": [
-   "js/app.js:9775"
+   "js/app.js:9776"
   ]
  },
  {
   "key": "أبريل",
   "kind": "text",
   "where": [
-   "js/app.js:9775"
+   "js/app.js:9776"
   ]
  },
  {
   "key": "مايو",
   "kind": "text",
   "where": [
-   "js/app.js:9775"
+   "js/app.js:9776"
   ]
  },
  {
   "key": "يونيو",
   "kind": "text",
   "where": [
-   "js/app.js:9775"
+   "js/app.js:9776"
   ]
  },
  {
   "key": "يوليو",
   "kind": "text",
   "where": [
-   "js/app.js:9776"
+   "js/app.js:9777"
   ]
  },
  {
   "key": "أغسطس",
   "kind": "text",
   "where": [
-   "js/app.js:9776"
+   "js/app.js:9777"
   ]
  },
  {
   "key": "سبتمبر",
   "kind": "text",
   "where": [
-   "js/app.js:9776"
+   "js/app.js:9777"
   ]
  },
  {
   "key": "أكتوبر",
   "kind": "text",
   "where": [
-   "js/app.js:9776"
+   "js/app.js:9777"
   ]
  },
  {
   "key": "نوفمبر",
   "kind": "text",
   "where": [
-   "js/app.js:9776"
+   "js/app.js:9777"
   ]
  },
  {
   "key": "ديسمبر",
   "kind": "text",
   "where": [
-   "js/app.js:9776"
+   "js/app.js:9777"
   ]
  },
  {
   "key": "{0} {#1} هـ",
   "kind": "pattern",
   "where": [
-   "js/app.js:9813"
+   "js/app.js:9814"
   ],
   "holes": [
    "Hijri.MONTHS[month.m - 1]",
@@ -16989,7 +16992,7 @@
   "key": "{#0} {1} إلى {#2} {3} {#4}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9817"
+   "js/app.js:9818"
   ],
   "holes": [
    "ar(from.getDate())",
@@ -17003,7 +17006,7 @@
   "key": "مواسم {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9886"
+   "js/app.js:9887"
   ],
   "holes": [
    "Hijri.MONTHS[month.m - 1]"
@@ -17013,14 +17016,14 @@
   "key": "لا موسم مخصوص في هذا الشهر، وصيام الاثنين والخميس قائم فيه كما في غيره.",
   "kind": "text",
   "where": [
-   "js/app.js:9911"
+   "js/app.js:9912"
   ]
  },
  {
   "key": "{#0} إلى {#1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9922"
+   "js/app.js:9923"
   ],
   "holes": [
    "ar(from)",
@@ -17031,7 +17034,7 @@
   "key": "{#0} {1} إلى {#2} {3}",
   "kind": "pattern",
   "where": [
-   "js/app.js:9934"
+   "js/app.js:9935"
   ],
   "holes": [
    "ar(first.getDate())",
@@ -17044,22 +17047,22 @@
   "key": "لا مناسبة مخصوصة في هذا اليوم، والعمل الصالح فيه محبوب على كل حال.",
   "kind": "text",
   "where": [
-   "js/app.js:9969"
+   "js/app.js:9970"
   ]
  },
  {
   "key": "تاريخ غير صالح",
   "kind": "text",
   "where": [
-   "js/app.js:10015",
-   "js/app.js:10031"
+   "js/app.js:10016",
+   "js/app.js:10032"
   ]
  },
  {
   "key": "{0} {#1} فيه {2} فقط",
   "kind": "pattern",
   "where": [
-   "js/app.js:10027"
+   "js/app.js:10028"
   ],
   "holes": [
    "Hijri.MONTHS[m - 1]",
@@ -17071,7 +17074,7 @@
   "key": "{0}، تقويم {1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10114"
+   "js/app.js:10115"
   ],
   "holes": [
    "place().n",
@@ -17082,70 +17085,70 @@
   "key": "يتأخر الفجر",
   "kind": "text",
   "where": [
-   "js/app.js:10193"
+   "js/app.js:10194"
   ]
  },
  {
   "key": "يتقدّم الفجر",
   "kind": "text",
   "where": [
-   "js/app.js:10193"
+   "js/app.js:10194"
   ]
  },
  {
   "key": "الفجر ثابت",
   "kind": "text",
   "where": [
-   "js/app.js:10193"
+   "js/app.js:10194"
   ]
  },
  {
   "key": "يتأخر المغرب",
   "kind": "text",
   "where": [
-   "js/app.js:10194"
+   "js/app.js:10195"
   ]
  },
  {
   "key": "يتقدّم المغرب",
   "kind": "text",
   "where": [
-   "js/app.js:10194"
+   "js/app.js:10195"
   ]
  },
  {
   "key": "المغرب ثابت",
   "kind": "text",
   "where": [
-   "js/app.js:10194"
+   "js/app.js:10195"
   ]
  },
  {
   "key": "يطول النهار",
   "kind": "text",
   "where": [
-   "js/app.js:10195"
+   "js/app.js:10196"
   ]
  },
  {
   "key": "يقصر النهار",
   "kind": "text",
   "where": [
-   "js/app.js:10195"
+   "js/app.js:10196"
   ]
  },
  {
   "key": "النهار ثابت",
   "kind": "text",
   "where": [
-   "js/app.js:10195"
+   "js/app.js:10196"
   ]
  },
  {
   "key": "لـ{0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10247"
+   "js/app.js:10248"
   ],
   "holes": [
    "place().n"
@@ -17155,7 +17158,7 @@
   "key": "مواقيت {0} {#1} {2}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10248"
+   "js/app.js:10249"
   ],
   "holes": [
    "GREG_MONTHS[at.m]",
@@ -17167,7 +17170,7 @@
   "key": "حساب {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10249"
+   "js/app.js:10250"
   ],
   "holes": [
    "methodName(Store.get('method'))"
@@ -17177,7 +17180,7 @@
   "key": "{#0} ص",
   "kind": "pattern",
   "where": [
-   "js/app.js:10380"
+   "js/app.js:10381"
   ],
   "holes": [
    "ar(v % 12 === 0 ? 12 : v % 12)"
@@ -17187,49 +17190,49 @@
   "key": "اختر يوماً",
   "kind": "text",
   "where": [
-   "js/app.js:10458"
+   "js/app.js:10459"
   ]
  },
  {
   "key": "تذكير الصيام موقوف",
   "kind": "text",
   "where": [
-   "js/app.js:10631"
+   "js/app.js:10632"
   ]
  },
  {
   "key": "شغّله ليصلك التنبيه ليلة اليوم الذي يُستحب صيامه",
   "kind": "text",
   "where": [
-   "js/app.js:10631"
+   "js/app.js:10632"
   ]
  },
  {
   "key": "والتنبيه الليلة بعد المغرب بساعة ونصف",
   "kind": "text",
   "where": [
-   "js/app.js:10643"
+   "js/app.js:10644"
   ]
  },
  {
   "key": "والتنبيه ليلته بعد المغرب بساعة ونصف",
   "kind": "text",
   "where": [
-   "js/app.js:10644"
+   "js/app.js:10645"
   ]
  },
  {
   "key": "اليوم، والتنبيه وصلك ليلته",
   "kind": "text",
   "where": [
-   "js/app.js:10645"
+   "js/app.js:10646"
   ]
  },
  {
   "key": "أقرب صيام: {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10647"
+   "js/app.js:10648"
   ],
   "holes": [
    "next.names"
@@ -17239,14 +17242,14 @@
   "key": "اختر مدينة",
   "kind": "text",
   "where": [
-   "js/app.js:10664"
+   "js/app.js:10665"
   ]
  },
  {
   "key": "لغة الجهاز{0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10719"
+   "js/app.js:10720"
   ],
   "holes": [
    "device ? '، ' + device.name : ''"
@@ -17256,121 +17259,121 @@
   "key": "كل ساعة",
   "kind": "text",
   "where": [
-   "js/app.js:10729"
+   "js/app.js:10730"
   ]
  },
  {
   "key": "كل ساعتين",
   "kind": "text",
   "where": [
-   "js/app.js:10730"
+   "js/app.js:10731"
   ]
  },
  {
   "key": "كل ثلاث ساعات",
   "kind": "text",
   "where": [
-   "js/app.js:10731"
+   "js/app.js:10732"
   ]
  },
  {
   "key": "كل ست ساعات",
   "kind": "text",
   "where": [
-   "js/app.js:10732"
+   "js/app.js:10733"
   ]
  },
  {
   "key": "صوت قارئ",
   "kind": "text",
   "where": [
-   "js/app.js:10813"
+   "js/app.js:10814"
   ]
  },
  {
   "key": "نغمة",
   "kind": "text",
   "where": [
-   "js/app.js:10814"
+   "js/app.js:10815"
   ]
  },
  {
   "key": "صوت الهاتف ينطقها",
   "kind": "text",
   "where": [
-   "js/app.js:10815"
+   "js/app.js:10816"
   ]
  },
  {
   "key": "يتبع وقت الصلاة",
   "kind": "text",
   "where": [
-   "js/app.js:10820"
+   "js/app.js:10821"
   ]
  },
  {
   "key": "ثبّت التطبيق من Google Play",
   "kind": "text",
   "where": [
-   "js/app.js:10848"
+   "js/app.js:10849"
   ]
  },
  {
   "key": "نص المصحف محمّل في جهازك، فالقراءة تعمل بلا إنترنت",
   "kind": "text",
   "where": [
-   "js/app.js:10852",
-   "js/app.js:12369"
+   "js/app.js:10853",
+   "js/app.js:12370"
   ]
  },
  {
   "key": "تعذّرت الإشعارات على هذا الجهاز",
   "kind": "text",
   "where": [
-   "js/app.js:10909"
+   "js/app.js:10910"
   ]
  },
  {
   "key": "ستصلك تنبيهات الصلاة",
   "kind": "text",
   "where": [
-   "js/app.js:10914"
+   "js/app.js:10915"
   ]
  },
  {
   "key": "اسمح بالإشعارات لسُنّتي من إعدادات الهاتف، ثم أعد المحاولة",
   "kind": "text",
   "where": [
-   "js/app.js:10914"
+   "js/app.js:10915"
   ]
  },
  {
   "key": "لم يُسمح بالإشعارات",
   "kind": "text",
   "where": [
-   "js/app.js:10914",
-   "js/app.js:12245"
+   "js/app.js:10915",
+   "js/app.js:12246"
   ]
  },
  {
   "key": "هكذا يصلك التنبيه عند دخول الوقت",
   "kind": "text",
   "where": [
-   "js/app.js:10917"
+   "js/app.js:10918"
   ]
  },
  {
   "key": "اختر أين تحفظ نسختك",
   "kind": "text",
   "where": [
-   "js/app.js:10933"
+   "js/app.js:10934"
   ]
  },
  {
   "key": "حُفظت نسختك في التنزيلات باسم {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10933"
+   "js/app.js:10934"
   ],
   "holes": [
    "name"
@@ -17380,21 +17383,21 @@
   "key": "تعذّر حفظ النسخة",
   "kind": "text",
   "where": [
-   "js/app.js:10934"
+   "js/app.js:10935"
   ]
  },
  {
   "key": "نُزّلت نسختك الاحتياطية",
   "kind": "text",
   "where": [
-   "js/app.js:10946"
+   "js/app.js:10947"
   ]
  },
  {
   "key": "الملف غير صالح",
   "kind": "text",
   "where": [
-   "js/app.js:10954",
+   "js/app.js:10955",
    "js/store.js:709"
   ]
  },
@@ -17402,7 +17405,7 @@
   "key": "استُعيدت {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:10967"
+   "js/app.js:10968"
   ],
   "holes": [
    "entries(result.count)"
@@ -17412,28 +17415,28 @@
   "key": "عاد سجلك إليك، فصلواتك وأذكارك وختمتك وإعداداتك كما تركتها",
   "kind": "text",
   "where": [
-   "js/app.js:11018"
+   "js/app.js:11019"
   ]
  },
  {
   "key": "يُحذف من هذا الجهاز كل ما سجّلته فيه: إعداداتك وموقعك، والآيات التي علّمتها وملاحظاتك عليها، وسجل صلواتك وسننك وأذكارك، وخطة الختمة وخطوات العمرة، والتلاوات المحفوظة للاستماع بلا إنترنت، ولا يعود شيء منه إلا من نسخة احتياطية، فخذ نسختك قبل الحذف إن أردت الاحتفاظ به",
   "kind": "text",
   "where": [
-   "js/app.js:11026"
+   "js/app.js:11027"
   ]
  },
  {
   "key": "احذف كل شيء",
   "kind": "text",
   "where": [
-   "js/app.js:11029"
+   "js/app.js:11030"
   ]
  },
  {
   "key": "حُذفت {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11051"
+   "js/app.js:11052"
   ],
   "holes": [
    "entries(removed)"
@@ -17443,42 +17446,42 @@
   "key": "جاري جلب النسخة الأحدث",
   "kind": "text",
   "where": [
-   "js/app.js:11057"
+   "js/app.js:11058"
   ]
  },
  {
   "key": "تعذّر التخزين للعمل بلا إنترنت",
   "kind": "text",
   "where": [
-   "js/app.js:11076"
+   "js/app.js:11077"
   ]
  },
  {
   "key": "جاري التحميل",
   "kind": "text",
   "where": [
-   "js/app.js:11077"
+   "js/app.js:11078"
   ]
  },
  {
   "key": "صار كل شيء متاحاً بلا إنترنت، ومعه التفسير",
   "kind": "text",
   "where": [
-   "js/app.js:11083"
+   "js/app.js:11084"
   ]
  },
  {
   "key": "تعذّر إكمال التحميل",
   "kind": "text",
   "where": [
-   "js/app.js:11085"
+   "js/app.js:11086"
   ]
  },
  {
   "key": "عُلّمت الآية: {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11137"
+   "js/app.js:11138"
   ],
   "holes": [
    "BOOKMARK_NAMES[kind]"
@@ -17488,28 +17491,28 @@
   "key": "أُزيلت العلامة",
   "kind": "text",
   "where": [
-   "js/app.js:11137"
+   "js/app.js:11138"
   ]
  },
  {
   "key": "حُفظت الملاحظة",
   "kind": "text",
   "where": [
-   "js/app.js:11168"
+   "js/app.js:11169"
   ]
  },
  {
   "key": "أُزيلت الملاحظة",
   "kind": "text",
   "where": [
-   "js/app.js:11168"
+   "js/app.js:11169"
   ]
  },
  {
   "key": "من أدعية {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11176"
+   "js/app.js:11177"
   ],
   "holes": [
    "topic.n"
@@ -17519,14 +17522,14 @@
   "key": "ختمة جديدة",
   "kind": "text",
   "where": [
-   "js/app.js:11196"
+   "js/app.js:11197"
   ]
  },
  {
   "key": "يرجع عدّاد الختمة إلى أول المصحف وتبدأ أيام الخطة من اليوم، وكنت قرأت {#0} من {1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11197"
+   "js/app.js:11198"
   ],
   "holes": [
    "ar(Store.progress().pagesRead || 0)",
@@ -17537,22 +17540,22 @@
   "key": "بدأت ختمة جديدة",
   "kind": "text",
   "where": [
-   "js/app.js:11206"
+   "js/app.js:11207"
   ]
  },
  {
   "key": "سنن اليوم",
   "kind": "text",
   "where": [
-   "js/app.js:11217",
-   "js/app.js:11218"
+   "js/app.js:11218",
+   "js/app.js:11219"
   ]
  },
  {
   "key": "سنذكّرك عند {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11223"
+   "js/app.js:11224"
   ],
   "holes": [
    "clockText(new Date(at).getHours() * 60 + new Date(at).getMinutes())"
@@ -17562,21 +17565,21 @@
   "key": "لن تُعرض ليلة الجمعة عند الفتح، وتعيدها من الإعدادات ← السنن والمواسم",
   "kind": "text",
   "where": [
-   "js/app.js:11232"
+   "js/app.js:11233"
   ]
  },
  {
   "key": "لن تُعرض بعد الصلاة، وتعيدها من الإعدادات",
   "kind": "text",
   "where": [
-   "js/app.js:11253"
+   "js/app.js:11254"
   ]
  },
  {
   "key": "تقبّل الله، {0} قضيتها",
   "kind": "pattern",
   "where": [
-   "js/app.js:11297"
+   "js/app.js:11298"
   ],
   "holes": [
    "PRAYER_NAMES[ref]"
@@ -17586,21 +17589,21 @@
   "key": "بارك الله في حفظك",
   "kind": "text",
   "where": [
-   "js/app.js:11306"
+   "js/app.js:11307"
   ]
  },
  {
   "key": "ليس عليك صيام",
   "kind": "text",
   "where": [
-   "js/app.js:11324"
+   "js/app.js:11325"
   ]
  },
  {
   "key": "تقبّل الله، بقي {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11329"
+   "js/app.js:11330"
   ],
   "holes": [
    "daysOf(left)"
@@ -17610,77 +17613,77 @@
   "key": "تقبّل الله، وقضيت كل ما عليك",
   "kind": "text",
   "where": [
-   "js/app.js:11329"
+   "js/app.js:11330"
   ]
  },
  {
   "key": "لم تعلّم خطوة بعد",
   "kind": "text",
   "where": [
-   "js/app.js:11344"
+   "js/app.js:11345"
   ]
  },
  {
   "key": "البدء من جديد",
   "kind": "text",
   "where": [
-   "js/app.js:11347"
+   "js/app.js:11348"
   ]
  },
  {
   "key": "خطوة واحدة",
   "kind": "text",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ]
  },
  {
   "key": "خطوتان",
   "kind": "text",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ]
  },
  {
   "key": "خطوات",
   "kind": "text",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ]
  },
  {
   "key": "خطوة",
   "kind": "text",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ]
  },
  {
   "key": "خطوتين",
   "kind": "text",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ]
  },
  {
   "key": "{#0} خطوات",
   "kind": "pattern",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ]
  },
  {
   "key": "{#0} خطوة",
   "kind": "pattern",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ]
  },
  {
   "key": "تُمسح علامات الخطوات التي أدّيتها وهي {0} من {#1}، فتبدأ العمرة من أولها",
   "kind": "pattern",
   "where": [
-   "js/app.js:11348"
+   "js/app.js:11349"
   ],
   "holes": [
    "count(marked, 'خطوة واحدة', 'خطوتان', 'خطوات', 'خطوة')",
@@ -17691,29 +17694,29 @@
   "key": "امسح الخطوات",
   "kind": "text",
   "where": [
-   "js/app.js:11350"
+   "js/app.js:11351"
   ]
  },
  {
   "key": "بدأت الخطوات من أولها",
   "kind": "text",
   "where": [
-   "js/app.js:11356"
+   "js/app.js:11357"
   ]
  },
  {
   "key": "حُذف الصوت",
   "kind": "text",
   "where": [
-   "js/app.js:11362",
-   "js/app.js:11651"
+   "js/app.js:11363",
+   "js/app.js:11652"
   ]
  },
  {
   "key": "{0} بالخمس في وقتها، ثبّتك الله",
   "kind": "pattern",
   "where": [
-   "js/app.js:11373"
+   "js/app.js:11374"
   ],
   "holes": [
    "daysOf(st.streak)"
@@ -17723,29 +17726,29 @@
   "key": "نُسخت الآية",
   "kind": "text",
   "where": [
-   "js/app.js:11410"
+   "js/app.js:11411"
   ]
  },
  {
   "key": "تعذّر النسخ",
   "kind": "text",
   "where": [
-   "js/app.js:11410",
-   "js/app.js:11930"
+   "js/app.js:11411",
+   "js/app.js:11931"
   ]
  },
  {
   "key": "مسح كل العلامات",
   "kind": "text",
   "where": [
-   "js/app.js:11425"
+   "js/app.js:11426"
   ]
  },
  {
   "key": "تُمسح العلامات التي وضعتها على الآيات كلها، وعددها {#0}، وتبقى ملاحظاتك عليها كما هي",
   "kind": "pattern",
   "where": [
-   "js/app.js:11426"
+   "js/app.js:11427"
   ],
   "holes": [
    "ar(marked)"
@@ -17755,21 +17758,21 @@
   "key": "امسح العلامات",
   "kind": "text",
   "where": [
-   "js/app.js:11427"
+   "js/app.js:11428"
   ]
  },
  {
   "key": "مُسحت المحفوظات",
   "kind": "text",
   "where": [
-   "js/app.js:11433"
+   "js/app.js:11434"
   ]
  },
  {
   "key": "الأربعون النووية، الحديث {#0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11529"
+   "js/app.js:11530"
   ],
   "holes": [
    "ar(narrated.n)"
@@ -17779,7 +17782,7 @@
   "key": "حصن المسلم، الباب {#0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11536"
+   "js/app.js:11537"
   ],
   "holes": [
    "ar(chapter.id)"
@@ -17789,14 +17792,14 @@
   "key": "أذكار ما بعد الصلاة",
   "kind": "text",
   "where": [
-   "js/app.js:11544"
+   "js/app.js:11545"
   ]
  },
  {
   "key": "حصن المسلم، الأذكار بعد السلام من الصلاة{0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11545"
+   "js/app.js:11546"
   ],
   "holes": [
    "after.r > 1 ? '، ' + count(after.r, 'مرة واحدة', 'مرتان', 'مرات', 'مرة') : ''"
@@ -17806,7 +17809,7 @@
   "key": "{0}حصن المسلم{1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:11553"
+   "js/app.js:11554"
   ],
   "holes": [
    "it.r ? it.r + '، ' : ''",
@@ -17817,15 +17820,15 @@
   "key": "شغّل التذكير أولاً من المفتاح",
   "kind": "text",
   "where": [
-   "js/app.js:11581",
-   "js/app.js:11712"
+   "js/app.js:11582",
+   "js/app.js:11713"
   ]
  },
  {
   "key": "سورة {0:surah} محفوظة",
   "kind": "pattern",
   "where": [
-   "js/app.js:11640"
+   "js/app.js:11641"
   ],
   "holes": [
    "sm ? sm.ar : ''"
@@ -17835,7 +17838,7 @@
   "key": "تلاوتها بصوت {0} في جهازك، وتعمل بلا إنترنت",
   "kind": "pattern",
   "where": [
-   "js/app.js:11641"
+   "js/app.js:11642"
   ],
   "holes": [
    "esc(reciterName())"
@@ -17845,218 +17848,218 @@
   "key": "احذفها من الجهاز",
   "kind": "text",
   "where": [
-   "js/app.js:11641"
+   "js/app.js:11642"
   ]
  },
  {
   "key": "سُجّلت السورة في تقدمك",
   "kind": "text",
   "where": [
-   "js/app.js:11783"
+   "js/app.js:11784"
   ]
  },
  {
   "key": "صُفّر العدّاد",
   "kind": "text",
   "where": [
-   "js/app.js:11794"
+   "js/app.js:11795"
   ]
  },
  {
   "key": "يصل بنغمة التنبيه في هاتفك",
   "kind": "text",
   "where": [
-   "js/app.js:11830"
+   "js/app.js:11831"
   ]
  },
  {
   "key": "يرنّ الأذان في وقته",
   "kind": "text",
   "where": [
-   "js/app.js:11843"
+   "js/app.js:11844"
   ]
  },
  {
   "key": "أوقفت تنبيه الأذان",
   "kind": "text",
   "where": [
-   "js/app.js:11843"
+   "js/app.js:11844"
   ]
  },
  {
   "key": "تظهر الصلاة القادمة على شاشة القفل",
   "kind": "text",
   "where": [
-   "js/app.js:11852"
+   "js/app.js:11853"
   ]
  },
  {
   "key": "أزلت الصلاة القادمة من شاشة القفل",
   "kind": "text",
   "where": [
-   "js/app.js:11852"
+   "js/app.js:11853"
   ]
  },
  {
   "key": "أُعيدت عدّادات هذا الباب",
   "kind": "text",
   "where": [
-   "js/app.js:11860"
+   "js/app.js:11861"
   ]
  },
  {
   "key": "لا تُعلَّم صلاة لم يأت يومها",
   "kind": "text",
   "where": [
-   "js/app.js:11866"
+   "js/app.js:11867"
   ]
  },
  {
   "key": "نُسخ جدول الشهر",
   "kind": "text",
   "where": [
-   "js/app.js:11929"
+   "js/app.js:11930"
   ]
  },
  {
   "key": "عاد التاريخ إلى حساب أم القرى",
   "kind": "text",
   "where": [
-   "js/app.js:11937"
+   "js/app.js:11938"
   ]
  },
  {
   "key": "تُعرض الصفحة نصّاً متّصلاً",
   "kind": "text",
   "where": [
-   "js/app.js:12001"
+   "js/app.js:12002"
   ]
  },
  {
   "key": "تُعرض الصفحة كما طُبعت في مصحف المدينة",
   "kind": "text",
   "where": [
-   "js/app.js:12004"
+   "js/app.js:12005"
   ]
  },
  {
   "key": "تعذّر تحميل الصفحات كما طُبعت، فتأكد من الاتصال",
   "kind": "text",
   "where": [
-   "js/app.js:12006"
+   "js/app.js:12007"
   ]
  },
  {
   "key": "ستُعرض الأذكار بعد الصلاة",
   "kind": "text",
   "where": [
-   "js/app.js:12020"
+   "js/app.js:12021"
   ]
  },
  {
   "key": "لن تُعرض بعد الصلاة",
   "kind": "text",
   "where": [
-   "js/app.js:12020"
+   "js/app.js:12021"
   ]
  },
  {
   "key": "سيُعمل بها في كل سورة",
   "kind": "text",
   "where": [
-   "js/app.js:12042"
+   "js/app.js:12043"
   ]
  },
  {
   "key": "ستُسأل كل مرة",
   "kind": "text",
   "where": [
-   "js/app.js:12042"
+   "js/app.js:12043"
   ]
  },
  {
   "key": "الساعة على أربع وعشرين",
   "kind": "text",
   "where": [
-   "js/app.js:12051"
+   "js/app.js:12052"
   ]
  },
  {
   "key": "الساعة على اثنتي عشرة",
   "kind": "text",
   "where": [
-   "js/app.js:12051"
+   "js/app.js:12052"
   ]
  },
  {
   "key": "سيصلك ورد اليوم في وقته",
   "kind": "text",
   "where": [
-   "js/app.js:12056"
+   "js/app.js:12057"
   ]
  },
  {
   "key": "أُوقف تذكير الورد",
   "kind": "text",
   "where": [
-   "js/app.js:12056"
+   "js/app.js:12057"
   ]
  },
  {
   "key": "سيصلك تذكير ليلة الجمعة",
   "kind": "text",
   "where": [
-   "js/app.js:12099"
+   "js/app.js:12100"
   ]
  },
  {
   "key": "أُوقف تذكير ليلة الجمعة",
   "kind": "text",
   "where": [
-   "js/app.js:12099"
+   "js/app.js:12100"
   ]
  },
  {
   "key": "سيصلك نداء الجمعة قبلها",
   "kind": "text",
   "where": [
-   "js/app.js:12105"
+   "js/app.js:12106"
   ]
  },
  {
   "key": "أُوقف نداء الجمعة",
   "kind": "text",
   "where": [
-   "js/app.js:12105"
+   "js/app.js:12106"
   ]
  },
  {
   "key": "سيصلك تنبيه قبل كل أذان",
   "kind": "text",
   "where": [
-   "js/app.js:12112"
+   "js/app.js:12113"
   ]
  },
  {
   "key": "سيصلك تذكير في ليلة اليوم الذي يُستحب صيامه",
   "kind": "text",
   "where": [
-   "js/app.js:12133"
+   "js/app.js:12134"
   ]
  },
  {
   "key": "أُوقف تذكير الصيام",
   "kind": "text",
   "where": [
-   "js/app.js:12133"
+   "js/app.js:12134"
   ]
  },
  {
   "key": "سيصلك تذكير: {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12146",
-   "js/app.js:12202"
+   "js/app.js:12147",
+   "js/app.js:12203"
   ],
   "holes": [
    "pair[1]"
@@ -18066,8 +18069,8 @@
   "key": "أُوقف تذكير {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12146",
-   "js/app.js:12202"
+   "js/app.js:12147",
+   "js/app.js:12203"
   ],
   "holes": [
    "pair[1]"
@@ -18077,7 +18080,7 @@
   "key": "وقت النوم {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12157"
+   "js/app.js:12158"
   ],
   "holes": [
    "timeLabel(e.target.value)"
@@ -18087,29 +18090,29 @@
   "key": "هذا التذكير يصل بلا صوت",
   "kind": "text",
   "where": [
-   "js/app.js:12170",
-   "js/app.js:12273"
+   "js/app.js:12171",
+   "js/app.js:12274"
   ]
  },
  {
   "key": "يصل بصوت الإشعارات في هاتفك",
   "kind": "text",
   "where": [
-   "js/app.js:12171"
+   "js/app.js:12172"
   ]
  },
  {
   "key": "التباين الأعلى",
   "kind": "text",
   "where": [
-   "js/app.js:12206"
+   "js/app.js:12207"
   ]
  },
  {
   "key": "شُغّل {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12212"
+   "js/app.js:12213"
   ],
   "holes": [
    "p[2]"
@@ -18119,7 +18122,7 @@
   "key": "أُوقف {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12212"
+   "js/app.js:12213"
   ],
   "holes": [
    "p[2]"
@@ -18129,58 +18132,58 @@
   "key": "سيصلك تذكير بصلاة الضحى",
   "kind": "text",
   "where": [
-   "js/app.js:12228"
+   "js/app.js:12229"
   ]
  },
  {
   "key": "أُوقف تذكير الضحى",
   "kind": "text",
   "where": [
-   "js/app.js:12228"
+   "js/app.js:12229"
   ]
  },
  {
   "key": "سيصلك تنبيه عند الثلث الأخير",
   "kind": "text",
   "where": [
-   "js/app.js:12237"
+   "js/app.js:12238"
   ]
  },
  {
   "key": "أُوقف تذكير القيام",
   "kind": "text",
   "where": [
-   "js/app.js:12237"
+   "js/app.js:12238"
   ]
  },
  {
   "key": "سيصلك تذكير بالصلاة على النبي ﷺ",
   "kind": "text",
   "where": [
-   "js/app.js:12245",
-   "js/app.js:12248"
+   "js/app.js:12246",
+   "js/app.js:12249"
   ]
  },
  {
   "key": "تعذّر تحميل نص المصحف",
   "kind": "text",
   "where": [
-   "js/app.js:12358",
-   "js/app.js:12361"
+   "js/app.js:12359",
+   "js/app.js:12362"
   ]
  },
  {
   "key": "سُنّتي: المصحف ومواقيت الصلاة والأذكار والسنن في جهازك، مجاني بلا إعلانات ويعمل بلا إنترنت",
   "kind": "text",
   "where": [
-   "js/app.js:12501"
+   "js/app.js:12502"
   ]
  },
  {
   "key": "للآيفون: {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12501"
+   "js/app.js:12502"
   ],
   "holes": [
    "LINKS.apple"
@@ -18190,7 +18193,7 @@
   "key": "لأندرويد: {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12501"
+   "js/app.js:12502"
   ],
   "holes": [
    "LINKS.play"
@@ -18200,7 +18203,7 @@
   "key": "وموقعه: {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12501"
+   "js/app.js:12502"
   ],
   "holes": [
    "LINKS.web"
@@ -18210,14 +18213,14 @@
   "key": "نُسخت الدعوة بروابطها، فألصقها حيث شئت",
   "kind": "text",
   "where": [
-   "js/app.js:12508"
+   "js/app.js:12509"
   ]
  },
  {
   "key": "تعذّر النسخ، ورابط التطبيق {0}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12523"
+   "js/app.js:12524"
   ],
   "holes": [
    "LINKS.web"
@@ -18227,133 +18230,133 @@
   "key": "ملاحظات على سُنّتي",
   "kind": "text",
   "where": [
-   "js/app.js:12530"
+   "js/app.js:12531"
   ]
  },
  {
   "key": "إن نفعك سُنّتي فقيّمه في المتجر، فتقييمك يدلّ غيرك عليه",
   "kind": "text",
   "where": [
-   "js/app.js:12570"
+   "js/app.js:12571"
   ]
  },
  {
   "key": "قيّمه",
   "kind": "text",
   "where": [
-   "js/app.js:12570"
+   "js/app.js:12571"
   ]
  },
  {
   "key": "أهلاً بك في سُنّتي",
   "kind": "text",
   "where": [
-   "js/app.js:12588"
+   "js/app.js:12589"
   ]
  },
  {
   "key": "مصحفك ومواقيت صلاتك وأذكارك وسننك في مكان واحد يعمل كله بلا إنترنت، وهذه جولة قصيرة فيه لا تأخذ منك دقيقة.",
   "kind": "text",
   "where": [
-   "js/app.js:12589"
+   "js/app.js:12590"
   ]
  },
  {
   "key": "ابدأ الجولة",
   "kind": "text",
   "where": [
-   "js/app.js:12590"
+   "js/app.js:12591"
   ]
  },
  {
   "key": "العدّ إلى الصلاة القادمة في محراب يتبدّل ضوؤه مع الوقت، فالمس المحراب لترى سماء الوقت على الشاشة كلها.",
   "kind": "text",
   "where": [
-   "js/app.js:12592"
+   "js/app.js:12593"
   ]
  },
  {
   "key": "مواقيت الصلوات لمدينتك، واضغط الصلاة بعد أدائها لتسجّل كيف صلّيتها وتتابع شهرك كله.",
   "kind": "text",
   "where": [
-   "js/app.js:12594"
+   "js/app.js:12595"
   ]
  },
  {
   "key": "المصحف كاملاً في جهازك برواية حفص بالرسم العثماني، ومعه التفسير والتلاوة بأصوات القرّاء.",
   "kind": "text",
   "where": [
-   "js/app.js:12596"
+   "js/app.js:12597"
   ]
  },
  {
   "key": "سنن يومك من الاستيقاظ إلى النوم، فسجّل ما أدّيته منها ليُحسب في وردك.",
   "kind": "text",
   "where": [
-   "js/app.js:12598"
+   "js/app.js:12599"
   ]
  },
  {
   "key": "القبلة والمساجد القريبة والأذكار وصفة العمرة والتذكيرات والإعدادات، وفي الإعدادات تجد هذه الجولة متى أردتها.",
   "kind": "text",
   "where": [
-   "js/app.js:12600"
+   "js/app.js:12601"
   ]
  },
  {
   "key": "الجديد في سُنّتي",
   "kind": "text",
   "where": [
-   "js/app.js:12612"
+   "js/app.js:12613"
   ]
  },
  {
   "key": "وصل تحديث فيه تنبيه للإقامة بتكبير قصير، وأذان قصير لمن أراده، وقوائم تُغلق وحدها حين تنتقل أو تمرّر، فهذه جولة قصيرة فيه.",
   "kind": "text",
   "where": [
-   "js/app.js:12613"
+   "js/app.js:12614"
   ]
  },
  {
   "key": "اعرضه",
   "kind": "text",
   "where": [
-   "js/app.js:12614"
+   "js/app.js:12615"
   ]
  },
  {
   "key": "تكبير قصير عند إقامة كل صلاة على دقائق مسجدك، فشغّله من هنا بعد ضبط دقائق الإقامة فوقه.",
   "kind": "text",
   "where": [
-   "js/app.js:12616"
+   "js/app.js:12617"
   ]
  },
  {
   "key": "اختر الأذان كاملاً أو التكبير وحده: الله أكبر الله أكبر، بتسجيل نقيّ واضح.",
   "kind": "text",
   "where": [
-   "js/app.js:12618"
+   "js/app.js:12619"
   ]
  },
  {
   "key": "تعرض الدائرة الذكر الذي اخترته، فترى ما تسبّح به وأنت تعدّ.",
   "kind": "text",
   "where": [
-   "js/app.js:12620"
+   "js/app.js:12621"
   ]
  },
  {
   "key": "تم",
   "kind": "text",
   "where": [
-   "js/app.js:12620"
+   "js/app.js:12621"
   ]
  },
  {
   "key": "الخطوة {#0} من {#1}",
   "kind": "pattern",
   "where": [
-   "js/app.js:12750"
+   "js/app.js:12751"
   ],
   "holes": [
    "ar(tour.at + 1)",
@@ -18364,114 +18367,114 @@
   "key": "إصدار أحدث من سُنّتي في App Store، فحدّثه لتصلك التنبيهات بأصواتها الجديدة",
   "kind": "text",
   "where": [
-   "js/app.js:12892"
+   "js/app.js:12893"
   ]
  },
  {
   "key": "إصدار أحدث من سُنّتي في Google Play، فحدّثه لتصلك التنبيهات بأصواتها الجديدة",
   "kind": "text",
   "where": [
-   "js/app.js:12893"
+   "js/app.js:12894"
   ]
  },
  {
   "key": "حدّث",
   "kind": "text",
   "where": [
-   "js/app.js:12894"
+   "js/app.js:12895"
   ]
  },
  {
   "key": "سُنّتي على Google Play، وفيه يصلك الأذان والتطبيق مغلق",
   "kind": "text",
   "where": [
-   "js/app.js:12920"
+   "js/app.js:12921"
   ]
  },
  {
   "key": "ثبّته",
   "kind": "text",
   "where": [
-   "js/app.js:12920"
+   "js/app.js:12921"
   ]
  },
  {
   "key": "سُنّتي تطبيق عربي، فاقرأه بالعربية إن شئت",
   "kind": "text",
   "where": [
-   "js/app.js:12947"
+   "js/app.js:12948"
   ]
  },
  {
   "key": "العربية",
   "kind": "text",
   "where": [
-   "js/app.js:12947"
+   "js/app.js:12948"
   ]
  },
  {
   "key": "ثبّت سُنّتي على جهازك ليعمل بلا إنترنت",
   "kind": "text",
   "where": [
-   "js/app.js:12961"
+   "js/app.js:12962"
   ]
  },
  {
   "key": "تثبيت",
   "kind": "text",
   "where": [
-   "js/app.js:12961"
+   "js/app.js:12962"
   ]
  },
  {
   "key": "ثُبّت سُنّتي، وتجده الآن مع تطبيقاتك",
   "kind": "text",
   "where": [
-   "js/app.js:12968"
+   "js/app.js:12969"
   ]
  },
  {
   "key": "من قائمة الخيارات اختر: إضافة إلى الشاشة الرئيسية",
   "kind": "text",
   "where": [
-   "js/app.js:12975"
+   "js/app.js:12976"
   ]
  },
  {
   "key": "جاري التثبيت",
   "kind": "text",
   "where": [
-   "js/app.js:12980"
+   "js/app.js:12981"
   ]
  },
  {
   "key": "لا اتصال الآن، والمصحف والأذكار والمواقيت تعمل كما هي",
   "kind": "text",
   "where": [
-   "js/app.js:12991",
-   "js/app.js:12995"
+   "js/app.js:12992",
+   "js/app.js:12996"
   ]
  },
  {
   "key": "وصل تحديث للتطبيق",
   "kind": "text",
   "where": [
-   "js/app.js:13013"
+   "js/app.js:13014"
   ]
  },
  {
   "key": "حدّث الآن",
   "kind": "text",
   "where": [
-   "js/app.js:13013",
-   "js/app.js:13068"
+   "js/app.js:13014",
+   "js/app.js:13069"
   ]
  },
  {
   "key": "وصل تحديث جديد للتطبيق",
   "kind": "text",
   "where": [
-   "js/app.js:13068"
+   "js/app.js:13069"
   ]
  },
  {
@@ -19216,7 +19219,7 @@
   "kind": "text",
   "where": [
    "js/prayer-engine.js format",
-   "js/app.js:10380",
+   "js/app.js:10381",
    "js/prayer-engine.js:241"
   ]
  },
@@ -19225,7 +19228,7 @@
   "kind": "text",
   "where": [
    "js/prayer-engine.js format",
-   "js/app.js:10380",
+   "js/app.js:10381",
    "js/prayer-engine.js:241"
   ]
  },
@@ -19502,6 +19505,37 @@
   "kind": "text",
   "where": [
    "js/store.js:711"
+  ]
+ },
+ {
+  "key": "أتممتها",
+  "kind": "text",
+  "where": [
+   "js/watch.js:72"
+  ]
+ },
+ {
+  "key": "أنت الآن مواجه القبلة",
+  "kind": "text",
+  "where": [
+   "js/watch.js:73"
+  ]
+ },
+ {
+  "key": "أدر ساعتك حتى يستقيم السهم لأعلى",
+  "kind": "text",
+  "where": [
+   "js/watch.js:74"
+  ]
+ },
+ {
+  "key": "أضيفت من ساعتك {0}",
+  "kind": "pattern",
+  "where": [
+   "js/watch.js:112"
+  ],
+  "holes": [
+   "K.tasbihat(added)"
   ]
  }
 ]

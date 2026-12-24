@@ -2595,5 +2595,9 @@ window.I18n && window.I18n.add({
  "سورة {0}": "{0} suresi",
  "ليس في هذه الصفحة كلمة يشرحها الكتاب": "Kitap bu sayfada bir kelime açıklamıyor",
  "تحميل المعاني أول مرة يحتاج اتصالا بالإنترنت": "Anlamları ilk kez indirmek internet gerektirir",
- "هذا الملف ليس نسخة احتياطية من التطبيق": "Bu dosya uygulamanın bir yedeği değil"
+ "هذا الملف ليس نسخة احتياطية من التطبيق": "Bu dosya uygulamanın bir yedeği değil",
+ "أتممتها": "Tamamladınız",
+ "أنت الآن مواجه القبلة": "Kıbleye dönüksünüz",
+ "أدر ساعتك حتى يستقيم السهم لأعلى": "Ok dümdüz yukarıyı gösterene kadar saatinizi çevirin",
+ "أضيفت من ساعتك {0}": "Saatinizden eklendi: {0}"
 });

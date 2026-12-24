@@ -123,7 +123,8 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
         holdSitting: call('holdSitting'),
         canAlarm: function () { return \(alarms); },
         askAlarm: call('askAlarm'),
-        setFajrAlarm: call('setFajrAlarm')
+        setFajrAlarm: call('setFajrAlarm'),
+        setWatchData: call('setWatchData')
       };
     }());
     """
@@ -194,6 +195,10 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       guard !safe.isEmpty else { return }
       DispatchQueue.main.async { self?.cameFrom(safe) }
     }
+
+    /* a watch, once there is one, and what was counted on it */
+    WatchLink.shared.found = { [weak self] in self?.askForWatch() }
+    WatchLink.shared.counted = { [weak self] in self?.handCounted() }
 
     /* the buttons of the card on the lock screen, pressed with the app away */
     SittingKeys.page = { [weak self] key in
@@ -390,6 +395,10 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
       fajrTitle = row["t"] as? String ?? ""
       fajrStop = row["x"] as? String ?? ""
       setFajrAlarms()
+
+    case "setWatchData":
+      guard let json = args.first as? String, json.utf8.count < 60_000 else { return }
+      WatchLink.shared.send(json)
 
     case "setWidgetData":
       /* everything the widgets show besides the times, in the reader's
@@ -859,6 +868,8 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     tellCanNotify()
     tellSides()
     loaded = true
+    askForWatch()
+    handCounted()
     if let kind = waitingKind { waitingKind = nil; cameFrom(kind) }
     let args = ProcessInfo.processInfo.arguments
     if args.contains("-probe") {
@@ -898,6 +909,20 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     }
   }
   #endif
+
+  private func askForWatch() {
+    guard loaded, WatchLink.shared.hasWatch else { return }
+    web.evaluateJavaScript("window.App&&App.helpers&&App.helpers.handWatch&&App.helpers.handWatch()")
+  }
+
+  /* kept until the page says that it has them, so none is lost to a page that
+     is asleep or not yet open */
+  private func handCounted() {
+    guard loaded, let rows = WatchLink.shared.waiting else { return }
+    web.evaluateJavaScript("!!(window.App&&App.helpers&&App.helpers.fromWatch&&App.helpers.fromWatch(\(rows)))") { done, _ in
+      if (done as? Bool) == true { WatchLink.shared.taken(rows) }
+    }
+  }
 
   /* The sides the screen keeps for itself, handed to the page as --sal and
      --sar. A phone held upright keeps none. iPhone Duo keeps a column for its

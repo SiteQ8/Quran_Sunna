@@ -103,12 +103,22 @@ picture('0-first');
 await connect();
 say(await until('!!(window.App && App.state.view && Mushaf.ready() && window.Player && window.Float)', 60), 'the page opened, with the player and the window', await page('App.version'));
 /* as a reader who has been here before, in Arabic: no walk through the app, no
-   note of a first visit */
-await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("jumuahNightSheet", false); Store.set("placeAsked", true); localStorage.setItem("quran_sunna-notice", "1"); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1');
-await wait(3000);
-await until('App.state.view && Mushaf.ready() && document.documentElement.lang === "ar"', 60);
-await wait(4000);
-await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); return 1; })()');
+   note of a first visit. Begun again if the phone takes the app down in the
+   middle of it. */
+for (let i = 1; ; i++) {
+  try {
+    await page('Store.set("tour", true); Store.set("newsSeen", App.helpers.newsSteps.id); Store.set("jumuahNightSheet", false); Store.set("placeAsked", true); localStorage.setItem("quran_sunna-notice", "1"); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1');
+    await wait(3000);
+    await until('App.state.view && Mushaf.ready() && document.documentElement.lang === "ar"', 60);
+    await wait(4000);
+    await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); return 1; })()');
+    break;
+  } catch (e) {
+    if (i === 3) throw e;
+    await wait(3000);
+    await until('!!(window.App && App.state.view && Mushaf.ready())', 60);
+  }
+}
 ready = true;
 say(await page('SunnatiApp.canFloat()'), 'this phone has the small window');
 

@@ -182,7 +182,8 @@ test('the bridge declares what the page calls, and the app says why it wants an 
     assert.match(swift('Sunnati/' + d + '/InfoPlist.strings'), /"NSAlarmKitUsageDescription" = "[^"]+";/, d);
   });
   /* a build for the store carries no door for a script */
-  assert.match(reader, /#if DEBUG\s*if let d = args\.firstIndex\(of: "-do"\)[\s\S]*?#endif/);
+  assert.ok(reader.indexOf('"-do"') !== -1);
+  assert.strictEqual(reader.replace(/#if DEBUG[\s\S]*?#endif/g, '').indexOf('"-do"'), -1);
 });
 
 /* ---------------- a khatma's plan, from Safari ---------------- */

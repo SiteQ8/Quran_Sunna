@@ -2595,5 +2595,9 @@ window.I18n && window.I18n.add({
  "سورة {0}": "Surah {0}",
  "ليس في هذه الصفحة كلمة يشرحها الكتاب": "The book explains no word on this page",
  "تحميل المعاني أول مرة يحتاج اتصالا بالإنترنت": "Downloading the meanings the first time needs the internet",
- "هذا الملف ليس نسخة احتياطية من التطبيق": "This file isn't a backup from this app"
+ "هذا الملف ليس نسخة احتياطية من التطبيق": "This file isn't a backup from this app",
+ "أتممتها": "Completed",
+ "أنت الآن مواجه القبلة": "You're facing the qibla",
+ "أدر ساعتك حتى يستقيم السهم لأعلى": "Turn your watch until the arrow points straight up",
+ "أضيفت من ساعتك {0}": "Added from your watch: {0}"
 });

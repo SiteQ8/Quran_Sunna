@@ -2595,5 +2595,9 @@ window.I18n && window.I18n.add({
  "سورة {0}": "Surar {0}",
  "ليس في هذه الصفحة كلمة يشرحها الكتاب": "Littafin bai yi bayanin wata kalma a wannan shafi ba",
  "تحميل المعاني أول مرة يحتاج اتصالا بالإنترنت": "Sauke ma'anonin karon farko yana buƙatar intanet",
- "هذا الملف ليس نسخة احتياطية من التطبيق": "Wannan fayil ba kwafin ajiya ne na wannan manhaja ba"
+ "هذا الملف ليس نسخة احتياطية من التطبيق": "Wannan fayil ba kwafin ajiya ne na wannan manhaja ba",
+ "أتممتها": "An kammala",
+ "أنت الآن مواجه القبلة": "Kuna fuskantar alƙibla",
+ "أدر ساعتك حتى يستقيم السهم لأعلى": "Juya agogonku har sai kibiyar ta miƙe sama",
+ "أضيفت من ساعتك {0}": "An ƙara daga agogonku: {0}"
 });

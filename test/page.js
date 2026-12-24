@@ -44,6 +44,7 @@ afterEach(function () {
 
 /* options: storage and session (stores that outlive the window), now (a fixed
    date), bridge (the app's own calls), hash (the address the page opens on),
+   tongue (a language other than Arabic, with its table read as the page does),
    fetch, and withMushaf: false for a page whose text has not arrived */
 function boot(options) {
   const opts = options || {};
@@ -58,7 +59,9 @@ function boot(options) {
     runScripts: 'outside-only'
   });
   const win = dom.window;
-  Object.defineProperty(win, 'localStorage', { value: opts.storage || storage(), configurable: true });
+  const store = opts.storage || storage();
+  if (opts.tongue) store.setItem('sunnati.lang', opts.tongue);
+  Object.defineProperty(win, 'localStorage', { value: store, configurable: true });
   Object.defineProperty(win, 'sessionStorage', { value: opts.session || storage(), configurable: true });
   if (opts.now) {
     let fixed = opts.now.getTime();
@@ -88,6 +91,10 @@ function boot(options) {
   if (opts.bridge) win.SunnatiApp = opts.bridge;
   SCRIPTS.forEach(function (rel) {
     vm.runInContext(fs.readFileSync(path.join(DOCS, rel), 'utf8'), dom.getInternalVMContext(), { filename: rel });
+    if (rel === 'js/i18n.js' && opts.tongue && opts.tongue !== 'ar') {
+      const table = 'i18n/' + opts.tongue + '.js';
+      vm.runInContext(fs.readFileSync(path.join(DOCS, table), 'utf8'), dom.getInternalVMContext(), { filename: table });
+    }
   });
   if (opts.withMushaf !== false) win.Mushaf.init(MUSHAF);
   win.document.dispatchEvent(new win.Event('DOMContentLoaded'));
