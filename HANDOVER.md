@@ -42,7 +42,12 @@ docs/                الصفحة، وهي التطبيق نفسه
   css/style.css      كل الأنماط، وسمة فاتحة وداكنة ولوحات ألوان
   data/              نصوص ثابتة: المصحف، الأذكار، الأدعية، العمرة، التفسير
   privacy.html       سياسة الخصوصية، بثوب التطبيق نفسه
+  js/player.js · float.js · alarm.js · watch.js · own.js · reading.js · tajweed.js
+                     أجزاء من الشاشات، كل واحد منها في ملفه
 android/             غلاف أندرويد، جافا خالصة بلا androidx
+  watch/             تطبيق ساعات أندرويد، جافا كذلك
+  watchlink/         طرف الهاتف من الخط إلى الساعة، وفيه مكتبة Google وحدها
+ios/                 غلاف الآيفون، وودجاته، وساعة Apple في Watch وWatchWidget
 test/                ٤٧٥ اختباراً في الواجهة، ومجموعات أخرى
 tools/               المراجعات وأدوات البناء
 play/                نصوص المتجر ونماذجه
@@ -104,13 +109,41 @@ cd android && ./gradlew --no-daemon bundleRelease assembleRelease
 يُرفع مع الحزمة. وارفع **ملفاً واحداً** في الإصدار الواحد، وإلا قال Play إن
 الأقدم مظلَّل بالأحدث ورفض.
 
+### الساعات
+
+لا تحسب الساعة شيئا بنفسها. الصفحة تكتب لها شهرا من الأيام بلغة القارئ
+(`docs/js/watch.js`)، ويحمله الهاتف إليها، فما يظهر على المعصم هو ما في الهاتف
+حرفا بحرف، وما يعده القارئ على ساعته يعود إلى يومه في الهاتف.
+
+- **ساعات أندرويد**: تُبنى بالعلم `-Pwear` وحده، فتبقى حزمة الهاتف بدونه بلا
+  مكتبة واحدة. وتجربتها في تشغيل **Android on a watch**، وهو يمر على شاشاتها كما
+  يمر القارئ ويصورها. وإرسالها من تشغيل **Android** باختيار `wear`، بعد أن يضاف
+  Wear OS في Play Console من Advanced settings ثم Form factors، ويحتاج صورة
+  واحدة مربعة على الأقل في صفحة المتجر.
+- **ساعة Apple**: تدخل في تطبيق الآيفون متى وُضع لها ملفّا تخويل، وتفصيلها في
+  `ios/README.md`.
+
+ومع أول إصدار فيه ساعة تضاف إلى صفحتي الخصوصية فقرة عنها، وهذا نصها:
+
+> وإن وضعت سنتي على ساعتك أرسل إليها هاتفك مواقيت شهر واتجاه القبلة وأذكار
+> مسبحتك، ومعها مكانك مقربا إلى نحو عشرة كيلومترات لتعرف الساعة جهة الشمال،
+> وتعيد إليه ما عددته عليها، يجري ذلك بين جهازيك من طريق نظام الهاتف ولا يمر
+> بنا.
+
+> If you put Sunnati on your watch, your phone sends it a month of prayer times,
+> the direction of the qibla and the adhkar of your tasbih, with your place
+> rounded to some ten kilometres so the watch can find the north, and the watch
+> sends back what you counted on it. This passes between your two devices by the
+> phone's own system and never through us.
+
 ### مع كل إصدار
 
 ثلاثة أرقام تتحرّك معاً وإلا لم يصل التحديث:
 
 1. `VERSION` في `docs/js/app.js`
 2. `VERSION` في `docs/sw.js` ← لو نُسي بقي القارئ على نسخة قديمة
-3. `versionCode` و`versionName` في `android/app/build.gradle`
+3. `versionCode` و`versionName` في `android/app/build.gradle`، ومثلهما للساعة في
+   `android/watch/build.gradle` بزيادة مليون على الرقم
 
 ---
 

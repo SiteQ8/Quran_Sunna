@@ -74,6 +74,22 @@ base64 -w0 sunnati.p12          # هذا IOS_CERT_P12
 
 الورك فلو يقرأ اسم كلّ ملفّ من داخله، فسمّهما ما شئت.
 
+### ساعة Apple
+
+تطبيق الساعة في `Watch/` ومعه ما يظهر على وجهها في `WatchWidget/`، ويدخل في
+تطبيق الآيفون وحده متى وُجد له في المستودع سرّان آخران، وبدونهما يُبنى التطبيق
+كما كان. ولهما في developer.apple.com:
+
+1. **App IDs** ← `+` ← `com.eworldq8.sunnati.watchkitapp`، وفعّل فيه
+   **App Groups** واختر المجموعة نفسها
+2. **App IDs** ← `+` ← `com.eworldq8.sunnati.watchkitapp.widget`، كذلك
+3. **Profiles** ← `+` ← **App Store Connect** لكل واحد منهما مع الشهادة نفسها،
+   ثم `base64 -w0` لكل ملف، فالأول `IOS_PROFILE_WATCH` والثاني
+   `IOS_PROFILE_WATCH_WIDGET`
+
+وصفحة App Store تطلب للساعة صورة واحدة على الأقل، وتخرج صورها من تشغيل
+**iOS check** ومعه `watch`.
+
 ### مفتاح App Store Connect
 
 في appstoreconnect.apple.com ← **Users and Access** ← **Integrations** ←

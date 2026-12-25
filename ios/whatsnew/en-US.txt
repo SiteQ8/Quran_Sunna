@@ -1,5 +1,7 @@
-Prayer times in Kuwait follow the printed Al-Ojeiri calendar in 2027 too, day by day, as they did in 2026.
+Leave the app while a recitation is playing or in the middle of a tasbih, and the verse or the count stays on the lock screen with its buttons.
 
-In Saudi Arabia, Isha in Ramadan now comes two hours after Maghrib, as in the Umm al-Qura calendar. For the rest of the year it stays ninety minutes after.
+A Fajr alarm rings even when your phone is silent or in Sleep mode, on iOS 26 and later.
 
-Ramadan has its own page: suhoor and iftar in your town, the days you have fasted, your khatmah and the last ten nights.
+The Quran has tajweed colours and the meanings of its less common words in Arabic, and you can complete a khatmah with your family on one plan you send them by a link.
+
+My prayers has days of excuse for women, you can write your own reminders and tie them to any prayer, add your own adhkar to the tasbih, and an-Nawawi's Forty is now complete.

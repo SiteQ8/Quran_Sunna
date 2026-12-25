@@ -1,5 +1,7 @@
-Kuveyt'te namaz vakitleri 2027'de de, 2026'da olduğu gibi, basılı el-Uceyrî takvimini gün gün izliyor.
+Tilavet sürerken ya da tesbihin ortasındayken uygulamadan çıktığınızda ayet ya da sayı, düğmeleriyle birlikte kilit ekranında kalır.
 
-Suudi Arabistan'da Ramazan'da yatsı artık Ümmülkura takvimindeki gibi akşamdan iki saat sonra. Yılın geri kalanında yine doksan dakika sonra.
+Sabah namazı alarmı, telefon sessizde veya Uyku modunda olsa bile çalar (iOS 26 ve sonrası).
 
-Ramazan'ın kendi sayfası var: şehrinizde sahur ve iftar, tuttuğunuz oruçlar, hatminiz ve son on gece.
+Mushaf'ta tecvid renkleri ve az bilinen kelimelerin Arapça anlamları var; bir bağlantıyla göndereceğiniz tek planla ailenizle birlikte hatmedebilirsiniz.
+
+Namazlarım'da kadınlar için özür günleri var; kendi hatırlatmalarınızı yazıp bir namaza bağlayabilir, tesbihe kendi zikirlerinizi ekleyebilirsiniz ve Nevevî'nin Kırk Hadis'i artık tam.

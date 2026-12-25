@@ -11,6 +11,10 @@
 #   IOS_CERT_PASSWORD     the password you gave that .p12
 #   IOS_PROFILE           the app's provisioning profile, base64 of the .mobileprovision
 #   IOS_PROFILE_WIDGET    the widget's, the same way: two bundle ids, two profiles
+#   IOS_PROFILE_WATCH, IOS_PROFILE_WATCH_WIDGET
+#                         the same for the Apple Watch and its complications. With
+#                         both of them the watch goes inside the app, and without
+#                         them the app is built as it always was
 #   IOS_TEAM_ID           the ten characters Apple calls your Team ID
 #
 # And three more to send the build to App Store Connect from here, so no mac
@@ -193,7 +197,11 @@ jobs:
         run: brew install xcodegen
 
       - name: اصنع المشروع
-        run: cd ios && xcodegen generate
+        env:
+          WATCH: ${{ secrets.IOS_PROFILE_WATCH != '' && secrets.IOS_PROFILE_WATCH_WIDGET != '' && 'yes' || '' }}
+        run: |
+          cd ios && xcodegen generate ${WATCH:+--spec watch.yml}
+          echo "WATCH=$WATCH" >> "$GITHUB_ENV"
 
       # Without secrets the build stops here, having proved it compiles. With
       # them it goes on to sign and package.
@@ -233,6 +241,8 @@ jobs:
           CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
           PROFILE: ${{ secrets.IOS_PROFILE }}
           PROFILE_WIDGET: ${{ secrets.IOS_PROFILE_WIDGET }}
+          PROFILE_WATCH: ${{ secrets.IOS_PROFILE_WATCH }}
+          PROFILE_WATCH_WIDGET: ${{ secrets.IOS_PROFILE_WATCH_WIDGET }}
         run: |
           KEYCHAIN="$RUNNER_TEMP/build.keychain"
           PASS=$(openssl rand -base64 24)
@@ -258,6 +268,12 @@ jobs:
           echo "$PROFILE_WIDGET" | base64 --decode > "$DIR/sunnati-widget.mobileprovision"
           echo "PROFILE_APP=$(name_of "$DIR/sunnati.mobileprovision")" >> "$GITHUB_ENV"
           echo "PROFILE_WIDGET=$(name_of "$DIR/sunnati-widget.mobileprovision")" >> "$GITHUB_ENV"
+          if [ -n "$WATCH" ]; then
+            echo "$PROFILE_WATCH" | base64 --decode > "$DIR/sunnati-watch.mobileprovision"
+            echo "$PROFILE_WATCH_WIDGET" | base64 --decode > "$DIR/sunnati-watch-widget.mobileprovision"
+            echo "PROFILE_WATCH=$(name_of "$DIR/sunnati-watch.mobileprovision")" >> "$GITHUB_ENV"
+            echo "PROFILE_WATCH_WIDGET=$(name_of "$DIR/sunnati-watch-widget.mobileprovision")" >> "$GITHUB_ENV"
+          fi
 
           rm -f "$RUNNER_TEMP/cert.p12"
 
@@ -273,12 +289,19 @@ jobs:
             SIGN_IDENTITY="Apple Distribution" \
             PROFILE_APP="$PROFILE_APP" \
             PROFILE_WIDGET="$PROFILE_WIDGET" \
+            PROFILE_WATCH="$PROFILE_WATCH" \
+            PROFILE_WATCH_WIDGET="$PROFILE_WATCH_WIDGET" \
             archive
 
           sed -e "s/\$(DEVELOPMENT_TEAM)/$DEVELOPMENT_TEAM/" \
               -e "s/\$(PROFILE_APP)/$PROFILE_APP/" \
               -e "s/\$(PROFILE_WIDGET)/$PROFILE_WIDGET/" \
               exportOptions.plist > "$RUNNER_TEMP/export.plist"
+          if [ -n "$WATCH" ]; then
+            for one in "watchkitapp string $PROFILE_WATCH" "watchkitapp.widget string $PROFILE_WATCH_WIDGET"; do
+              /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.eworldq8.sunnati.$one" "$RUNNER_TEMP/export.plist"
+            done
+          fi
 
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/Sunnati.xcarchive" \
