@@ -1,7 +1,8 @@
 /* The screenshots of both stores, in the look the app has now: the opening
    screen of the reader's country by night, the hour's countdown, the sky of
    the time on the whole screen, the painted sections, the mushaf in the colours
-   of tajweed, the morning azkar, the prayers kept and the qibla. Each is taken
+   of tajweed, a passage recited from memory, the morning azkar, the prayers kept
+   and the qibla. Each is taken
    from the app itself with its clock held, then set in a phone on the night of
    the paintings under a line in gold, as the film shows them.
 
@@ -14,7 +15,7 @@
      python3 -m http.server 8765 --directory docs &
      node tools/store/store-shots.mjs [language]
 
-   → ios/screenshots/6.9-inch/*.png   eight, 1320 × 2868, for the 6.9 inch set
+   → ios/screenshots/6.9-inch/*.png   nine, 1320 × 2868, for the 6.9 inch set
    → play/listing/phone/*.png         eight, 1080 × 1920, for Google Play
 
    That is Arabic, with no language given. Any other the app speaks is drawn
@@ -64,6 +65,7 @@ const SHOTS = [
   { name: 'sky', time: at(17, 16) },
   { name: 'sections', time: at(17, 40) },
   { name: 'mushaf', time: at(17, 40) },
+  { name: 'tasmee', time: at(17, 40) },
   { name: 'azkar', time: at(7, 10) },
   { name: 'lock' },
   { name: 'float' },
@@ -73,15 +75,14 @@ const SHOTS = [
 /* Apple shows the first three in a search, so its set leads with the country
    and the hour */
 /* From the new year to the feast the month's own screen stands third, and Play,
-   which takes eight at most, gives up the prayers for it, which the home screen
-   shows already. After the feast this is false, and every language is drawn
-   again. */
+   which takes eight at most, gives up the sections for it. After the feast this
+   is false, and every language is drawn again. */
 const SEASON = true;
-const IOS = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'lock', 'azkar', 'sections'].filter(Boolean);
-const PLAY = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'float', 'azkar', 'sections', !SEASON && 'prayers'].filter(Boolean);
+const IOS = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'tasmee', 'lock', 'azkar', 'sections'].filter(Boolean);
+const PLAY = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'tasmee', 'float', 'azkar', !SEASON && 'sections'].filter(Boolean);
 
 const { chromium } = await playwright();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const raw = fs.mkdtempSync(path.join(os.tmpdir(), 'store-shots-'));
 
 async function settle(page, ms) {
@@ -172,6 +173,17 @@ async function take(shot) {
     /* the app opened in the language drawn, as a reader who chose it would */
     if (lang !== 'ar') localStorage.setItem('sunnati.lang', lang);
   }, T.lang);
+  /* nothing is heard here, so what follows the reader is a stand-in, ready at
+     once and with its files in place, and what it says is said for it below */
+  if (shot.name === 'tasmee') await ctx.addInitScript(() => {
+    window.Worker = function () {
+      const me = this;
+      me.terminate = () => {};
+      me.postMessage = (m) => { if (m.do === 'load') Promise.resolve().then(() => me.onmessage({ data: { say: 'ready' } })); };
+    };
+    const open = caches.open.bind(caches);
+    caches.open = (name) => (name === 'sunnati-tasmee-1' ? Promise.resolve({ keys: () => Promise.resolve([1, 2, 3, 4]) }) : open(name));
+  });
   const page = await ctx.newPage();
   const file = path.join(raw, shot.name + '.png');
 
@@ -258,6 +270,21 @@ async function take(shot) {
     await page.waitForFunction(() => window.Mushaf && window.Mushaf.ready(), null, { timeout: 40000 });
     await page.evaluate(() => { Store.set('tajweed', true); App.helpers.openPage(562); });
     await settle(page, 900);
+  } else if (shot.name === 'tasmee') {
+    /* al-Kahf recited as far as its fifth verse, and the word after it shown */
+    await page.waitForFunction(() => window.Mushaf && window.Mushaf.ready(), null, { timeout: 40000 });
+    await page.evaluate(() => App.actions['tasmee-open']('18:1'));
+    await settle(page, 500);
+    await page.evaluate(() => document.getElementById('tasmee-start').click());
+    for (let i = 0; i < 40 && !await page.evaluate(() => Tasmee.trial.state().mode === 'on'); i++) { await page.waitForTimeout(100); await page.clock.runFor(50); }
+    await page.evaluate(() => {
+      const T = Tasmee.trial;
+      T.hears({ say: 'place', turn: T.state().turn, state: 'locked', at: [18, 5, 9], from: [18, 1, 1] });
+      App.actions['tasmee-next']();
+      document.getElementById('voice-level').style.transform = 'scaleX(.42)';
+      window.scrollTo(0, 0);
+    });
+    await settle(page, 600);
   } else if (shot.name === 'azkar') {
     await page.evaluate(() => { window.location.hash = '#azkar/morning'; });
     await settle(page, 600);

@@ -12175,7 +12175,7 @@ test('the pictures of the watches are in Arabic and in English, at a size their 
 
 test('the words over the pictures are written for every language, the Arabic as the Arabic pictures carry them', async () => {
   const { STORES, CAPTIONS, target } = await captionsModule();
-  const scenes = ['splash', 'home', 'ramadan', 'sky', 'sections', 'mushaf', 'lock', 'float', 'azkar', 'prayers', 'qibla', 'mushaf-pad'];
+  const scenes = ['splash', 'home', 'ramadan', 'sky', 'sections', 'mushaf', 'tasmee', 'lock', 'float', 'azkar', 'prayers', 'qibla', 'mushaf-pad'];
   for (const lang of Object.keys(STORES)) {
     if (!STORES[lang].play && !STORES[lang].appStore) {
       assert.ok(!CAPTIONS[lang], lang + ' has no page, so no words are written for one');
