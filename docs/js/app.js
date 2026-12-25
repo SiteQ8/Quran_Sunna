@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.93.181';
+  var VERSION = '8.93.182';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -8086,6 +8086,7 @@
           '<button class="btn btn-ghost" data-act="hifz-reviewed" data-ref="' + meta.n + '">' + icon('check') + 'راجعتها</button>' + tasmeeButton(meta.n) + '</div>'
           : '<p class="setting-note">إذا علّمت سورة حفظتها جاءتك هنا في دورها للمراجعة، الأقدم مراجعة أولاً</p>');
     }
+    if ($('hifz-recite')) $('hifz-recite').hidden = !(window.Tasmee && window.Tasmee.able());
     if ($('hifz-list')) {
       $('hifz-list').innerHTML = SURAHS.map(function (m) {
         var h = hifzOf(m.n);
@@ -12687,8 +12688,8 @@
     return { id: '1', steps: [
       { title: 'الجديد في سُنّتي',
         body: 'اقرأ الآن من حفظك ويتابعك التطبيق كلمة بكلمة، فإذا توقفت ظهرت لك الكلمة التالية.', next: 'اعرضه' },
-      { go: 'hifz', at: '#hifz-list [data-hifz]', round: 16, title: 'التسميع',
-        body: 'اضغط السورة التي تحفظها ثم التسميع، وتجده كذلك إذا ضغطت آية في المصحف.', next: 'تم' }
+      { go: 'hifz', at: '#hifz-recite', round: 16, title: 'التسميع',
+        body: 'افتحه من هنا واقرأ من حفظك، وتجده كذلك إذا ضغطت سورة في القائمة أو آية في المصحف.', next: 'تم' }
     ] };
   }
 

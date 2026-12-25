@@ -2459,7 +2459,7 @@ window.I18n && window.I18n.add({
  "سبح أو شغل التلاوة ثم اخرج من التطبيق، فتجد العدد أو الآية على شاشة القفل ومعها أزرارها.": "Tesbih çekin ya da tilaveti başlatın, sonra uygulamadan çıkın; sayıyı ya da ayeti düğmeleriyle birlikte kilit ekranında bulursunuz.",
  "يرن حتى توقفه ولو كان الهاتف صامتا، فاختر وقته من هنا.": "Telefon sessizde olsa bile siz durdurana kadar çalar. Vaktini buradan seçin.",
  "اقرأ الآن من حفظك ويتابعك التطبيق كلمة بكلمة، فإذا توقفت ظهرت لك الكلمة التالية.": "Artık ezberden okuyabilirsiniz, uygulama sizi kelime kelime takip eder. Durursanız sonraki kelime size gösterilir.",
- "اضغط السورة التي تحفظها ثم التسميع، وتجده كذلك إذا ضغطت آية في المصحف.": "Ezberlediğiniz sureye, sonra Ezberden okuma düğmesine dokunun. Mushafta bir ayete dokunduğunuzda da onu bulursunuz.",
+ "افتحه من هنا واقرأ من حفظك، وتجده كذلك إذا ضغطت سورة في القائمة أو آية في المصحف.": "Buradan açın ve ezberden okuyun. Listede bir sureye veya mushafta bir ayete dokunduğunuzda da onu bulursunuz.",
  "الخطوة {#0} من {#1}": "Adım {0} / {1}",
  "إصدار أحدث من سُنّتي في App Store، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Sunnati'nin daha yeni sürümü App Store'da. Uyarılarınız yeni seslerine kavuşsun diye güncelleyin",
  "إصدار أحدث من سُنّتي في Google Play، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Sunnati'nin daha yeni sürümü Google Play'de. Uyarılarınız yeni seslerine kavuşsun diye güncelleyin",

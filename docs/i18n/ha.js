@@ -2459,7 +2459,7 @@ window.I18n && window.I18n.add({
  "سبح أو شغل التلاوة ثم اخرج من التطبيق، فتجد العدد أو الآية على شاشة القفل ومعها أزرارها.": "Ku yi tasbihi ko ku kunna karatu, sannan ku fita daga manhajar, za ku sami adadin ko ayar a allon kulle tare da maɓallanta.",
  "يرن حتى توقفه ولو كان الهاتف صامتا، فاختر وقته من هنا.": "Tana ƙara har sai kun tsayar da ita, ko da wayar tana shiru. A zaɓi lokacinta daga nan.",
  "اقرأ الآن من حفظك ويتابعك التطبيق كلمة بكلمة، فإذا توقفت ظهرت لك الكلمة التالية.": "Yanzu za ku iya karatu daga hadda, manhajar kuma tana bin ku kalma bayan kalma. Idan kun tsaya, za a nuna muku kalma ta gaba.",
- "اضغط السورة التي تحفظها ثم التسميع، وتجده كذلك إذا ضغطت آية في المصحف.": "Latsa surar da kuka haddace, sannan Karatu daga hadda. Za ku same shi kuma idan kuka latsa aya a Alƙur'ani.",
+ "افتحه من هنا واقرأ من حفظك، وتجده كذلك إذا ضغطت سورة في القائمة أو آية في المصحف.": "Buɗe shi daga nan ku yi karatu daga hadda. Za ku same shi kuma idan kuka latsa sura a jerin ko aya a Alƙur'ani.",
  "الخطوة {#0} من {#1}": "Mataki na {0} cikin {1}",
  "إصدار أحدث من سُنّتي في App Store، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Sabon Sunnati yana App Store. Sabunta shi don tunatarwarka su sami sabbin sautukansu",
  "إصدار أحدث من سُنّتي في Google Play، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Sabon Sunnati yana Google Play. Sabunta shi don tunatarwarka su sami sabbin sautukansu",
