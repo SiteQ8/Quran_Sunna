@@ -45,4 +45,4 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           WHAT: ${{ inputs.what }}
-        run: python3 tools/ios/asc-certs.py
+        run: python3 tools/ios/asc-certs.py --revoke 1012C2

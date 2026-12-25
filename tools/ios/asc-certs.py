@@ -63,3 +63,15 @@ if __name__ == '__main__':
         k = '%s %s' % (p['attributes']['profileType'], p['attributes']['profileState'])
         kinds[k] = kinds.get(k, 0) + 1
     log('profiles: %s' % ', '.join('%d %s' % (n, k) for k, n in sorted(kinds.items())))
+
+    # The one certificate Ali said on 25 December 2026 to do away with: made that
+    # day in a failed try, for development, and signing nothing. Anything else
+    # than exactly that stops here.
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == '--revoke':
+        one = [c for c in certs if c['tail'] == sys.argv[2]]
+        if len(one) != 1 or one[0]['type'] != 'DEVELOPMENT' or not one[0]['by_key'] or one[0]['held'] or not one[0]['issued'].startswith('2026-12-25'):
+            raise SystemExit('that is not the certificate meant, and nothing was revoked')
+        api('DELETE', '/v1/certificates/' + one[0]['id'])
+        log('revoked ..%s' % one[0]['tail'])
+        log('left: %s' % ', '.join(sorted('..%s %s' % (c['tail'], c['type']) for c in look()[0])))
