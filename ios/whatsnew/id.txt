@@ -3,3 +3,13 @@ Bacalah dari hafalan dengan teks tertutup, dan kata-katanya muncul bersama suara
 Aplikasi mengikuti bacaan Anda di dalam ponsel Anda, tidak menyimpan suara Anda dan tidak mengirimkannya kepada siapa pun. Aplikasi mengenali kata-kata dan tidak menilai harakat maupun tajwid.
 
 Simak hafalan ada di Hafalanku, dan saat Anda mengetuk ayat di Al-Qur'an.
+
+Sunnati kini ada di Apple Watch: salat berikutnya dan sisa waktunya di wajah jam, bersama jadwal hari ini, kiblat, zikir, dan tasbih. Hitungan di pergelangan tangan ditambahkan ke catatan hari Anda di ponsel.
+
+Saat Anda keluar dari aplikasi ketika bacaan sedang berjalan atau di tengah tasbih, ayat atau hitungannya tetap di layar kunci beserta tombolnya.
+
+Alarm Subuh berbunyi meskipun ponsel senyap atau dalam mode Tidur, mulai iOS 26.
+
+Mushaf kini punya warna tajwid, dan Anda dapat khatam bersama keluarga dengan satu rencana yang dikirim lewat tautan.
+
+Salat saya punya hari uzur untuk perempuan, Anda dapat menulis pengingat sendiri dan mengaitkannya dengan salat, menambahkan zikir ke tasbih, dan Arbain Nawawi kini lengkap.

@@ -3,3 +3,13 @@ Récitez de mémoire, le texte masqué, et les mots apparaissent avec votre voix
 L'application suit votre récitation dans votre téléphone. Elle ne conserve pas votre voix et ne l'envoie à personne. Elle connaît les mots et ne juge ni les voyelles ni le tajwid.
 
 Vous trouverez Réciter de mémoire dans Ma mémorisation, et en touchant un verset dans le Coran.
+
+Sunnati arrive sur l'Apple Watch : la prochaine prière et le temps restant sur le cadran, avec les horaires du jour, la qibla, les invocations et un tasbih. Ce que vous comptez au poignet s'ajoute à votre journée sur le téléphone.
+
+Quittez l'application pendant une récitation ou au milieu d'un tasbih, et le verset ou le compte reste sur l'écran verrouillé avec ses boutons.
+
+Une alarme du Fajr sonne même si le téléphone est en silencieux ou en mode Sommeil, à partir d'iOS 26.
+
+Le Coran a les couleurs du tajwid, et vous pouvez terminer une khatma en famille avec un seul plan envoyé par un lien.
+
+Mes prières a des jours d'excuse pour les femmes, vous écrivez vos propres rappels et les liez à une prière, vous ajoutez vos invocations au tasbih, et les Quarante d'an-Nawawi sont complets.

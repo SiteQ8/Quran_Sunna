@@ -3,3 +3,13 @@ Metin kapalıyken ezberden okuyun, kelimeler sesinizle birlikte görünsün. Dur
 Uygulama okumanızı telefonunuzun içinde takip eder, sesinizi saklamaz ve kimseye göndermez. Kelimeleri tanır, harekeler ve tecvid hakkında hüküm vermez.
 
 Ezberden okuma Ezberim ekranındadır, Mushaf'ta bir ayete dokunduğunuzda da onu bulursunuz.
+
+Sunnati artık Apple Watch'ta: saat kadranında sonraki namaz ve kalan süre, yanında günün vakitleri, kıble, zikirler ve tesbih. Bileğinizde saydıklarınız telefondaki gününüze eklenir.
+
+Tilavet sürerken ya da tesbihin ortasındayken uygulamadan çıktığınızda ayet ya da sayı, düğmeleriyle birlikte kilit ekranında kalır.
+
+Sabah namazı alarmı, telefon sessizde veya Uyku modunda olsa bile çalar (iOS 26 ve sonrası).
+
+Mushaf'ta tecvid renkleri var; bir bağlantıyla göndereceğiniz tek planla ailenizle birlikte hatmedebilirsiniz.
+
+Namazlarım'da kadınlar için özür günleri var; kendi hatırlatmalarınızı yazıp bir namaza bağlayabilir, tesbihe kendi zikirlerinizi ekleyebilirsiniz ve Nevevî'nin Kırk Hadis'i artık tam.
