@@ -31,8 +31,8 @@ android {
         applicationId "com.eworldq8.sunnati"
         minSdk 30
         targetSdk 36
-        versionCode 1000463
-        versionName "8.92.177"
+        versionCode 1000464
+        versionName "8.92.178"
     }
 
     sourceSets.main.res.srcDir "$buildDir/shared/res"

@@ -2763,11 +2763,12 @@ html[dir='ltr']:not(.book) #v-page .reader-bar use[href='#i-back'] { transform: 
    Drawn over the page and at the page's own width, and the package shows it
    smaller by as much as the window is narrower than the screen. So every size
    here is a share of the width, and large: it is read at half of it or less.
-   Its places are given as top, left and right, which are the same both ways
-   for what is as wide as the page: a web view left as it came with android 11
-   knows nothing of inset, and drew this under the page instead of over it. */
+   Its place is given as top, left and the width of the screen: a web view left
+   as it came with android 11 knows nothing of inset, and drew this under the
+   page instead of over it, and a page that it lays out wider than the screen
+   would take the beginning of every line off the edge. */
 .float {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 3000; height: 56.25vw;
+  position: fixed; top: 0; left: 0; width: 100vw; z-index: 3000; height: 56.25vw;
   display: flex; flex-direction: column; overflow: hidden; padding: 3.6vw 5vw 4vw;
   background: var(--paper); color: var(--ink);
 }
