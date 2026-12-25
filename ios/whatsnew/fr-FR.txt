@@ -1,7 +1,5 @@
-Quittez l'application pendant une récitation ou au milieu d'un tasbih, et le verset ou le compte reste sur l'écran verrouillé avec ses boutons.
+Récitez de mémoire, le texte masqué, et les mots apparaissent avec votre voix. Si vous vous arrêtez, le mot suivant s'affiche, et si vous omettez un verset, l'application vous dit lequel.
 
-Une alarme du Fajr sonne même si le téléphone est en silencieux ou en mode Sommeil, à partir d'iOS 26.
+L'application suit votre récitation dans votre téléphone. Elle ne conserve pas votre voix et ne l'envoie à personne. Elle connaît les mots et ne juge ni les voyelles ni le tajwid.
 
-Le Coran a les couleurs du tajwid, et vous pouvez terminer une khatma en famille avec un seul plan envoyé par un lien.
-
-Mes prières a des jours d'excuse pour les femmes, vous écrivez vos propres rappels et les liez à une prière, vous ajoutez vos invocations au tasbih, et les Quarante d'an-Nawawi sont complets.
+Vous trouverez Réciter de mémoire dans Ma mémorisation, et en touchant un verset dans le Coran.

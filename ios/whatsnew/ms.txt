@@ -1,7 +1,5 @@
-Apabila anda keluar daripada aplikasi ketika bacaan sedang berjalan atau di tengah tasbih, ayat atau kiraannya kekal pada skrin kunci berserta butangnya.
+Bacalah dari hafalan dengan teks tertutup, dan perkataannya muncul bersama suara anda. Jika anda berhenti, perkataan seterusnya dipaparkan, dan jika ada ayat yang tertinggal, aplikasi menyebutnya.
 
-Penggera Subuh berbunyi walaupun telefon senyap atau dalam mod Tidur, mulai iOS 26.
+Aplikasi mengikuti bacaan anda di dalam telefon anda, tidak menyimpan suara anda dan tidak menghantarnya kepada sesiapa. Aplikasi mengenali perkataan dan tidak menilai baris atau tajwid.
 
-Mushaf kini ada warna tajwid, dan anda boleh khatam bersama keluarga dengan satu pelan yang dihantar melalui pautan.
-
-Solat saya ada hari uzur untuk wanita, anda boleh menulis peringatan sendiri dan mengaitkannya dengan solat, menambah zikir pada tasbih, dan Hadis 40 Imam Nawawi kini lengkap.
+Tasmik hafalan ada dalam Hafalan saya, dan apabila anda mengetik ayat dalam al-Quran.

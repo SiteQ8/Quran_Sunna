@@ -1,7 +1,5 @@
-Leave the app while a recitation is playing or in the middle of a tasbih, and the verse or the count stays on the lock screen with its buttons.
+Recite from memory with the text covered, and the words appear with your voice. If you stop, the next word is shown to you, and if you leave out a verse, the app tells you which.
 
-A Fajr alarm rings even when your phone is silent or in Sleep mode, on iOS 26 and later.
+The app follows your recitation inside your phone. It does not keep your voice or send it to anyone. It knows the words and does not judge the vowels or the tajweed.
 
-The Quran has tajweed colours, and you can complete a khatmah with your family on one plan you send them by a link.
-
-My prayers has days of excuse for women, you can write your own reminders and tie them to any prayer, add your own adhkar to the tasbih, and an-Nawawi's Forty is now complete.
+You will find it in My memorization, and when you tap a verse in the Quran.
