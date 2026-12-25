@@ -36,22 +36,24 @@ final class Sitting {
 
   func leave() {
     guard live == nil, let state = held, Sitting.allowed else { return }
-    UserDefaults.standard.set(0, forKey: SittingKeys.owed)
     live = try? Activity.request(attributes: about, content: ActivityContent(state: state, staleDate: nil), pushType: nil)
   }
 
-  /* Back in the app, where the page shows it itself. What was counted outside
-     is handed over once. */
-  func back() -> Int {
-    end()
-    let owed = UserDefaults.standard.integer(forKey: SittingKeys.owed)
-    if owed != 0 { UserDefaults.standard.set(0, forKey: SittingKeys.owed) }
-    return owed
+  /* The app is being closed, and a recitation ends with it: the card of a verse
+     that nobody recites is taken down while there is still a moment for it. */
+  nonisolated static func closing() {
+    let done = DispatchSemaphore(value: 0)
+    Task.detached {
+      await SittingKeys.clear()
+      done.signal()
+    }
+    _ = done.wait(timeout: .now() + 2)
   }
 
-  /* the ones standing now and no other: a sitting begun a moment later is not
-     to be ended by the end of the one before it */
-  private func end() {
+  /* Nothing would stay, or the app is open again and the page shows it itself.
+     The ones standing now and no other: a sitting begun a moment later is not
+     to be ended by the end of the one before it. */
+  func end() {
     live = nil
     let standing = Activity<SittingAttributes>.activities
     guard !standing.isEmpty else { return }

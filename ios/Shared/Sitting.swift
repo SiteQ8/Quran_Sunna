@@ -83,11 +83,8 @@ struct SittingIntent: LiveActivityIntent {
     #if DEBUG
     NSLog("sunnati card: %@", key)
     #endif
-    if key == "add" {
-      await SittingKeys.add()
-    } else {
-      await SittingKeys.tell(key)
-    }
+    if key == "add" { await SittingKeys.add() }
+    if await !SittingKeys.tell(key) { await SittingKeys.clear() }
     return .result()
   }
 }
@@ -96,19 +93,35 @@ enum SittingKeys {
   /* the page, set by the app once it has one and never by the widgets */
   @MainActor static var page: ((String) -> Void)?
 
-  @MainActor static func tell(_ key: String) { page?(key) }
+  @MainActor static func tell(_ key: String) -> Bool {
+    page?(key)
+    return page != nil
+  }
 
   /* counted with the page asleep, and handed to it when it wakes */
   static let owed = "tasbihOwed"
 
+  /* Written down first and shown after it. The system can come to a press a
+     moment late, when the app is open again and its card gone, and the press
+     counted all the same. */
   @available(iOS 17.0, *)
   static func add() async {
+    UserDefaults.standard.set(UserDefaults.standard.integer(forKey: owed) + 1, forKey: owed)
     for one in Activity<SittingAttributes>.activities where one.content.state.kind == "count" {
       var next = one.content.state
       next.add()
-      UserDefaults.standard.set(UserDefaults.standard.integer(forKey: owed) + 1, forKey: owed)
       await one.update(ActivityContent(state: next, staleDate: nil))
       return
+    }
+  }
+
+  /* The app was closed and its sound with it, and the card of the verse was
+     left behind with nothing to answer its buttons: it goes at the first press.
+     A tasbih needs no page to be counted, and stays. */
+  @available(iOS 16.2, *)
+  static func clear() async {
+    for one in Activity<SittingAttributes>.activities where one.content.state.kind == "verse" {
+      await one.end(nil, dismissalPolicy: .immediate)
     }
   }
 }

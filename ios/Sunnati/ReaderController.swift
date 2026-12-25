@@ -203,6 +203,7 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     /* the buttons of the card on the lock screen, pressed with the app away */
     SittingKeys.page = { [weak self] key in
       let safe = key.filter { $0.isASCII && $0.isLetter }
+      if safe == "add" { self?.handAdded(); return }
       self?.web.evaluateJavaScript("window.App&&App.helpers&&App.helpers.mediaKey&&App.helpers.mediaKey('\(safe)')")
     }
 
@@ -237,12 +238,32 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     if #available(iOS 16.2, *) { Sitting.shared.leave() }
   }
 
-  /* and back in it, where the page shows it itself: what was counted on the
-     lock screen is handed to the page, which was asleep */
+  /* and back in it, where the page shows it itself */
   func returned() {
-    guard #available(iOS 16.2, *) else { return }
-    let owed = Sitting.shared.back()
-    if owed > 0 { web.evaluateJavaScript("window.App&&App.helpers&&App.helpers.tasbihAdd&&App.helpers.tasbihAdd(\(owed))") }
+    if #available(iOS 16.2, *) { Sitting.shared.end() }
+    handAdded()
+  }
+
+  /* What was counted on the lock screen with the page asleep. It is kept until
+     the page says that it has it: the phone may have closed the app meanwhile,
+     or ended the page to free memory, and a page still opening takes nothing
+     and is asked again for a while. */
+  private var adding = false
+
+  private func handAdded(_ tries: Int = 30) {
+    let owed = UserDefaults.standard.integer(forKey: SittingKeys.owed)
+    guard loaded, !adding, owed > 0, UIApplication.shared.applicationState == .active else { return }
+    adding = true
+    web.evaluateJavaScript("!!(window.App&&App.helpers&&App.helpers.tasbihAdd)&&(App.helpers.tasbihAdd(\(owed)),true)") { [weak self] done, _ in
+      self?.adding = false
+      guard (done as? Bool) == true else {
+        if tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self?.handAdded(tries - 1) } }
+        return
+      }
+      let all = UserDefaults.standard.integer(forKey: SittingKeys.owed)
+      UserDefaults.standard.set(max(0, all - owed), forKey: SittingKeys.owed)
+      self?.handAdded()
+    }
   }
 
   /* A khatma's plan opened from Safari: sunnati://khatma/<first day>/<days>.
@@ -871,6 +892,7 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     if let kind = waitingKind { waitingKind = nil; cameFrom(kind) }
     askForWatch()
     handCounted()
+    handAdded()
     let args = ProcessInfo.processInfo.arguments
     if args.contains("-probe") {
       DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.probe() }

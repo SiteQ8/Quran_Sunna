@@ -92,6 +92,22 @@ final class LookTests: XCTestCase {
     answer(["Always Allow", "السماح دائمًا"])
   }
 
+  /* The button on the card. The lock screen does not always name what is on a
+     card, and then it is pressed where it is seen. */
+  private func plus() -> XCUICoordinate {
+    let named = board.buttons["Count one"].firstMatch
+    print("LOOK the button is", named.waitForExistence(timeout: 3) ? "named" : "pressed where it is seen")
+    return named.exists ? named.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+      : board.coordinate(withNormalizedOffset: CGVector(dx: 0.152, dy: 0.8))
+  }
+
+  /* the count in the app once every press has come to it, for which the
+     simulator can take half a minute */
+  private func counted(_ n: Int) {
+    let there = XCUIApplication().webViews.staticTexts[String(n)].firstMatch.waitForExistence(timeout: 90)
+    print("LOOK counted to", n, there)
+  }
+
   /* the widgets are drawn by a part of the app that takes its time the first
      time it is woken, and the phone asks whether they may stay */
   func test1Allow() {
@@ -107,15 +123,10 @@ final class LookTests: XCTestCase {
   }
 
   func test2Count() {
-    open("App.go('tasbih');for(var i=0;i<27;i++)App.helpers.countTasbih()")
+    open("App.state.tasbih.count=0;App.go('tasbih');for(var i=0;i<30;i++)App.helpers.countTasbih()")
+    /* one press in the island and two on the card, and the app has all three */
     leave("count")
-    /* the button on the card, and the count it leaves in the app. The lock
-       screen does not always name what is on a card, and then it is pressed
-       where it is seen. */
-    let named = board.buttons["Count one"].firstMatch
-    let add = named.waitForExistence(timeout: 3) ? named.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-      : board.coordinate(withNormalizedOffset: CGVector(dx: 0.152, dy: 0.8))
-    print("LOOK the button is", named.exists ? "named" : "pressed where it is seen")
+    let add = plus()
     add.tap()
     sleep(3)
     keep("count-4-added")
@@ -125,7 +136,7 @@ final class LookTests: XCTestCase {
     XCUIDevice.shared.press(.home)
     sleep(2)
     XCUIApplication().activate()
-    sleep(5)
+    counted(33)
     keep("count-5-back")
   }
 
@@ -184,6 +195,29 @@ final class LookTests: XCTestCase {
     }
     answer(["Stop", "إيقاف"])
     keep("alarm-5-stopped")
+  }
+
+  /* The phone closes an app it needs the room of, and the card stays: it goes
+     on counting, and the app has the count when it is opened again. */
+  func test7Closed() {
+    open("App.state.tasbih.count=0;App.go('tasbih');for(var i=0;i<8;i++)App.helpers.countTasbih()")
+    XCUIDevice.shared.press(.home)
+    sleep(6)
+    XCUIApplication().terminate()
+    toLock()
+    keep("closed-1-lock")
+    plus().tap()
+    sleep(45)
+    lock()
+    sleep(2)
+    keep("closed-2-added")
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+    let app = XCUIApplication()
+    app.launchArguments = ["-shooting", "-screen", "tasbih"]
+    app.launch()
+    counted(9)
+    keep("closed-3-opened")
   }
 
   func test6English() {

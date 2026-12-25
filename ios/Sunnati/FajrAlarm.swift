@@ -68,7 +68,9 @@ enum FajrAlarm {
       let about = AlarmAttributes<FajrAlarmMetadata>(
         presentation: AlarmPresentation(alert: alert(title, stop)),
         metadata: FajrAlarmMetadata(),
-        tintColor: Color(red: 0.557, green: 0.141, blue: 0.141))
+        /* the gold the island has: the phone writes the alarm's words in this
+           colour, on black, where the app's red could hardly be read */
+        tintColor: Color(red: 1.0, green: 0.88, blue: 0.70))
       let voice: AlertConfiguration.AlertSound = sound.map { .named($0) } ?? .default
       let alarm = AlarmManager.AlarmConfiguration<FajrAlarmMetadata>.alarm(
         schedule: .fixed(at), attributes: about, sound: voice)

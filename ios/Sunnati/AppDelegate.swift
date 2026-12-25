@@ -18,4 +18,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     WatchLink.shared.start()
     return true
   }
+
+  func applicationWillTerminate(_ app: UIApplication) {
+    if #available(iOS 16.2, *) { Sitting.closing() }
+  }
 }
