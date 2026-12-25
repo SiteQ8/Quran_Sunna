@@ -58,4 +58,4 @@ jobs:
             --feature play/feature-graphic-1024x500.png --phone play/listing/phone
           [ "$WEAR" = true ] && set -- "$@" --wear play/listing/wear
           [ "$TEXT" = true ] && set -- "$@" --text play/listing
-          python3 tools/android/play-listing.py "$@"
+          python3 tools/android/play-wear.py
