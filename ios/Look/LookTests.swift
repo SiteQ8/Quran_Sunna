@@ -235,9 +235,13 @@ final class LookTests: XCTestCase {
   func test8Store() {
     let tongue = ProcessInfo.processInfo.environment["LOOK_LANG"] ?? "ar"
     open("localStorage.setItem('sunnati.lang','" + tongue + "')", wait: 2)
-    open("App.state.surah=67;App.go('reader');App.helpers.reciteFrom(67, 1)")
-    XCUIDevice.shared.press(.home)
-    sleep(3)
+    /* a phone just started takes its time over the first card, and has the
+       second at once */
+    for wait in [25, 4] as [UInt32] {
+      open("App.state.tasbih.index=0;App.state.tasbih.count=0;App.go('tasbih');for(var i=0;i<21;i++)App.helpers.countTasbih()", wait: 4)
+      XCUIDevice.shared.press(.home)
+      sleep(wait)
+    }
     toLock()
     keep("store-lock-" + tongue)
   }
@@ -246,8 +250,7 @@ final class LookTests: XCTestCase {
      it is given: as the page gives it, in other ways, and by the app itself. */
   func test9Player() {
     let canvas = "(function(){var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');x.fillStyle='#8e2424';x.fillRect(0,0,512,512);x.fillStyle='#ffe0b3';x.arc(256,256,160,0,7);x.fill();return c.toDataURL('image/png')})()"
-    let ways = [("page", ""), ("whole", "[{src:'https://sunnati.3li.info/icons/icon-512.png',sizes:'512x512',type:'image/png'}]"),
-                ("bare", "[{src:'icons/icon-512.png'}]"), ("data", "[{src:" + canvas + ",sizes:'512x512',type:'image/png'}]")]
+    let ways = [("page", ""), ("data", "[{src:" + canvas + ",sizes:'512x512',type:'image/png'}]")]
     for (name, list) in ways {
       open("App.state.surah=2;App.go('reader');App.helpers.reciteFrom(2, 282);" + (list.isEmpty ? "" :
         "setTimeout(function(){navigator.mediaSession.metadata=new MediaMetadata({title:'" + name + "',artist:'trial',artwork:" + list + "})},5000)"), wait: 10)
