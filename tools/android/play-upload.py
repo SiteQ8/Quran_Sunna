@@ -62,12 +62,20 @@ def call(method, url, tok, body=None, raw=None, ctype='application/json'):
     data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
     req = urllib.request.Request(url, method=method, data=data,
                                  headers={'Authorization': 'Bearer ' + tok, 'Content-Type': ctype})
-    try:
-        with urllib.request.urlopen(req) as r:
-            out = r.read()
-            return json.loads(out) if out else {}
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f'{method} {url.split("/v3/")[-1][:70]} -> {e.code}: {e.read().decode()[:400]}')
+    # Google answers now and then that it is away for a moment, and one such
+    # answer to a read dropped the whole edit. It is asked again for what comes
+    # to the same when asked twice, never for a picture, which would go up twice.
+    waits = [5, 15, 40] if method != 'POST' else []
+    while True:
+        try:
+            with urllib.request.urlopen(req) as r:
+                out = r.read()
+                return json.loads(out) if out else {}
+        except urllib.error.HTTPError as e:
+            if e.code in (500, 502, 503, 504) and waits:
+                time.sleep(waits.pop(0))
+                continue
+            raise RuntimeError(f'{method} {url.split("/v3/")[-1][:70]} -> {e.code}: {e.read().decode()[:400]}')
 
 
 def release_notes(folder):
