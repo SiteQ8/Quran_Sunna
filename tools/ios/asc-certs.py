@@ -47,6 +47,17 @@ if __name__ == '__main__':
     for c in sorted(certs, key=lambda c: c['issued']):
         log('certificate ..%s %s issued %s until %s, made with the key: %s, held by %s'
             % (c['tail'], c['type'], c['issued'], c['until'], 'yes' if c['by_key'] else 'no', ', '.join(c['held']) or 'no profile'))
+    # the profiles that are of no use, or that were made on the day of the trials
+    import plistlib
+    whose = {}
+    for i in everything('/v1/bundleIds?limit=200')[0]:
+        whose[i['id']] = i['attributes']['identifier']
+    for p in profiles:
+        raw = base64.b64decode(p['attributes']['profileContent'])
+        made = plistlib.loads(raw[raw.index(b'<?xml'):raw.index(b'</plist>') + 8])['CreationDate'].strftime('%Y-%m-%d %H:%M')
+        of = whose.get((((p.get('relationships') or {}).get('bundleId') or {}).get('data') or {}).get('id'), '')
+        if p['attributes']['profileState'] != 'ACTIVE' or made >= '2026-12-25':
+            log('profile of %s, %s, made %s, name of %d letters' % (of if 'sunnati' in of else 'another app', p['attributes']['profileState'], made, len(p['attributes']['name'])))
     kinds = {}
     for p in profiles:
         k = '%s %s' % (p['attributes']['profileType'], p['attributes']['profileState'])
