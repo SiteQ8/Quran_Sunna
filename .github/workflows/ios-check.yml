@@ -209,8 +209,8 @@ jobs:
             xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b | tail -1
             xcrun simctl install "$ID" "$APP"
             xcrun simctl privacy "$ID" grant location com.eworldq8.sunnati.watchkitapp || true
-            for l in ar en; do
-              for page in 0 1 2 3 4 9; do
+            for l in ar; do
+              for page in 0; do
                 xcrun simctl launch --terminate-running-process "$ID" com.eworldq8.sunnati.watchkitapp \
                   -data "$(cat "$RUNNER_TEMP/$l.json")" -page $page >/dev/null
                 sleep 6
@@ -221,12 +221,12 @@ jobs:
               sleep 6
               xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-kept.png" >/dev/null 2>&1
             done
-            # put on again over itself, and the watch asks its complications to
-            # draw: they are a process of their own, and say what they found
-            xcrun simctl install "$ID" "$APP"
-            sleep 20
-            xcrun simctl spawn "$ID" log show --last 1m --style compact --predicate 'process == "WatchWidget" AND eventMessage CONTAINS "sunnati face"' \
-              | grep -o "sunnati face.*" | sort | uniq -c || true
+            seen() { xcrun simctl spawn "$ID" log show --last "$1" --style compact --predicate 'process == "WatchWidget"' | grep -v "compose failure" | cut -c1-260 | tail -"$2" | sed "s/^/FACE $3 /" || true; }
+            seen 6m 12 before
+            xcrun simctl install "$ID" "$APP"; sleep 15; seen 20s 12 again
+            xcrun simctl uninstall "$ID" com.eworldq8.sunnati.watchkitapp; sleep 3
+            xcrun simctl install "$ID" "$APP"; sleep 20; seen 25s 25 anew
+            xcrun simctl spawn "$ID" log show --last 25s --style compact --predicate 'process == "chronod" AND eventMessage CONTAINS "sunnati"' | cut -c1-260 | tail -15 | sed "s/^/CHRONO /" || true
             xcrun simctl shutdown "$ID"
           done 3< "$RUNNER_TEMP/watches"
           ls "$RUNNER_TEMP/look"
