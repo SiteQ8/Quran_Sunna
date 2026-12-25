@@ -1,14 +1,20 @@
 /* The screenshots of both stores, in the look the app has now: the opening
    screen of the reader's country by night, the hour's countdown, the sky of
-   the time on the whole screen, the painted sections, the mushaf, the morning
-   azkar, the prayers kept and the qibla. Each is taken from the app itself
-   with its clock held, then set in a phone on the night of the paintings
-   under a line in gold, as the film shows them.
+   the time on the whole screen, the painted sections, the mushaf in the colours
+   of tajweed, the morning azkar, the prayers kept and the qibla. Each is taken
+   from the app itself with its clock held, then set in a phone on the night of
+   the paintings under a line in gold, as the film shows them.
+
+   Two are of the app once it is left. The lock screen of an iPhone is its own
+   to draw, so it is a picture taken on one, in tools/store/lock, a language to
+   each (the «iOS check» workflow, with tongues). The small window of an Android
+   phone is the app at the size of the window, set over one of its own
+   paintings and not over other companies' apps.
 
      python3 -m http.server 8765 --directory docs &
      node tools/store/store-shots.mjs [language]
 
-   → ios/screenshots/6.9-inch/*.png   seven, 1320 × 2868, for the 6.9 inch set
+   → ios/screenshots/6.9-inch/*.png   eight, 1320 × 2868, for the 6.9 inch set
    → play/listing/phone/*.png         eight, 1080 × 1920, for Google Play
 
    That is Arabic, with no language given. Any other the app speaks is drawn
@@ -59,17 +65,20 @@ const SHOTS = [
   { name: 'sections', time: at(17, 40) },
   { name: 'mushaf', time: at(17, 40) },
   { name: 'azkar', time: at(7, 10) },
+  { name: 'lock' },
+  { name: 'float' },
   { name: 'prayers', time: at(17, 40) },
   { name: 'qibla', time: at(17, 40) }
 ].map((s) => Object.assign(s, T.words[s.name]));
 /* Apple shows the first three in a search, so its set leads with the country
    and the hour */
 /* From the new year to the feast the month's own screen stands third, and Play,
-   which takes eight at most, gives up the qibla for it, which the sections name
-   already. After the feast this is false, and every language is drawn again. */
+   which takes eight at most, gives up the prayers for it, which the home screen
+   shows already. After the feast this is false, and every language is drawn
+   again. */
 const SEASON = true;
-const IOS = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'azkar', 'sections'].filter(Boolean);
-const PLAY = ['splash', 'home', SEASON && 'ramadan', 'sky', 'sections', 'mushaf', 'azkar', 'prayers', !SEASON && 'qibla'].filter(Boolean);
+const IOS = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'lock', 'azkar', 'sections'].filter(Boolean);
+const PLAY = ['splash', 'home', SEASON && 'ramadan', 'sky', 'mushaf', 'float', 'azkar', 'sections', !SEASON && 'prayers'].filter(Boolean);
 
 const { chromium } = await playwright();
 const browser = await chromium.launch();
@@ -85,7 +94,67 @@ async function settle(page, ms) {
   });
 }
 
+/* the app at the size of the window Android keeps it in, and that window on a
+   phone that shows one of the app's paintings */
+async function takeWindow(file) {
+  const seed = (lang) => {
+    localStorage.setItem('sunnati.settings', JSON.stringify({ placeAsked: true, notifyAsked: true, tour: true, floatSeen: 9, listenAs: 'follow', lat: 29.3759, lng: 47.9774, city: 'الكويت' }));
+    localStorage.setItem('quran_sunna-notice', '1');
+    if (lang !== 'ar') localStorage.setItem('sunnati.lang', lang);
+    window.SunnatiApp = { canFloat: () => true, floatWith() {}, showPlayer() {}, setSounding() {} };
+  };
+  const ctx = await browser.newContext({
+    viewport: { width: 412, height: 232 }, deviceScaleFactor: 3,
+    locale: T.locale, timezoneId: 'Asia/Kuwait', colorScheme: 'light', serviceWorkers: 'block'
+  });
+  await ctx.addInitScript(seed, T.lang);
+  const page = await ctx.newPage();
+  /* the sound of the verse is not heard here, so any sound will do for it */
+  const sound = fs.readFileSync(path.join(ROOT, 'docs', 'audio', 'adhan', 'takbir.mp3'));
+  await page.route(/\.mp3/, (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: sound }));
+  await page.goto(SITE, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.App && window.App.helpers.floating && window.Mushaf && window.Mushaf.ready(), null, { timeout: 40000 });
+  await page.evaluate(() => { App.state.surah = 67; App.go('reader'); App.helpers.reciteFrom(67, 1); });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => App.helpers.floating(true));
+  await page.waitForTimeout(700);
+  const small = (await page.screenshot()).toString('base64');
+  await ctx.close();
+  const wall = fs.readFileSync(path.join(ROOT, 'docs', 'img', 'splash', 'sa-day.webp')).toString('base64');
+  const figures = T.locale + '-u-ca-gregory-nu-' + ({ bn: 'beng', fa: 'arabext' }[T.lang] || 'latn');
+  const day = new Intl.DateTimeFormat(figures, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kuwait' }).format(new Date(at(17, 40)));
+  const hour = [5, 40].map((n) => new Intl.NumberFormat(figures).format(n)).join(':');
+  const phone = await browser.newPage({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 });
+  const html = path.join(raw, 'window.html');
+  fs.writeFileSync(html, `<!doctype html><html dir="${T.dir}" lang="${T.lang}"><head><meta charset="utf-8">
+<link rel="stylesheet" href="file://${path.join(ROOT, 'docs', 'css', 'fonts.css')}">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:440px;height:956px;overflow:hidden;position:relative;font-family:'IBM Plex Sans Arabic',sans-serif;color:#fff;
+    background:url(data:image/webp;base64,${wall}) 50% 100%/cover}
+  .clock{position:absolute;top:104px;left:0;right:0;text-align:center;text-shadow:0 2px 14px rgba(10,30,60,.35)}
+  .clock b{display:block;font-size:92px;font-weight:300;line-height:1.1;direction:ltr}
+  .clock span{font-size:21px;font-weight:500}
+  .window{position:absolute;right:16px;bottom:150px;width:330px;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(20,16,8,.42)}
+  .window img{display:block;width:100%}
+  .bar{position:absolute;left:50%;bottom:12px;width:128px;height:5px;margin-left:-64px;border-radius:3px;background:rgba(255,255,255,.86)}
+</style></head><body>
+<div class="clock"><b>${hour}</b><span>${day}</span></div>
+<div class="window"><img src="data:image/png;base64,${small}"></div>
+<div class="bar"></div></body></html>`);
+  await phone.goto('file://' + html);
+  await phone.evaluate(async () => { await document.fonts.ready; await Promise.all(Array.from(document.images).map((i) => i.decode())); });
+  await phone.waitForTimeout(200);
+  await phone.screenshot({ path: file });
+  await phone.close();
+}
+
 async function take(shot) {
+  if (shot.name === 'float') return takeWindow(path.join(raw, 'float.png'));
+  if (shot.name === 'lock') {
+    fs.copyFileSync(path.join(ROOT, 'tools', 'store', 'lock', T.lang + '.jpg'), path.join(raw, 'lock.png'));
+    return;
+  }
   /* the 6.9 inch phone exactly: 440 by 956 at three to the point */
   const ctx = await browser.newContext({
     viewport: { width: 440, height: 956 }, deviceScaleFactor: 3,
@@ -187,7 +256,7 @@ async function take(shot) {
     }
   } else if (shot.name === 'mushaf') {
     await page.waitForFunction(() => window.Mushaf && window.Mushaf.ready(), null, { timeout: 40000 });
-    await page.evaluate(() => App.helpers.openPage(249));
+    await page.evaluate(() => { Store.set('tajweed', true); App.helpers.openPage(562); });
     await settle(page, 900);
   } else if (shot.name === 'azkar') {
     await page.evaluate(() => { window.location.hash = '#azkar/morning'; });
@@ -243,8 +312,11 @@ async function take(shot) {
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const wanted = (name) => !ONLY.length || ONLY.includes(name);
 
+/* a scene of one store alone is not taken for a language that store has no page in */
+const shown = (name) => (T.phone && IOS.includes(name)) || (T.play && PLAY.includes(name));
+
 for (const s of SHOTS) {
-  if (!wanted(s.name)) continue;
+  if (!wanted(s.name) || !shown(s.name)) continue;
   await take(s);
   console.log('took', s.name);
 }
@@ -293,7 +365,7 @@ function frame(W, H, shot, png) {
 <canvas id="stars" width="${W}" height="${H}"></canvas>
 <div class="glow" id="glow"></div>
 <div class="words" id="words"><div class="top">${shot.top}</div><div class="sub">${shot.sub}</div></div>
-<div class="phone" id="phone"><img id="screen" src="data:image/png;base64,${png}"></div>
+<div class="phone" id="phone"><img id="screen" src="data:image/${png.startsWith('/9j/') ? 'jpeg' : 'png'};base64,${png}"></div>
 <script>
   /* stars that are the same every time */
   let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -332,7 +404,9 @@ async function compose(W, H, names, dir) {
     const html = path.join(raw, 'frame.html');
     fs.writeFileSync(html, frame(W, H, shot, png));
     await page.goto('file://' + html);
-    await page.evaluate(async () => { await document.fonts.ready; await document.getElementById('screen').decode(); });
+    /* placed again once the faces are in: a line that fits in them may have
+       been measured as two before */
+    await page.evaluate(async () => { await document.fonts.ready; await document.getElementById('screen').decode(); place(); });
     await page.waitForFunction(() => window.placed !== false);
     await page.waitForTimeout(150);
     const out = path.join(dir, (i + 1) + '-' + shot.name + '.png');

@@ -24,6 +24,10 @@ on:
         description: 'replace the icon, the feature graphic and the phone screenshots from play/listing, each language its own'
         type: boolean
         default: false
+      wear:
+        description: 'replace the pictures of Wear OS watches from play/listing/wear, once the app is offered to them'
+        type: boolean
+        default: false
       text:
         description: 'write the words of every language from play/listing, each in its own page, making the pages not there yet'
         type: boolean
@@ -45,11 +49,13 @@ jobs:
           PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
           VIDEO: ${{ inputs.video }}
           GRAPHICS: ${{ inputs.graphics }}
+          WEAR: ${{ inputs.wear }}
           TEXT: ${{ inputs.text }}
         run: |
           set -- --status
           [ -n "$VIDEO" ] && set -- "$@" --video "$VIDEO"
           [ "$GRAPHICS" = true ] && set -- "$@" --icon play/listing/icon-512.png \
             --feature play/feature-graphic-1024x500.png --phone play/listing/phone
+          [ "$WEAR" = true ] && set -- "$@" --wear play/listing/wear
           [ "$TEXT" = true ] && set -- "$@" --text play/listing
           python3 tools/android/play-listing.py "$@"

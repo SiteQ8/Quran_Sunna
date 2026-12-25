@@ -9,7 +9,8 @@ Play لا يأخذ الفيلم ملفاً بل رابطاً من YouTube، في
     PLAY_SERVICE_ACCOUNT='<json>' python3 tools/android/play-listing.py \\
         [--video https://youtu.be/VONcaRYi91M] \\
         [--icon play/listing/icon-512.png] [--feature play/feature-graphic-1024x500.png] \\
-        [--phone play/listing/phone] [--text play/listing | play/listing/ar] [--status] [--dry-run]
+        [--phone play/listing/phone] [--wear play/listing/wear] \\
+        [--text play/listing | play/listing/ar] [--status] [--dry-run]
 
 ونص الصفحة من مجلّد باسم لغتها، play/listing/ar، فيه الاسم والوصف القصير
 والكامل في title.txt وshort.txt وfull.txt، وما وُجد منها يُكتب في صفحة تلك اللغة
@@ -19,7 +20,8 @@ Play لا يأخذ الفيلم ملفاً بل رابطاً من YouTube، في
 
 ولقطات الهاتف لكل لغة من مجلّدها بجانب لقطات الصفحة العربية، play/listing/en-US/phone
 بجانب play/listing/phone، فتأخذ كل لغة لها مجلّد لقطاتِها، وتأخذ الصفحة العربية وكل
-لغة لا مجلّد لها ما أُعطي في --phone كما كانت.
+لغة لا مجلّد لها ما أُعطي في --phone كما كانت. ومثلها لقطات ساعات Wear OS في
+play/listing/wear، غير أن اللغة التي لا لقطات لها تأخذ لقطات الإنجليزية.
 
 --status يقرأ المسارات وما فيها من إصدارات، وما في الصفحة من فيلم وصور، ولا
 يغيّر شيئاً. وبـ--dry-run يقرأ ما سيتغيّر ولا يغيّره. وأيّ خطأ يترك التحرير بلا
@@ -68,10 +70,14 @@ def checked(kind, paths):
             raise SystemExit(f'صورة العرض {w}×{h}، وPlay يريدها 1024×500')
         if kind == 'phoneScreenshots' and (min(w, h) < 320 or max(w, h) > 3840 or max(w, h) > 2 * min(w, h)):
             raise SystemExit(f'{p} {w}×{h}، وPlay يريد ضلعاً بين 320 و3840 ونسبةً لا تزيد على اثنين')
+        if kind == 'wearScreenshots' and (w != h or not 384 <= w <= 3840):
+            raise SystemExit(f'{p} {w}×{h}، وPlay يريد لقطة الساعة مربّعة وضلعها بين 384 و3840')
         if os.path.getsize(p) > 8 * 1024 * 1024:
             raise SystemExit(f'{p} أكبر من ثمانية ميغابايت')
     if kind == 'phoneScreenshots' and not 2 <= len(paths) <= 8:
         raise SystemExit(f'لقطات الهاتف {len(paths)}، وPlay يريد من اثنتين إلى ثمانٍ')
+    if kind == 'wearScreenshots' and not 1 <= len(paths) <= 8:
+        raise SystemExit(f'لقطات الساعة {len(paths)}، وPlay يريد من واحدة إلى ثمانٍ')
     return paths
 
 
@@ -115,16 +121,16 @@ def texts(folder):
     return found
 
 
-def own(folder, lang):
-    """مجلّد لغة لها لقطاتها بجانب ما أُعطي: play/listing/en-US/phone بجانب
-    play/listing/phone، ولا شيء إن لم يكن لها مجلّد فتأخذ ما أُعطي."""
+def shots(kind, folder):
+    return checked(kind, sorted(str(p) for p in Path(folder).glob('*.png')))
+
+
+def own_shots(kind, folder):
+    """لقطات كل لغة لها مجلّدها بجانب ما أُعطي: play/listing/en-US/phone بجانب
+    play/listing/phone، وتُفحص هنا قبل أن يُفتح التحرير."""
     here = Path(folder)
-    mine = here.parent / lang / here.name
-    return mine if mine.is_dir() else None
-
-
-def phone_shots(folder):
-    return checked('phoneScreenshots', sorted(str(p) for p in Path(folder).glob('*.png')))
+    return {sub.name: shots(kind, sub / here.name) for sub in sorted(here.parent.iterdir())
+            if sub != here and (sub / here.name).is_dir()}
 
 
 def status(base, edit, tok):
@@ -171,7 +177,7 @@ def status(base, edit, tok):
         short, full = item.get('shortDescription', ''), item.get('fullDescription', '')
         print(f"    الوصف القصير ({len(short)}): {short}")
         print(f"    الوصف الكامل ({len(full)}): {full[:300]}{'…' if len(full) > 300 else ''}")
-        for kind in ('icon', 'featureGraphic', 'phoneScreenshots'):
+        for kind in ('icon', 'featureGraphic', 'phoneScreenshots', 'wearScreenshots'):
             imgs = pu.call('GET', f'{base}/edits/{edit}/listings/{lang}/{kind}', tok).get('images', [])
             print(f"    {kind}: {len(imgs)} {' '.join(i.get('sha1', '')[:8] for i in imgs)}")
 
@@ -182,6 +188,7 @@ def main():
     ap.add_argument('--icon')
     ap.add_argument('--feature')
     ap.add_argument('--phone', help='مجلّد لقطات الهاتف، تُرفع بترتيب أسمائها، ولكل لغة مجلّدها بجانبه إن كان')
+    ap.add_argument('--wear', help='مجلّد لقطات ساعات Wear OS، وما لا مجلّد له من اللغات يأخذ لقطات الإنجليزية')
     ap.add_argument('--text', help='مجلّد نص الصفحة بلغة واحدة، واسمه اللغة: play/listing/ar، أو مجلّد اللغات كلها: play/listing')
     ap.add_argument('--status', action='store_true')
     ap.add_argument('--package', default=pu.PACKAGE)
@@ -193,18 +200,15 @@ def main():
         images['icon'] = checked('icon', [a.icon])
     if a.feature:
         images['featureGraphic'] = checked('featureGraphic', [a.feature])
-    # لقطات كل لغة لها مجلّدها تُفحص هنا أيضاً، قبل أن يُفتح التحرير
     mine = {}
-    if a.phone:
-        images['phoneScreenshots'] = phone_shots(a.phone)
-        here = Path(a.phone)
-        for sub in sorted(here.parent.iterdir()):
-            if sub != here and (sub / here.name).is_dir():
-                mine[sub.name] = phone_shots(sub / here.name)
+    for kind, folder in (('phoneScreenshots', a.phone), ('wearScreenshots', a.wear)):
+        if folder:
+            images[kind] = shots(kind, folder)
+            mine[kind] = own_shots(kind, folder)
     video = watch_url(a.video) if a.video else None
     text = texts(a.text) if a.text else {}
     if not (video or images or text or a.status):
-        ap.error('لا شيء ليُفعل: --video أو --icon أو --feature أو --phone أو --text أو --status')
+        ap.error('لا شيء ليُفعل: --video أو --icon أو --feature أو --phone أو --wear أو --text أو --status')
 
     raw = os.environ.get('PLAY_SERVICE_ACCOUNT')
     if not raw:
@@ -239,7 +243,7 @@ def main():
                 pu.call('PUT', f'{base}/edits/{edit}/listings/{lang}', tok, dict(words, language=lang))
             print(f'  {lang}: صفحة جديدة، {words["title"]}')
             listings.append(dict(words, language=lang, new=True))
-        for lang in sorted(set(mine) - {i['language'] for i in listings}):
+        for lang in sorted({l for kept in mine.values() for l in kept} - {i['language'] for i in listings}):
             print(f'  {lang}: لقطاته في المستودع ولا صفحة له، فتنتظر أن يُكتب نصه')
         for item in listings:
             lang = item['language']
@@ -254,9 +258,10 @@ def main():
                     pu.call('PATCH', f'{base}/edits/{edit}/listings/{lang}', tok, {'video': video})
                 print(f'  {lang}: الفيلم كان {was}، وصار {video}')
             for kind, paths in images.items():
-                # كل لغة بلقطاتها إن كان لها مجلّد، والعربية وما لا مجلّد له بما أُعطي
-                if kind == 'phoneScreenshots' and lang in mine:
-                    paths = mine[lang]
+                # كل لغة بلقطاتها إن كان لها مجلّد، والعربية وما لا مجلّد له بما أُعطي،
+                # وفي الساعة بما للإنجليزية
+                kept = mine.get(kind, {})
+                paths = kept.get(lang) or (kept.get('en-US') if kind == 'wearScreenshots' and lang != 'ar' else None) or paths
                 if a.dry_run:
                     print(f'  {lang}: {kind} يُستبدل بـ{len(paths)} من {Path(paths[0]).parent}: {", ".join(Path(p).name for p in paths)}')
                     continue

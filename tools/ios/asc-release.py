@@ -788,6 +788,43 @@ def place_ipad_shots(loc_id, sets, files):
             upload(set_id, os.path.basename(path), f.read())
 
 
+# ------------------------------------------------------- the watch's screenshots
+
+# Asked for once the app has one for the watch, in any one size of it, which is
+# then shown for all. The largest watch has the most to show.
+WATCH = 'APP_WATCH_ULTRA'
+WATCH_SIZES = {(422, 514), (410, 502)}
+
+
+def watch_shots(folder):
+    files = sorted(os.path.join(folder, n) for n in os.listdir(folder) if n.endswith('.png'))
+    for path in files:
+        if png_size(path) not in WATCH_SIZES:
+            raise SystemExit('%s is %s, not a size the largest watch takes' % (path, png_size(path)))
+    if not files:
+        raise SystemExit('no watch screenshots in %s' % folder)
+    return files[:10]
+
+
+def place_watch_shots(loc_id, sets, files):
+    """The set replaced whole, unless it holds these very pictures already."""
+    sums = []
+    for path in files:
+        with open(path, 'rb') as f:
+            sums.append(hashlib.md5(f.read()).hexdigest())
+    if WATCH in sets:
+        if [s['attributes'].get('sourceFileChecksum') for s in sets[WATCH][1]] == sums:
+            log('the watch screenshots are there already (%d)' % len(sums))
+            return
+        log('replacing the watch screenshots (%d were there)' % len(sets[WATCH][1]))
+        api('DELETE', '/v1/appScreenshotSets/' + sets[WATCH][0])
+    log('watch from %s: %s' % (os.path.dirname(files[0]), ', '.join(os.path.basename(f) for f in files)))
+    set_id = new_set(loc_id, WATCH)
+    for path in files:
+        with open(path, 'rb') as f:
+            upload(set_id, os.path.basename(path), f.read())
+
+
 def readiness():
     """Why App Store Connect will not take the open version for review: every
     part it asks before a submission, read and nothing changed, with whatever
@@ -996,6 +1033,8 @@ def main():
     p.add_argument('--shots', help='a folder of 6.9 inch screenshots to replace the set with, in the order of their names')
     p.add_argument('--shots-only', action='store_true', help='place --shots in the version being prepared and nothing else')
     p.add_argument('--ipad', help='a folder of 13 inch iPad screenshots to replace that set with: ios/screenshots/ipad-13')
+    p.add_argument('--watch', help='a folder of screenshots of the largest Apple Watch, ios/screenshots/watch; '
+                   'a language with none of its own takes the English')
     p.add_argument('--withdraw', action='store_true',
                    help='with --shots-only: take a version waiting for review back, place the screenshots, send it again')
     p.add_argument('--build')
@@ -1084,6 +1123,8 @@ def main():
     # each language's own pictures, read and measured here with the rest
     mine = own_sets(a.shots, phone_shots) if a.shots else {}
     my_pads = own_sets(a.ipad, ipad_shots)
+    wrists = watch_shots(a.watch) if a.watch else []
+    my_wrists = own_sets(a.watch, watch_shots)
     if a.text:
         # read and measured before anything is sent, so a word too many stops it here
         for locale in sorted(os.listdir(a.text)):
@@ -1133,6 +1174,9 @@ def main():
             place_duo(loc['id'], sets_of(loc['id']), a.duo)
         if pads:
             place_ipad_shots(loc['id'], sets_of(loc['id']), my_pads.get(locale, pads))
+        if wrists:
+            place_watch_shots(loc['id'], sets_of(loc['id']),
+                              my_wrists.get(locale) or (wrists if locale == home else my_wrists.get('en-US', wrists)))
         films = films_for(a.previews, locale, home) if a.previews else None
         if films:
             place_previews(loc['id'], films)

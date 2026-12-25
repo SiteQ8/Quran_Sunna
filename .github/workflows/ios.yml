@@ -575,8 +575,9 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           SEND: ${{ inputs.store }}
+          WATCH: ${{ secrets.IOS_PROFILE_WATCH != '' && secrets.IOS_PROFILE_WATCH_WIDGET != '' && 'yes' || '' }}
         run: |
-          python3 tools/ios/asc-release.py \
+          python3 tools/ios/asc-release.py ${WATCH:+--watch ios/screenshots/watch} \
             --version "${{ needs.build.outputs.version }}" --build "${{ needs.build.outputs.number }}" \
             --duo shots/iphone-duo --notes ios/whatsnew/ar-SA.txt --previews ios/previews \
             --shots ios/screenshots/6.9-inch --ipad ios/screenshots/ipad-13 --text ios/store \

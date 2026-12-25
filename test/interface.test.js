@@ -10672,8 +10672,11 @@ test('ليلة الجمعة is reminded after the maghrib of thursday, once a we
   const eve = win.App.helpers.reminderList().filter(function (r) { return r.t === 'ليلة الجمعة'; });
   assert.strictEqual(eve.length, 1, 'once in the week, got ' + eve.length);
   const when = new Date(eve[0].at);
-  assert.strictEqual(when.getDay(), 4, 'on a thursday');
-  assert.ok(when.getHours() >= 16, 'after maghrib, got ' + when.getHours());
+  /* run in that very night, these tests are given the reminder two minutes on,
+     which past midnight is a friday already */
+  const tonight = Math.abs(eve[0].at - Date.now() - 120000) < 60000;
+  assert.ok(tonight || when.getDay() === 4, 'on a thursday, got day ' + when.getDay());
+  assert.ok(tonight || when.getHours() >= 16, 'after maghrib, got ' + when.getHours());
   assert.ok(eve[0].b.indexOf('الصلاة على النبي') !== -1);
 
   /* the list must reach far enough that a weekly reminder is never missed */
@@ -12096,10 +12099,10 @@ test('every language a store takes has its page there, under the code that store
   assert.strictEqual(STORES.fa.appStore, null, 'the App Store takes no Persian');
   const dirs = (...parts) => fs.readdirSync(path.join(STORE_ROOT, ...parts), { withFileTypes: true })
     .filter((d) => d.isDirectory()).map((d) => d.name).sort();
-  assert.deepStrictEqual(dirs('play', 'listing').filter((d) => d !== 'phone'), Object.values(STORE_CODES.play).sort(),
+  assert.deepStrictEqual(dirs('play', 'listing').filter((d) => d !== 'phone' && d !== 'wear'), Object.values(STORE_CODES.play).sort(),
     'a folder of words for each Play language, and none for a language Play does not take');
   assert.deepStrictEqual(dirs('ios', 'store'), Object.values(STORE_CODES.appStore).sort(), 'and for each App Store language');
-  assert.deepStrictEqual(dirs('ios', 'screenshots').filter((d) => d !== '6.9-inch' && d !== 'ipad-13'),
+  assert.deepStrictEqual(dirs('ios', 'screenshots').filter((d) => d !== '6.9-inch' && d !== 'ipad-13' && d !== 'watch'),
     Object.values(STORE_CODES.appStore).filter((c) => c !== 'ar-SA').sort(), 'pictures beside the Arabic ones for each other App Store language');
 });
 
@@ -12158,9 +12161,21 @@ test('every page shows the scenes of the Arabic one, in its order, at the sizes 
   }
 });
 
+test('the pictures of the watches are in Arabic and in English, at a size their stores take and with nothing to see through', () => {
+  for (const [folder, size] of [['play/listing/wear', [454, 454]], ['play/listing/en-US/wear', [454, 454]],
+    ['ios/screenshots/watch', [422, 514]], ['ios/screenshots/en-US/watch', [422, 514]]]) {
+    const names = pngsIn(path.join(STORE_ROOT, folder));
+    assert.ok(names.length >= 1 && names.length <= 8, folder + ' has from one to eight');
+    for (const n of names) {
+      assert.deepStrictEqual(pngAt(path.join(STORE_ROOT, folder, n)), size, folder + '/' + n);
+      assert.strictEqual(fs.readFileSync(path.join(STORE_ROOT, folder, n))[25], 2, folder + '/' + n + ' has no alpha channel, which both stores refuse');
+    }
+  }
+});
+
 test('the words over the pictures are written for every language, the Arabic as the Arabic pictures carry them', async () => {
   const { STORES, CAPTIONS, target } = await captionsModule();
-  const scenes = ['splash', 'home', 'ramadan', 'sky', 'sections', 'mushaf', 'azkar', 'prayers', 'qibla', 'mushaf-pad'];
+  const scenes = ['splash', 'home', 'ramadan', 'sky', 'sections', 'mushaf', 'lock', 'float', 'azkar', 'prayers', 'qibla', 'mushaf-pad'];
   for (const lang of Object.keys(STORES)) {
     if (!STORES[lang].play && !STORES[lang].appStore) {
       assert.ok(!CAPTIONS[lang], lang + ' has no page, so no words are written for one');
@@ -12217,7 +12232,7 @@ test('the Play page is written in every language, a page made for each new one, 
     "print('CALLS ' + json.dumps(calls, ensure_ascii=False))"
   ].join('\n');
   const out = execFileSync('python3', ['-c', harness, STORE_ROOT, '--icon', 'play/listing/icon-512.png', '--feature', 'play/feature-graphic-1024x500.png',
-    '--phone', 'play/listing/phone', '--text', 'play/listing'], { maxBuffer: 1 << 26 }).toString();
+    '--phone', 'play/listing/phone', '--wear', 'play/listing/wear', '--text', 'play/listing'], { maxBuffer: 1 << 26 }).toString();
   const calls = JSON.parse(out.split('\n').find((l) => l.startsWith('CALLS ')).slice(6));
   const at = (lang) => 'com.eworldq8.sunnati/edits/E1/listings/' + lang;
   for (const code of Object.values(STORE_CODES.play)) {
@@ -12236,6 +12251,10 @@ test('the Play page is written in every language, a page made for each new one, 
     const sent = calls.filter((c) => c[0] === 'POST' && c[1] === 'com.eworldq8.sunnati/edits/E1/listings/' + code + '/phoneScreenshots?uploadType=media').map((c) => c[2]);
     assert.deepStrictEqual(sent, sizes, code + ' shows the pictures of ' + dir.join('/'));
     assert.ok(calls.some((c) => c[0] === 'DELETE' && c[1] === at(code) + '/phoneScreenshots'), 'replacing whatever ' + code + ' had');
+    /* the watch has been pictured in Arabic and in English, and the English is for everyone else */
+    const wrist = code === 'ar' ? ['play', 'listing', 'wear'] : ['play', 'listing', 'en-US', 'wear'];
+    assert.deepStrictEqual(calls.filter((c) => c[0] === 'POST' && c[1].endsWith('/listings/' + code + '/wearScreenshots?uploadType=media')).map((c) => c[2]),
+      pngsIn(path.join(STORE_ROOT, ...wrist)).map((n) => fs.statSync(path.join(STORE_ROOT, ...wrist, n)).size), code + ' shows the watch of ' + wrist.join('/'));
   }
   assert.ok(calls.some((c) => c[0] === 'POST' && c[1] === 'com.eworldq8.sunnati/edits/E1:commit'), 'and the edit is committed once, at the end');
   assert.ok(!calls.some((c) => /listings\/ha(\/|$)/.test(c[1])), 'with no page in Hausa');
@@ -12293,7 +12312,7 @@ test('the App Store page is written in every language with each version sent, ea
     return Object.assign(JSON.parse(out.split('\n').find((l) => l.startsWith('RESULT ')).slice(7)), { log: out });
   };
   const sent = run('--version', '9.9.9', '--build', '1', '--duo', duo, '--notes', 'ios/whatsnew/ar-SA.txt', '--previews', 'ios/previews',
-    '--shots', 'ios/screenshots/6.9-inch', '--ipad', 'ios/screenshots/ipad-13', '--text', 'ios/store', '--no-submit');
+    '--shots', 'ios/screenshots/6.9-inch', '--ipad', 'ios/screenshots/ipad-13', '--watch', 'ios/screenshots/watch', '--text', 'ios/store', '--no-submit');
   fs.rmSync(duo, { recursive: true, force: true });
   const others = Object.values(STORE_CODES.appStore).filter((c) => c !== 'ar-SA').sort();
   /* the name and the subtitle, made for each new language, the Arabic left */
@@ -12325,9 +12344,13 @@ test('the App Store page is written in every language with each version sent, ea
       assert.deepStrictEqual(byKind(code, kind).map((u) => [u[1], u[2]]), pngsIn(dir).map((n) => [n, fs.statSync(path.join(dir, n)).size]),
         code + ' shows ' + path.relative(STORE_ROOT, dir));
     }
+    assert.deepStrictEqual(byKind(code, 'APP_WATCH_ULTRA').map((u) => u[1]), pngsIn(path.join(STORE_ROOT, 'ios', 'screenshots', 'en-US', 'watch')),
+      code + ' shows the watch in English');
     assert.strictEqual(byKind(code, 'IPHONE_67').length, 0, code + ' is not given the Arabic film');
     assert.strictEqual(byKind(code, 'APP_IPHONE_DUO').length, 0, code + ' is not given the Arabic iPhone Duo pictures');
   }
+  assert.deepStrictEqual(byKind('ar-SA', 'APP_WATCH_ULTRA').map((u) => u[2]), pngsIn(path.join(STORE_ROOT, 'ios', 'screenshots', 'watch'))
+    .map((n) => fs.statSync(path.join(STORE_ROOT, 'ios', 'screenshots', 'watch', n)).size), 'and the Arabic page the watch in Arabic');
   assert.strictEqual(byKind('ar-SA', 'APP_IPHONE_67').length + byKind('ar-SA', 'APP_IPAD_PRO_3GEN_129').length, 0, 'the Arabic pictures already there stay');
   assert.ok(sent.log.indexOf('the 6.9 inch screenshots are there already (' + pngsIn(path.join(STORE_ROOT, 'ios', 'screenshots', '6.9-inch')).length + ')') !== -1);
   assert.deepStrictEqual(byKind('ar-SA', 'IPHONE_67').map((u) => u[1]), ['sky-day.mp4'], 'the film goes to the Arabic page');
@@ -12412,6 +12435,13 @@ test('both store pages are written only by hand, every language in one run', () 
   assert.ok(/--text play\/listing\n/.test(play), 'the words of every language, from the folder of them all');
   assert.ok(play.indexOf('--feature play/feature-graphic-1024x500.png --phone play/listing/phone') !== -1, 'each language finds its pictures beside the Arabic');
   assert.ok(/send\|replace\)[\s\S]*?--text ios\/store \\\s*--shots ios\/screenshots\/6\.9-inch \\/.test(asc), 'a version sent carries every language\'s phone pictures');
+  /* the watch's go with a version only once the watch itself does */
+  const build = fs.readFileSync(path.join(STORE_ROOT, '.github', 'workflows', 'ios.yml'), 'utf8');
+  [asc, build].forEach((flow) => {
+    assert.ok(flow.indexOf('${WATCH:+--watch ios/screenshots/watch}') !== -1, 'the pictures of the watch are sent when there is one');
+    assert.ok(/WATCH: \$\{\{ secrets\.IOS_PROFILE_WATCH != '' && secrets\.IOS_PROFILE_WATCH_WIDGET != ''/.test(flow), 'which its two profiles say');
+  });
+  assert.ok(build.indexOf('xcodegen generate ${WATCH:+--spec watch.yml}') !== -1, 'and the same two put the watch into the app');
   const tool = fs.readFileSync(path.join(STORE_ROOT, 'tools', 'android', 'play-listing.py'), 'utf8');
   assert.ok(tool.indexOf("pu.call('PUT', f'{base}/edits/{edit}/listings/{lang}', tok, dict(words, language=lang))") !== -1, 'a page Play does not have yet is made');
 });
