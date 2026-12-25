@@ -187,7 +187,8 @@ jobs:
           xcrun simctl list runtimes | grep -q watchOS || xcodebuild -downloadPlatform watchOS
           cd ios
           xcodebuild -project Sunnati.xcodeproj -scheme Watch -destination 'generic/platform=watchOS Simulator' \
-            -configuration Debug -derivedDataPath "$RUNNER_TEMP/wrist" CODE_SIGNING_ALLOWED=NO build \
+            -configuration Debug -derivedDataPath "$RUNNER_TEMP/wrist" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM= build \
             2>&1 | tee -a "$RUNNER_TEMP/build.log" | grep -E "error:|BUILD" || true
           APP=$(find "$RUNNER_TEMP/wrist/Build/Products" -maxdepth 2 -name 'Watch.app' | head -1)
           mkdir -p "$RUNNER_TEMP/look"
@@ -215,6 +216,10 @@ jobs:
                 sleep 6
                 xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-$page.png" >/dev/null 2>&1
               done
+              # opened with nothing handed to it, it has what it kept
+              xcrun simctl launch --terminate-running-process "$ID" com.eworldq8.sunnati.watchkitapp >/dev/null
+              sleep 6
+              xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-kept.png" >/dev/null 2>&1
             done
             xcrun simctl shutdown "$ID"
           done 3< "$RUNNER_TEMP/watches"

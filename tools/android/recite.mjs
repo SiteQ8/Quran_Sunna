@@ -49,7 +49,19 @@ function press(id) {
   return !!m;
 }
 
-say(await page('SunnatiApp.canHear() && Tasmee.able()'), 'this phone can follow a voice');
+const able = await page('SunnatiApp.canHear() && Tasmee.able()');
+/* The web view of an image is as old as the image, where a phone brings its own
+   up to date from Play. One from before 98 has not what the engine asks for, and
+   then nothing of it may be offered. */
+const view = +(/Chrome\/(\d+)/.exec(await page('navigator.userAgent')) || [])[1];
+if (!able && view < 98) {
+  await page(`App.go('hifz'); 1`);
+  await wait(1500);
+  say(await page(`!document.querySelector('[data-act="tasmee-open"]')`), 'a web view as old as ' + view + ' cannot follow a voice, and nothing of it is offered');
+  picture('1-not-offered');
+  over();
+}
+say(able, 'this phone can follow a voice');
 console.log('      ' + memory() + ' MB before it');
 await page(`Store.set('tasmeeWait', 4); App.actions['tasmee-open']('78:6'); var to = document.getElementById('tasmee-to'); to.value = '11'; to.dispatchEvent(new Event('change')); 1`);
 await wait(1500);

@@ -295,14 +295,14 @@ final class LookTests: XCTestCase {
     sleep(4)
     keep("recite-4-the-phone-asks")
     answer(["Allow", "السماح", "OK", "حسنًا"])
-    let steps: [(XCUIElement, String)] = [
-      (page.staticTexts["سورة النبأ، آية 6"].firstMatch, "recite-5-follows"),
-      (page.staticTexts["تركت الآية 10"].firstMatch, "recite-6-a-verse-left-out"),
-      (page.buttons["أعد التسميع"].firstMatch, "recite-7-how-it-went")
-    ]
-    for (what, name) in steps {
-      print("LOOK", name, what.waitForExistence(timeout: 120))
-      keep(name)
+    /* pictures by the clock while it follows, since the bar changes with every
+       verse, and then how it went */
+    for n in 1...7 {
+      sleep(6)
+      keep("recite-5-follows-\(n)")
     }
+    print("LOOK how it went", page.buttons["أعد التسميع"].firstMatch.waitForExistence(timeout: 120))
+    keep("recite-6-how-it-went")
+    print("LOOK the verse left out", page.staticTexts["تركت الآية 10"].firstMatch.exists)
   }
 }
