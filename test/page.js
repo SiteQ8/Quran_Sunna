@@ -45,7 +45,9 @@ afterEach(function () {
 /* options: storage and session (stores that outlive the window), now (a fixed
    date), bridge (the app's own calls), hash (the address the page opens on),
    tongue (a language other than Arabic, with its table read as the page does),
-   fetch, and withMushaf: false for a page whose text has not arrived */
+   fetch, before (called with the window before any script runs, to give it what
+   a phone has and jsdom has not), and withMushaf: false for a page whose text
+   has not arrived */
 function boot(options) {
   const opts = options || {};
   /* a page that opens itself again cannot do it here, and jsdom says so at
@@ -89,6 +91,7 @@ function boot(options) {
   win.navigator.vibrate = function () { return true; };
   win.scrollTo = function () {};
   if (opts.bridge) win.SunnatiApp = opts.bridge;
+  if (opts.before) opts.before(win);
   SCRIPTS.forEach(function (rel) {
     vm.runInContext(fs.readFileSync(path.join(DOCS, rel), 'utf8'), dom.getInternalVMContext(), { filename: rel });
     if (rel === 'js/i18n.js' && opts.tongue && opts.tongue !== 'ar') {
