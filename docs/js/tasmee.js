@@ -131,7 +131,7 @@
   /* ---------------- following ---------------- */
 
   var moved = 0;        // when a word last opened that was not open before
-  var behind = 0;       // how much sound waits to be heard
+  var given = 0, done = 0;   // milliseconds of sound handed over, and how much of it was heard
   var begun = -1;       // where the run being followed began
   var skips = {};       // what the engine says was passed over, by its own number
   var told = {};        // the verses already named as left out
@@ -328,6 +328,7 @@
     if (loud > room + 12) voice = Date.now();
     /* from a whisper to a voice raised, on a scale the ear would draw */
     level((loud + 55) / 40);
+    given += sound.length / rate * 1000;
     worker.postMessage({ do: 'sound', sound: sound, rate: rate }, [sound.buffer]);
   }
 
@@ -367,7 +368,7 @@
       reached(from === undefined ? (m.from && far === -1 ? 0 : there) : from, there);
     }
     if (m.say === 'doubt') doubted(m);
-    if (m.say === 'heard') behind = m.behind;
+    if (m.say === 'heard') done = m.done;
     if (m.say === 'ended') show();
     if (m.say === 'failed') { quit(); render(); toast('توقف التسميع، ابدأه من جديد'); }
   }
@@ -381,8 +382,14 @@
     /* he may say the isti'adha and the basmala before the first word */
     if (far === -1 && Date.now() - voice < 2500) moved = Date.now();
     var wait = +Store.get('tasmeeWait') * 1000;
+    /* a slow phone is still at what was said a while ago */
+    var behind = Math.max(0, given - done);
     var still = Date.now() - moved - behind;
-    if (wait && still > wait) showNext();
+    /* A word drawn out in a slow recitation may take longer than that by itself,
+       so the next is shown once the voice has stopped. A room that is never
+       quiet would keep it for ever, and there it comes later. */
+    var quiet = Date.now() - voice > 1200;
+    if (wait && still > (quiet ? wait : wait * 2.5)) showNext();
     if (behind > 4000) notice('هاتفك يتأخر عن قراءتك، اقرأ على مهل');
     say();
   }
@@ -404,7 +411,7 @@
     wake().then(function () { return ears; }).then(function (made) {
       if (mode !== 'load') { shut(made); return; }
       mic = made; mode = 'on'; turn++;
-      behind = 0; lost = false; begun = -1; said = null; skips = {}; told = {};
+      given = done = 0; lost = false; begun = -1; said = null; skips = {}; told = {};
       moved = Date.now(); room = 0; voice = 0;
       draw();
       worker.postMessage({ do: 'start', turn: turn, surah: at.s, from: at.f, to: at.t });

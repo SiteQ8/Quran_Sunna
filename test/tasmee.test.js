@@ -178,6 +178,28 @@ test('a reader who stops is shown the next word, and not while he says the basma
   later(60); assert.strictEqual(p.open().length, 4, 'and never, for one who chose that');
 });
 
+test('a word drawn out is not a reader who stopped, nor is a phone that is slow to hear', async () => {
+  const now = new Date(2026, 11, 25, 9);
+  const p = ears({ now });
+  await p.begin('112');
+  const later = (s) => { now.setTime(now.getTime() + s * 1000); p.win.__setNow(now); p.win.Tasmee.trial.tick(); };
+  const sound = (loud, of) => p.heard.node.port.onmessage({ data: new Float32Array(of || 4800).fill(loud) });
+  const heard = (done) => p.win.Tasmee.trial.hears({ say: 'heard', turn: p.st().turn, done });
+  sound(0.0005); heard(100);
+  p.at([1, 1], [1, 2]);
+  for (let s = 1; s <= 10; s++) { later(1); sound(0.1); heard(100 + s * 100); }
+  assert.strictEqual(p.open().length, 2, 'ten seconds, and the voice never stopped');
+  for (let s = 0; s < 6; s++) { later(1); sound(0.1); heard(1200 + s * 100); }
+  assert.strictEqual(p.open().length, 3, 'in a room that is never quiet it comes later, and comes');
+  /* seven seconds of sound that the phone has not reached yet */
+  p.at([1, 1], [1, 3]);
+  sound(0.0005, 48000 * 7);
+  later(7); assert.strictEqual(p.open().length, 3, 'he may have said the next word in them');
+  assert.match(p.doc.getElementById('voice-title').textContent, /هاتفك يتأخر/);
+  heard(8800);
+  later(1); assert.strictEqual(p.open().length, 4, 'and once they are heard, he had not');
+});
+
 test('a verse left out stays covered and is named, until it is said', async () => {
   const p = await ears().begin('36:9');
   /* as the engine said it of a verse cut out of a recording: a word of the next

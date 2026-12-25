@@ -106,7 +106,7 @@ function load() {
 /* ---------- a sitting ---------- */
 
 var sitting = null, turn = 0;
-var waiting = 0;        // milliseconds of sound handed over and not yet heard
+var done = 0;           // milliseconds of sound heard in this sitting
 
 function hear(event) {
   if (event.type === 'position') {
@@ -130,17 +130,16 @@ self.onmessage = function (e) {
   if (m.do === 'load') load().then(function () { say('ready'); }, failed('load'));
   if (m.do === 'start') {
     if (sitting) sitting.dispose();
-    turn = m.turn; waiting = 0;
+    turn = m.turn; done = 0;
     sitting = engine.startMemorization({ surah: m.surah, fromAyah: m.from, toAyah: m.to });
     sitting.subscribe(hear);
   }
   if (m.do === 'sound' && sitting) {
     var ms = m.sound.length / m.rate * 1000, mine = sitting;
-    waiting += ms;
     mine.pushAudio(m.sound, m.rate).then(function () {
       if (mine !== sitting) return;
-      waiting -= ms;
-      say('heard', { turn: turn, behind: Math.round(waiting) });
+      done += ms;
+      say('heard', { turn: turn, done: done });
     }, function (err) { if (mine === sitting) failed('hear')(err); });
   }
   if (m.do === 'end' && sitting) {
