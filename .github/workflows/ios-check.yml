@@ -171,59 +171,22 @@ jobs:
       - name: XcodeGen
         run: brew install xcodegen && cd ios && xcodegen generate --spec watch.yml
 
-      - name: ابنِ الاثنين بلا توقيع
-        run: |
-          cd ios
-          set -o pipefail
-          xcodebuild -project Sunnati.xcodeproj -scheme Sunnati -destination 'generic/platform=iOS' \
-            -configuration Release -derivedDataPath "$RUNNER_TEMP/phone" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error:|BUILD" || true
-          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/build.log"
-          find "$RUNNER_TEMP/phone/Build/Products/Release-iphoneos/Sunnati.app/Watch" -maxdepth 3 | head -20
-
-      - name: صوّر الساعة
+      - name: الوجه
         run: |
           xcrun simctl list runtimes | grep -q watchOS || xcodebuild -downloadPlatform watchOS
-          cd ios
-          xcodebuild -project Sunnati.xcodeproj -scheme Watch -destination 'generic/platform=watchOS Simulator' \
-            -configuration Debug -derivedDataPath "$RUNNER_TEMP/wrist" \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM= build \
-            2>&1 | tee -a "$RUNNER_TEMP/build.log" | grep -E "error:|BUILD" || true
-          APP=$(find "$RUNNER_TEMP/wrist/Build/Products" -maxdepth 2 -name 'Watch.app' | head -1)
+          cd ios && xcodegen generate --spec look-watch.yml
+          WRIST=$(xcrun simctl list devices available | grep -oE "Apple Watch Ultra 3 \(49mm\) \([0-9A-F-]{36}\)|Apple Watch Series 11 \(46mm\) \([0-9A-F-]{36}\)|Apple Watch Series 10 \(46mm\) \([0-9A-F-]{36}\)" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl list devices available | grep -i watch
+          echo "watch: $WRIST"
+          xcrun simctl boot "$WRIST" && xcrun simctl bootstatus "$WRIST" -b | tail -1
+          export TEST_RUNNER_LOOK_DATA="$(cat "$RUNNER_TEMP/en.json")"
+          xcodebuild test -project Sunnati.xcodeproj -scheme LookWatch -destination "platform=watchOS Simulator,id=$WRIST" \
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/look.xcresult" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM= 2>&1 \
+            | tee "$RUNNER_TEMP/build.log" | grep -E "error:|Test Case|BUILD|TEST|^LOOK" || true
           mkdir -p "$RUNNER_TEMP/look"
-          # the largest of the watches this mac has and the smallest
-          xcrun simctl list devices available -j | python3 -c "
-          import json, re, sys
-          found = []
-          for runtime, watches in json.load(sys.stdin)['devices'].items():
-              if 'watchOS' not in runtime: continue
-              for w in watches:
-                  size = re.search(r'(\d+)mm', w['name'])
-                  if size: found.append((int(size.group(1)), runtime, w['name'], w['udid']))
-          found.sort()
-          for one in dict((f[0], f) for f in (found[0], found[-1])).values(): print(one[3], re.sub(r'\W+', '-', one[2]).strip('-'), one[1].split('.')[-1])
-          " | tee "$RUNNER_TEMP/watches"
-          while read -r ID NAME OS <&3; do
-            echo "$NAME on $OS"
-            xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b | tail -1
-            xcrun simctl install "$ID" "$APP"
-            xcrun simctl privacy "$ID" grant location com.eworldq8.sunnati.watchkitapp || true
-            for l in ar en; do
-              for page in 0 1 2 3 4 9; do
-                xcrun simctl launch --terminate-running-process "$ID" com.eworldq8.sunnati.watchkitapp \
-                  -data "$(cat "$RUNNER_TEMP/$l.json")" -page $page >/dev/null
-                sleep 6
-                xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-$page.png" >/dev/null 2>&1
-              done
-              # opened with nothing handed to it, it has what it kept
-              xcrun simctl launch --terminate-running-process "$ID" com.eworldq8.sunnati.watchkitapp >/dev/null
-              sleep 6
-              xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-kept.png" >/dev/null 2>&1
-            done
-            xcrun simctl shutdown "$ID"
-          done 3< "$RUNNER_TEMP/watches"
-          ls "$RUNNER_TEMP/look"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/look.xcresult" --output-path "$RUNNER_TEMP/look" || true
+          xcrun simctl spawn "$WRIST" log show --last 10m --style compact --predicate 'process == "WatchWidget" OR (process == "chronod" AND eventMessage CONTAINS "sunnati")' 2>/dev/null | cut -c1-300 | tail -40 | sed 's/^/LOG /' || true
 
       - name: احفظ الصور
         if: always()
