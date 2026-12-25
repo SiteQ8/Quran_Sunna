@@ -164,6 +164,7 @@
   function floating(on) {
     if (on && !open) holds = kind() || 'sound';
     open = !!on;
+    document.documentElement.classList.toggle('is-floating', open);
     window.clearInterval(clock);
     window.clearTimeout(hint);
     if (open) {
@@ -271,17 +272,9 @@
       : n.kind !== 'station' && of && isFinite(of) ? n.clip.currentTime / of : 0);
   }
 
-  /* A web view can hold the right page and show none of it: on android 16 the
-     window came up empty and stayed so until something in it changed, which in a
-     tasbih was the next bead. So something always changes, by less than an eye
-     can tell. */
-  var beat = false;
-
   function draw() {
     if (!open || !$('float')) return;
     if (holds === 'count') drawCount(); else drawSound();
-    beat = !beat;
-    $('float').style.opacity = beat ? '.999' : '1';
   }
 
   function settings() {

@@ -405,23 +405,14 @@ public class MainActivity extends Activity {
         super.onPictureInPictureModeChanged(in, c);
         small = in && pageWidth > 0;
         fitPage();
+        /* a web view is given what it draws with by how much of it is in sight,
+           and here a whole page is shown in a window a tenth of its size: what
+           it was short of was left out, a line of the verse or all of it */
+        if (web != null) web.getSettings().setOffscreenPreRaster(small);
         /* a tasbih sounds nothing, so the page was put to rest on the way out,
            and the window shows it still */
         if (in && web != null) web.onResume();
         tellPage("App.helpers.floating(" + in + ")");
-        if (small) drawAgain();
-    }
-
-    /* The web view goes through several sizes on its way into the window, and on
-       android 16 it could miss the last of them and draw nothing there until the
-       page changed. It is asked again as the window comes to rest. */
-    private void drawAgain() {
-        for (int wait : new int[] { 100, 400, 1000, 2000 }) {
-            root.postDelayed(new Runnable() {
-                @Override
-                public void run() { if (small && web != null) web.invalidate(); }
-            }, wait);
-        }
     }
 
     /* The page keeps the size it has on the full screen and is drawn smaller,

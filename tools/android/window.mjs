@@ -32,6 +32,19 @@ function look() {
 const inside = () => page(`new Promise(function (ok) { var n = 0, on = true; (function f() { n++; if (on) requestAnimationFrame(f); })(); setTimeout(function () { on = false; var b = document.getElementById('float');
   ok(document.visibilityState + ', ' + (b ? 'window drawn' : 'no window') + ', ' + n + ' frames, ' + innerWidth + 'x' + innerHeight + ', scrolled ' + Math.round(scrollY)); }, 330); })`).catch((e) => 'no answer: ' + e.message.slice(0, 80));
 
+/* what the phone itself wrote down since the last opening: how often the web
+   view was short of something to draw with, and whether the app stood still */
+function wrote() {
+  const short = +sh("logcat -d | grep -c 'tile memory limits' || true");
+  const still = sh('logcat -d -b events | grep am_anr || true');
+  if (still) {
+    try { adb('root'); } catch (e) { /* a phone that is not opened up keeps it to itself */ }
+    console.log(sh("sleep 3; for f in $(ls -t /data/anr/anr_* 2>/dev/null | head -1); do grep -A45 '\"main\" prio' $f; done || true").split('\n').map((l) => '         ' + l).join('\n'));
+  }
+  return { short, still };
+}
+const forget = () => { sh('logcat -b main,system -c'); sh('logcat -b events -c'); };
+
 let turn = 0;
 async function watch(name) {
   turn++;
@@ -43,33 +56,31 @@ async function watch(name) {
     if (last && last.green > 40 && !shown) shown = Date.now() - from;
   }
   picture(String(turn).padStart(2, '0') + '-' + name.replace(/ /g, '-'));
-  say(pinned() && last && last.green > 40 && last.rest > 5, turn + ' ' + name + ': the window shows what it holds', shown ? 'first seen by ' + (shown / 1000).toFixed(1) + 's' : 'never seen');
-  console.log(sh("logcat -d -b events -t 400 | grep -E 'wm_(on_|enter_pip|pause|stop|resume|set_resumed|relaunch)|am_(on_|pause|stop)|sysui_multi' | grep -E 'sunnati|MainActivity|pip' | tail -14 | cut -c7-150 || true").split('\n').map((l) => '         ' + l).join('\n'));
-  sh('logcat -b events -c');
+  const log = wrote();
+  say(pinned() && last && last.green > 40 && last.rest > 5, turn + ' ' + name + ': the window shows what it holds', (shown ? 'first seen by ' + (shown / 1000).toFixed(1) + 's' : 'never seen') + ', short of room to draw ' + log.short + ' times');
+  if (log.still) say(false, turn + ' ' + name + ': the app stood still', log.still.slice(0, 160));
 }
 
-await paint();
-sh('logcat -b events -c');
-for (let round = 0; round < 2; round++) {
+for (let round = 0; round < 3; round++) {
+  await paint();
   await page('App.go("tasbih"); App.state.tasbih.index = 0; App.state.tasbih.count = 0; for (let i = 0; i < 5; i++) App.helpers.countTasbih(); 1');
-  await wait(900); home(); await watch('a tasbih by home');
+  await wait(900); forget(); home(); await watch('a tasbih by home');
   back(); await wait(3000);
 
   await page('App.state.surah = 18; App.go("reader"); App.helpers.reciteFrom(18, 10); 1');
   await until('App.state.audio && !App.state.audio.paused && App.state.audio.currentTime > 0.5', 30);
-  await wait(900); home(); await watch('a verse by home');
+  await wait(900); forget(); home(); await watch('a verse by home');
   back(); await wait(3000);
 
-  await page('App.go("home"); 1'); await wait(700);
+  await page('App.go("home"); 1'); await wait(700); forget();
   for (let i = 0; i < 8 && !pinned() && /mResumedActivity.*sunnati|topResumedActivity=.*sunnati/.test(sh('dumpsys activity activities')); i++) { key(4); await wait(700); }
   await watch('a verse by back');
   back(); await wait(3000);
 
   await page('App.helpers.stopRecite(); App.helpers.playWholeSurah(36); 1');
   await until('App.state.audio && App.state.audio.duration > 60 && App.state.audio.currentTime > 0.3', 40);
-  await wait(600); home(); await watch('a surah by home');
+  await wait(600); forget(); home(); await watch('a surah by home');
   back(); await wait(3000);
   await page('App.helpers.stopRecite(); 1'); await wait(600);
 }
-console.log(sh("logcat -d -t 3000 | grep -iE 'chromium|cr_|sunnati|OpenGLRenderer|HWUI' | grep -viE 'EGL_emulation|console' | tail -40 | cut -c1-220 || true"));
 over();
