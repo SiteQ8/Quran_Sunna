@@ -286,9 +286,16 @@
      some of the letters with the noise. */
   var PLAIN = { audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
 
-  function openMic() {
-    var Context = window.AudioContext || window.webkitAudioContext;
-    var made = { ctx: new Context() };      // in the tap itself, as the iPhone asks
+  /* what the sound comes through is opened in the tap itself, as the iPhone
+     asks, before anything that has to be waited for */
+  function newSound() {
+    var Context = window.AudioContext || window.webkitAudioContext, ctx = new Context();
+    if (ctx.resume) ctx.resume().catch(function () { /* asked again once there is a voice */ });
+    return ctx;
+  }
+
+  function openMic(ctx) {
+    var made = { ctx: ctx };
     return window.navigator.mediaDevices.getUserMedia(PLAIN).then(function (stream) {
       made.stream = stream;
       stream.getTracks().forEach(function (t) { t.onended = function () { if (mic === made) rest(); }; });
@@ -381,14 +388,15 @@
     if (mode === 'load' || mode === 'on') return;
     H.stopRecite && H.stopRecite();
     K.stopAudio();
-    kept().then(function (have) { if (have) begin(); else askForFiles(); });
+    var ctx = newSound();
+    kept().then(function (have) { if (have) { begin(ctx); return; } shut({ ctx: ctx }); askForFiles(); });
   }
 
-  function begin() {
+  function begin(ctx) {
     mode = 'load';
     $('tasmee-end').innerHTML = '';
     render();
-    var ears = openMic();
+    var ears = openMic(ctx);
     ears.catch(function () { /* told below */ });
     wake().then(function () { return ears; }).then(function (made) {
       if (mode !== 'load') { shut(made); return; }
@@ -421,7 +429,7 @@
 
   function goOn() {
     if (mode !== 'rest') return;
-    openMic().then(function (made) {
+    openMic(newSound()).then(function (made) {
       if (mode !== 'rest') { shut(made); return; }
       mic = made; mode = 'on'; moved = Date.now();
       H.keepAwake();

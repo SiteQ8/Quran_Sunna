@@ -16,7 +16,7 @@ const beat = (ms) => new Promise((r) => setTimeout(r, ms || 20));
 /* a phone with a microphone, whose engine says only what the test says for it */
 function ears(options) {
   const o = Object.assign({ files: true, allow: true }, options);
-  const heard = { asked: [], shut: 0, workers: [], gone: 0 };
+  const heard = { asked: [], shut: 0, workers: [], gone: 0, opened: 0, closed: 0 };
   let kept = o.files ? 4 : 0;
   o.before = function (win) {
     win.navigator.mediaDevices = {
@@ -27,7 +27,8 @@ function ears(options) {
       }
     };
     win.AudioContext = function () {
-      return { sampleRate: 48000, audioWorklet: { addModule: () => Promise.resolve() }, resume: () => Promise.resolve(), close() {},
+      heard.opened++;
+      return { sampleRate: 48000, audioWorklet: { addModule: () => Promise.resolve() }, resume: () => Promise.resolve(), close() { heard.closed++; },
         createMediaStreamSource: () => ({ connect() {} }) };
     };
     win.AudioWorkletNode = function () { heard.node = this; this.port = {}; };
@@ -305,8 +306,10 @@ test('its files are asked for before the first time, and can be let go of', asyn
   const p = ears({ files: false });
   p.win.App.actions['tasmee-open']('112');
   click(p.win, p.doc.getElementById('tasmee-start'));
+  assert.strictEqual(p.heard.opened, 1, 'the sound is opened in the tap itself, or the iPhone keeps it shut');
   await until(() => p.doc.getElementById('tasmee-fetch'));
   assert.strictEqual(p.heard.asked.length, 0, 'the microphone is not asked for yet');
+  assert.strictEqual(p.heard.closed, 1, 'and nothing is left open');
   assert.match(p.doc.getElementById('sheet').textContent, /فلا يحفظ صوتك ولا يرسله إلى أحد/);
   click(p.win, p.doc.getElementById('tasmee-fetch'));
   await until(() => !p.doc.getElementById('sheet').classList.contains('is-open'));
