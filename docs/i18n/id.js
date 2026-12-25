@@ -2434,7 +2434,7 @@ window.I18n && window.I18n.add({
  "سنن يومك من الاستيقاظ إلى النوم، فسجّل ما أدّيته منها ليُحسب في وردك.": "Sunah-sunah harian Anda dari bangun tidur hingga tidur. Catat yang sudah Anda kerjakan agar dihitung dalam wirid Anda.",
  "القبلة والمساجد القريبة والأذكار وصفة العمرة والتذكيرات والإعدادات، وفي الإعدادات تجد هذه الجولة متى أردتها.": "Kiblat, masjid terdekat, zikir, tata cara umrah, pengingat, dan pengaturan. Tur ini bisa Anda temukan di Pengaturan kapan pun Anda mau.",
  "الجديد في سُنّتي": "Yang baru di Sunnati",
- "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Kini di Sunnati ada warna tajwid dan makna kata dalam mushaf, khatam bersama keluarga, hari uzur, dan pengingat yang Anda tulis sendiri. Ini tur singkatnya.",
+ "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Kini di Sunnati ada warna tajwid dalam mushaf, khatam bersama keluarga, hari uzur, dan pengingat yang Anda tulis sendiri. Ini tur singkatnya.",
  "اعرضه": "Tunjukkan",
  "تلون مواضع المد والغنة والقلقلة في المصحف، ودليلها تحت الصفحة، فشغلها من هنا.": "Mewarnai mad, gunnah, dan qalqalah dalam mushaf, dengan keterangan di bawah halaman. Nyalakan di sini.",
  "ختمة مع الأهل": "Khatam bersama keluarga",

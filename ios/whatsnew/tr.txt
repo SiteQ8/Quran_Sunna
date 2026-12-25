@@ -2,6 +2,6 @@ Tilavet sürerken ya da tesbihin ortasındayken uygulamadan çıktığınızda a
 
 Sabah namazı alarmı, telefon sessizde veya Uyku modunda olsa bile çalar (iOS 26 ve sonrası).
 
-Mushaf'ta tecvid renkleri ve az bilinen kelimelerin Arapça anlamları var; bir bağlantıyla göndereceğiniz tek planla ailenizle birlikte hatmedebilirsiniz.
+Mushaf'ta tecvid renkleri var; bir bağlantıyla göndereceğiniz tek planla ailenizle birlikte hatmedebilirsiniz.
 
 Namazlarım'da kadınlar için özür günleri var; kendi hatırlatmalarınızı yazıp bir namaza bağlayabilir, tesbihe kendi zikirlerinizi ekleyebilirsiniz ve Nevevî'nin Kırk Hadis'i artık tam.

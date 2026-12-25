@@ -15,6 +15,9 @@ on:
       only:
         description: 'بعض اختبارات ios/Look، مثل test1Allow test2Count'
         default: ''
+      tongues:
+        description: 'صور شاشة القفل لصفحة المتجر بهذه اللغات، مثل ar en tr'
+        default: ''
       watch:
         description: 'ابنِ تطبيق الساعة وصوّر شاشاته'
         type: boolean
@@ -46,7 +49,7 @@ jobs:
     needs: pick
     if: ${{ !inputs.watch }}
     runs-on: ${{ needs.pick.outputs.runner }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.tongues != '' && 90 || 30 }}
     steps:
       - uses: actions/checkout@v7
 
@@ -77,6 +80,7 @@ jobs:
         if: inputs.look
         env:
           ONLY: ${{ inputs.only }}
+          TONGUES: ${{ inputs.tongues }}
         run: |
           cd ios && xcodegen generate --spec look.yml
           for want in "iPhone 18 Pro" "iPhone 17 Pro" "iPhone 16 Pro"; do
@@ -97,6 +101,22 @@ jobs:
           done
           mkdir -p "$RUNNER_TEMP/look"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/look.xcresult" --output-path "$RUNNER_TEMP/look" || true
+          # the lock screen for the store's page: the phone is set to each language
+          # and started again in it, the leave given above still standing
+          for t in $TONGUES; do
+            place=$(python3 -c "import sys; print(dict(ar='ar_KW',en='en_US',id='id_ID',ms='ms_MY',fr='fr_FR',tr='tr_TR',ru='ru_RU',bn='bn_BD',ur='ur_PK',fa='fa_IR')[sys.argv[1]])" "$t")
+            xcrun simctl spawn "$PHONE" defaults write "Apple Global Domain" AppleLanguages -array "$t"
+            xcrun simctl spawn "$PHONE" defaults write "Apple Global Domain" AppleLocale -string "$place"
+            xcrun simctl shutdown "$PHONE" || true
+            xcrun simctl boot "$PHONE" || true
+            xcrun simctl bootstatus "$PHONE" >/dev/null || true
+            TEST_RUNNER_LOOK_LANG="$t" xcodebuild test-without-building -project Sunnati.xcodeproj -scheme Look \
+              -destination "platform=iOS Simulator,name=$PHONE" -parallel-testing-enabled NO \
+              -only-testing:Look/LookTests/test8Store -resultBundlePath "$RUNNER_TEMP/store-$t.xcresult" 2>&1 \
+              | grep -E "error:|Test Case|^LOOK" || true
+            mkdir -p "$RUNNER_TEMP/look/store-$t"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/store-$t.xcresult" --output-path "$RUNNER_TEMP/look/store-$t" || true
+          done
           ls "$RUNNER_TEMP/look" | head -40
           # what the app itself wrote down of anything the phone refused it
           xcrun simctl spawn "$PHONE" log show --last 45m --style compact \

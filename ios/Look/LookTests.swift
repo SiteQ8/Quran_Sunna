@@ -230,6 +230,18 @@ final class LookTests: XCTestCase {
     keep("closed-5-tasbih")
   }
 
+  /* The lock screen for the store's page, in the language the run is given and
+     with the phone itself set to it (tools/store/lock). */
+  func test8Store() {
+    let tongue = ProcessInfo.processInfo.environment["LOOK_LANG"] ?? "ar"
+    open("localStorage.setItem('sunnati.lang','" + tongue + "')", wait: 2)
+    open("App.state.surah=67;App.go('reader');App.helpers.reciteFrom(67, 1)")
+    XCUIDevice.shared.press(.home)
+    sleep(3)
+    toLock()
+    keep("store-lock-" + tongue)
+  }
+
   func test6English() {
     open("localStorage.setItem('sunnati.lang','en')")
     open("App.state.surah=18;App.go('reader');App.helpers.reciteFrom(18, 10)")

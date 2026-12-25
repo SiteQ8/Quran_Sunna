@@ -2434,7 +2434,7 @@ window.I18n && window.I18n.add({
  "سنن يومك من الاستيقاظ إلى النوم، فسجّل ما أدّيته منها ليُحسب في وردك.": "Sunnonin yininku daga tashi daga barci zuwa kwanciya. Ku rubuta waɗanda kuka yi don a ƙirga su a wirdinku.",
  "القبلة والمساجد القريبة والأذكار وصفة العمرة والتذكيرات والإعدادات، وفي الإعدادات تجد هذه الجولة متى أردتها.": "Alƙibla, masallatan kusa, azkar, yadda ake Umra, tunatarwa da saituna. A cikin Saituna za ku sami wannan rangadi duk lokacin da kuke so.",
  "الجديد في سُنّتي": "Sabon abu a Sunnati",
- "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Yanzu a Sunnati akwai launukan tajwidi da ma'anar kalmomi a cikin Alkur'ani, da sauke Alkur'ani tare da iyali, da kwanakin uzuri, da tunatarwar da kuka rubuta da kanku. Ga ɗan gajeren yawo a cikinsu.",
+ "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Yanzu a Sunnati akwai launukan tajwidi a cikin Alkur'ani, da sauke Alkur'ani tare da iyali, da kwanakin uzuri, da tunatarwar da kuka rubuta da kanku. Ga ɗan gajeren yawo a cikinsu.",
  "اعرضه": "Nuna min",
  "تلون مواضع المد والغنة والقلقلة في المصحف، ودليلها تحت الصفحة، فشغلها من هنا.": "Yana sa launi a madda, da gunna, da ƙalƙala a cikin Alkur'ani, bayaninsu yana ƙasan shafi. A kunna su daga nan.",
  "ختمة مع الأهل": "Sauka tare da iyali",

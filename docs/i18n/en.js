@@ -2434,7 +2434,7 @@ window.I18n && window.I18n.add({
  "سنن يومك من الاستيقاظ إلى النوم، فسجّل ما أدّيته منها ليُحسب في وردك.": "Your day's Sunnahs from waking up to going to sleep. Record the ones you've done so they count toward your wird.",
  "القبلة والمساجد القريبة والأذكار وصفة العمرة والتذكيرات والإعدادات، وفي الإعدادات تجد هذه الجولة متى أردتها.": "The Qibla, nearby mosques, adhkar, how to perform Umrah, reminders and settings. You'll find this tour in Settings whenever you want it.",
  "الجديد في سُنّتي": "What's new in Sunnati",
- "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Sunnati now has tajweed colours and word meanings in the Quran, a khatma with your family, excused days, and reminders you write yourself. Here is a short tour.",
+ "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Sunnati now has tajweed colours in the Quran, a khatma with your family, excused days, and reminders you write yourself. Here is a short tour.",
  "اعرضه": "Show me",
  "تلون مواضع المد والغنة والقلقلة في المصحف، ودليلها تحت الصفحة، فشغلها من هنا.": "Colours the madd, the ghunnah and the qalqalah in the Quran, with a key under the page. Turn it on here.",
  "ختمة مع الأهل": "A khatma with your family",

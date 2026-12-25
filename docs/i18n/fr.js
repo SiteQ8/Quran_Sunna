@@ -2437,7 +2437,7 @@ window.I18n && window.I18n.add({
  "سنن يومك من الاستيقاظ إلى النوم، فسجّل ما أدّيته منها ليُحسب في وردك.": "Les sunnas de votre journée, du réveil au coucher. Notez celles que vous avez accomplies pour qu'elles comptent dans votre wird.",
  "القبلة والمساجد القريبة والأذكار وصفة العمرة والتذكيرات والإعدادات، وفي الإعدادات تجد هذه الجولة متى أردتها.": "La qibla, les mosquées proches, les invocations, la omra pas à pas, les rappels et les réglages. Vous retrouverez cette visite dans les réglages quand vous le voudrez.",
  "الجديد في سُنّتي": "Nouveautés de Sunnati",
- "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Sunnati a maintenant les couleurs du tajwid et le sens des mots dans le Coran, une khatma en famille, les jours d'excuse et des rappels que vous écrivez vous-même. En voici un petit tour.",
+ "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Sunnati a maintenant les couleurs du tajwid dans le Coran, une khatma en famille, les jours d'excuse et des rappels que vous écrivez vous-même. En voici un petit tour.",
  "اعرضه": "Montrer",
  "تلون مواضع المد والغنة والقلقلة في المصحف، ودليلها تحت الصفحة، فشغلها من هنا.": "Colore le madd, la ghounna et la qalqala dans le Coran, avec une légende sous la page. Activez-les ici.",
  "ختمة مع الأهل": "Une khatma en famille",

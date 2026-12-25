@@ -2434,7 +2434,7 @@ window.I18n && window.I18n.add({
  "سنن يومك من الاستيقاظ إلى النوم، فسجّل ما أدّيته منها ليُحسب في وردك.": "Uyanmaktan uyumaya kadar gününüzün sünnetleri. Yaptıklarınızı kaydedin ki virdinize sayılsın.",
  "القبلة والمساجد القريبة والأذكار وصفة العمرة والتذكيرات والإعدادات، وفي الإعدادات تجد هذه الجولة متى أردتها.": "Kıble, yakındaki camiler, zikirler, umre rehberi, hatırlatmalar ve ayarlar. Bu turu istediğiniz zaman Ayarlar'da bulabilirsiniz.",
  "الجديد في سُنّتي": "Sunnati'de yenilikler",
- "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Sunnati'de artık Mushaf'ta tecvid renkleri ve kelime anlamları, ailenizle hatim, özür günleri ve kendi yazdığınız hatırlatmalar var. İşte kısa bir tur.",
+ "في سنتي الآن ألوان التجويد ومعاني الكلمات في المصحف، وختمة مع أهلك، وأيام العذر، وتذكيرات تكتبها بنفسك، فهذه جولة قصيرة فيها.": "Sunnati'de artık Mushaf'ta tecvid renkleri, ailenizle hatim, özür günleri ve kendi yazdığınız hatırlatmalar var. İşte kısa bir tur.",
  "اعرضه": "Göster",
  "تلون مواضع المد والغنة والقلقلة في المصحف، ودليلها تحت الصفحة، فشغلها من هنا.": "Mushaf'ta meddi, gunneyi ve kalkaleyi renklendirir, anahtarı sayfanın altındadır. Buradan açın.",
  "ختمة مع الأهل": "Ailenizle hatim",
