@@ -160,6 +160,10 @@ The app does not collect, transmit or store any personal data. Location is
 used on device only, to compute prayer times and the qibla direction.
 ```
 
+وبعدها يكتب كل إرسال ما الجديد في النسخة وكيف يصل إليه المراجع، من
+`ios/review-notes.txt`، ويحل محل ما كتب للنسخة قبلها، فاكتبه من جديد مع كل نسخة
+واترك سطره الأول كما هو.
+
 ## سياسة الخصوصية
 
 **جاهزة ومنشورة**، بالعربية والإنجليزية:

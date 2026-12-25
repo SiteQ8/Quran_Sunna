@@ -2459,7 +2459,7 @@ window.I18n && window.I18n.add({
  "سبح أو شغل التلاوة ثم اخرج من التطبيق، فتجد العدد أو الآية على شاشة القفل ومعها أزرارها.": "Bertasbihlah atau putar bacaan, lalu keluar dari aplikasi, dan hitungan atau ayatnya ada di layar kunci beserta tombolnya.",
  "يرن حتى توقفه ولو كان الهاتف صامتا، فاختر وقته من هنا.": "Berbunyi sampai Anda menghentikannya, meski ponsel senyap. Pilih waktunya di sini.",
  "اقرأ الآن من حفظك ويتابعك التطبيق كلمة بكلمة، فإذا توقفت ظهرت لك الكلمة التالية.": "Kini Anda bisa membaca dari hafalan dan aplikasi mengikuti Anda kata demi kata. Jika Anda berhenti, kata berikutnya ditampilkan.",
- "اضغط السورة التي تحفظها ثم التسميع، وتجده كذلك إذا ضغطت آية في المصحف.": "Ketuk surah yang Anda hafal, lalu Simak hafalan. Anda juga menemukannya saat mengetuk ayat di Al-Qur'an.",
+ "افتحه من هنا واقرأ من حفظك، وتجده كذلك إذا ضغطت سورة في القائمة أو آية في المصحف.": "Buka dari sini dan bacalah dari hafalan. Anda juga menemukannya saat mengetuk surah di daftar atau ayat di Al-Qur'an.",
  "الخطوة {#0} من {#1}": "Langkah {0} dari {1}",
  "إصدار أحدث من سُنّتي في App Store، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Versi Sunnati yang lebih baru ada di App Store. Perbarui agar pengingat Anda mendapat suara barunya",
  "إصدار أحدث من سُنّتي في Google Play، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Versi Sunnati yang lebih baru ada di Google Play. Perbarui agar pengingat Anda mendapat suara barunya",

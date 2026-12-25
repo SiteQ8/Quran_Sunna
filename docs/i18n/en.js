@@ -2459,7 +2459,7 @@ window.I18n && window.I18n.add({
  "سبح أو شغل التلاوة ثم اخرج من التطبيق، فتجد العدد أو الآية على شاشة القفل ومعها أزرارها.": "Count a tasbih or start a recitation, then leave the app, and you will find the count or the verse on the lock screen with its buttons.",
  "يرن حتى توقفه ولو كان الهاتف صامتا، فاختر وقته من هنا.": "It rings until you stop it, even with the phone on silent. Choose its time here.",
  "اقرأ الآن من حفظك ويتابعك التطبيق كلمة بكلمة، فإذا توقفت ظهرت لك الكلمة التالية.": "You can now recite from memory while the app follows you word by word. If you stop, the next word is shown to you.",
- "اضغط السورة التي تحفظها ثم التسميع، وتجده كذلك إذا ضغطت آية في المصحف.": "Tap a surah you have memorized, then Recite from memory. You will also find it when you tap a verse in the Quran.",
+ "افتحه من هنا واقرأ من حفظك، وتجده كذلك إذا ضغطت سورة في القائمة أو آية في المصحف.": "Open it here and recite from memory. You will also find it when you tap a surah in the list or a verse in the Quran.",
  "الخطوة {#0} من {#1}": "Step {0} of {1}",
  "إصدار أحدث من سُنّتي في App Store، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "A newer Sunnati is on the App Store. Update it so your alerts get their new sounds",
  "إصدار أحدث من سُنّتي في Google Play، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "A newer Sunnati is on Google Play. Update it so your alerts get their new sounds",

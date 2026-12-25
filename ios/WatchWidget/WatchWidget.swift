@@ -10,14 +10,25 @@ struct FaceEntry: TimelineEntry {
 }
 
 struct FaceProvider: TimelineProvider {
-  func placeholder(in context: Context) -> FaceEntry { FaceEntry(date: Date(), data: Handed.read()) }
+  /* No tool puts a complication on a face, so a trial build says in the log what
+     this one, which runs apart from the app, found that the app had left it
+     (.github/workflows/ios-check.yml). */
+  private func read() -> Handed? {
+    let data = Handed.read()
+    #if DEBUG
+    NSLog("sunnati face reads %d days", data?.days.count ?? 0)
+    #endif
+    return data
+  }
+
+  func placeholder(in context: Context) -> FaceEntry { FaceEntry(date: Date(), data: read()) }
 
   func getSnapshot(in context: Context, completion: @escaping (FaceEntry) -> Void) {
-    completion(FaceEntry(date: Date(), data: Handed.read()))
+    completion(FaceEntry(date: Date(), data: read()))
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<FaceEntry>) -> Void) {
-    let data = Handed.read(), now = Date()
+    let data = read(), now = Date()
     let turns = data?.turns(after: now, hours: 36) ?? []
     let entries = [now] + turns.map { $0.addingTimeInterval(1) }
     completion(Timeline(entries: entries.map { FaceEntry(date: $0, data: data) }, policy: .atEnd))

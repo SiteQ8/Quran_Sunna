@@ -42,9 +42,11 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
     if ProcessInfo.processInfo.arguments.contains("-shooting") {
       /* and the page must not offer to set the place either: GitHub's mac is
          not in Kuwait, so the page saw a foreign zone and laid its banner
-         across the bottom of every picture. It is marked as already asked. */
+         across the bottom of every picture. It is marked as already asked, and
+         the notice a new reader is met with as read, or it stands over all. */
       let hide = """
       try { Object.defineProperty(navigator, 'geolocation', { get: function () { return undefined; } }); } catch (e) {}
+      try { localStorage.setItem('quran_sunna-notice', '1'); } catch (e) {}
       try {
         var k = 'sunnati.settings';
         var s = JSON.parse(localStorage.getItem(k) || '{}');

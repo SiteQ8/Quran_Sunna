@@ -2462,7 +2462,7 @@ window.I18n && window.I18n.add({
  "سبح أو شغل التلاوة ثم اخرج من التطبيق، فتجد العدد أو الآية على شاشة القفل ومعها أزرارها.": "Comptez un tasbih ou lancez une récitation, puis quittez l'application : le compte ou le verset est sur l'écran verrouillé, avec ses boutons.",
  "يرن حتى توقفه ولو كان الهاتف صامتا، فاختر وقته من هنا.": "Elle sonne jusqu'à ce que vous l'arrêtiez, même en mode silencieux. Choisissez son heure ici.",
  "اقرأ الآن من حفظك ويتابعك التطبيق كلمة بكلمة، فإذا توقفت ظهرت لك الكلمة التالية.": "Vous pouvez désormais réciter de mémoire pendant que l'application vous suit mot à mot. Si vous vous arrêtez, le mot suivant s'affiche.",
- "اضغط السورة التي تحفظها ثم التسميع، وتجده كذلك إذا ضغطت آية في المصحف.": "Touchez une sourate que vous avez mémorisée, puis Réciter de mémoire. Vous le trouverez aussi en touchant un verset dans le Coran.",
+ "افتحه من هنا واقرأ من حفظك، وتجده كذلك إذا ضغطت سورة في القائمة أو آية في المصحف.": "Ouvrez-le ici et récitez de mémoire. Vous le trouverez aussi en touchant une sourate de la liste ou un verset dans le Coran.",
  "الخطوة {#0} من {#1}": "Étape {0} sur {1}",
  "إصدار أحدث من سُنّتي في App Store، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Une version plus récente de Sunnati est sur l'App Store. Mettez-la à jour pour que vos alertes aient leurs nouveaux sons",
  "إصدار أحدث من سُنّتي في Google Play، فحدّثه لتصلك التنبيهات بأصواتها الجديدة": "Une version plus récente de Sunnati est sur Google Play. Mettez-la à jour pour que vos alertes aient leurs nouveaux sons",

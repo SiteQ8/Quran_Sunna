@@ -240,6 +240,31 @@ def write_notes(version_id, notes_for):
             'type': 'appStoreVersionLocalizations', 'id': loc['id'], 'attributes': {'whatsNew': notes_for(locale)}}})
 
 
+def tell_reviewer(version_id, path):
+    """What App Review is told of this version: what is new to it, and how it is
+    reached. It goes after what the notes say already, in place of what was said
+    of the version before, which begins at the same first line. The notes are a
+    help and not a part Apple asks for, so nothing here stops a send."""
+    ours = open(path, encoding='utf-8').read().strip()
+    held = api('GET', '/v1/appStoreVersions/%s/appStoreReviewDetail' % version_id).get('data')
+    if not held:
+        log('no notes for App Review in this version to add to')
+        return
+    had = (held['attributes'].get('notes') or '').strip()
+    lines, first = had.splitlines(), ours.splitlines()[0]
+    before = next((i for i, line in enumerate(lines) if line.strip() == first), len(lines))
+    text = ('\n'.join(lines[:before]).strip() + '\n\n' + ours).strip()
+    if text == had:
+        log('App Review is told already')
+        return
+    if len(text.encode('utf-8')) > 4000:
+        log('the notes for App Review have no room for what is new, and are left as they were')
+        return
+    api('PATCH', '/v1/appStoreReviewDetails/' + held['id'], {'data': {
+        'type': 'appStoreReviewDetails', 'id': held['id'], 'attributes': {'notes': text}}})
+    log('App Review is told what is new and how it is reached')
+
+
 def own_notes(path, notes):
     """What is new for a language: its own file beside the one given,
     ios/whatsnew/en-US.txt, or the one given when it has none."""
@@ -888,6 +913,12 @@ def status():
     for sub in api('GET', '/v1/reviewSubmissions?filter[app]=%s&filter[platform]=IOS&limit=5' % APP)['data']:
         at = sub['attributes']
         log('review submission %s: %s (sent %s)' % (sub['id'][:8], at.get('state'), (at.get('submittedDate') or '')[:16]))
+    # the builds that came last, whether or not a version holds them yet
+    got = api('GET', '/v1/builds?filter[app]=%s&sort=-uploadedDate&limit=4&include=preReleaseVersion' % APP)
+    named = dict((i['id'], i['attributes'].get('version')) for i in got.get('included') or [])
+    for b in got['data']:
+        of = ((b.get('relationships') or {}).get('preReleaseVersion') or {}).get('data') or {}
+        log('build %s of %s: %s' % (b['attributes'].get('version'), named.get(of.get('id')), b['attributes'].get('processingState')))
     for v in vs[:2]:
         for loc in localizations(v['id']):
             sets = sets_of(loc['id'])
@@ -1041,6 +1072,7 @@ def main():
     p.add_argument('--duo')
     p.add_argument('--notes')
     p.add_argument('--text', help='the words of the page, a folder for each language: ios/store')
+    p.add_argument('--reviewer', help='what App Review is told of this version, in English: ios/review-notes.txt')
     p.add_argument('--previews', help='the folder of preview films, ios/previews')
     p.add_argument('--previews-only', action='store_true',
                    help='place the previews in the version being prepared and nothing else')
@@ -1156,6 +1188,8 @@ def main():
     write_notes(version_id, notes_for)
     if a.text:
         write_text(version_id, a.text)
+    if a.reviewer and version_id != 'DRY-RUN':
+        tell_reviewer(version_id, a.reviewer)
     # a dry run that would make the version reads the one on sale instead
     reading = on_sale()['id'] if version_id == 'DRY-RUN' else version_id
     home = home_locale()

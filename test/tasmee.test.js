@@ -68,7 +68,8 @@ test('a phone that cannot follow a voice is offered nothing of it', () => {
   const plain = boot({});
   assert.strictEqual(plain.win.Tasmee.able(), false, 'no microphone here');
   plain.win.App.go('hifz');
-  assert.strictEqual(plain.doc.querySelector('[data-act="tasmee-open"]'), null);
+  assert.ok(plain.doc.getElementById('hifz-recite').hidden);
+  assert.strictEqual(plain.doc.querySelector('[data-act="tasmee-open"]:not([hidden])'), null);
   /* the package in the stores before this one: to open the microphone there
      closes the app on an iPhone */
   const old = ears({ bridge: { platform: () => 'ios' } });
@@ -104,8 +105,18 @@ test('who had the app before is told of it once, at an opening of its own', asyn
   assert.strictEqual(fresh.win.Store.get('tasmeeNewsSeen'), '1');
 });
 
-test('it is reached from a surah, from the review of the day and from a verse', () => {
+test('it is reached from the page of what is memorized, from a surah, from the review of the day and from a verse', () => {
   const { win, doc } = ears();
+  const door = doc.getElementById('hifz-recite');
+  win.App.go('hifz');
+  assert.ok(!door.hidden);
+  click(win, door);
+  assert.strictEqual(win.App.state.view, 'tasmee');
+  assert.strictEqual(doc.getElementById('tasmee-surah').value, '1', 'the Fatihah, to one who has recited nothing yet');
+  win.App.actions['tasmee-open']('18:20');
+  win.App.go('hifz');
+  click(win, door);
+  assert.deepStrictEqual(['surah', 'from', 'to'].map((k) => doc.getElementById('tasmee-' + k).value), ['18', '20', '29'], 'and after that, where he was');
   win.App.helpers.setHifz(67, 2);
   win.App.go('hifz');
   assert.ok(doc.querySelector('#hifz-review [data-act="tasmee-open"][data-ref="67"]'));
@@ -195,7 +206,8 @@ test('a word drawn out is not a reader who stopped, nor is a phone that is slow 
   p.at([1, 1], [1, 3]);
   sound(0.0005, 48000 * 7);
   later(7); assert.strictEqual(p.open().length, 3, 'he may have said the next word in them');
-  assert.match(p.doc.getElementById('voice-title').textContent, /هاتفك يتأخر/);
+  assert.match(p.doc.getElementById('voice-sub').textContent, /هاتفك يتأخر/, 'and he is told, beside the verse he is at');
+  assert.match(p.doc.getElementById('voice-title').textContent, /آية 1$/);
   heard(8800);
   later(1); assert.strictEqual(p.open().length, 4, 'and once they are heard, he had not');
 });
