@@ -913,6 +913,12 @@ def status():
     for sub in api('GET', '/v1/reviewSubmissions?filter[app]=%s&filter[platform]=IOS&limit=5' % APP)['data']:
         at = sub['attributes']
         log('review submission %s: %s (sent %s)' % (sub['id'][:8], at.get('state'), (at.get('submittedDate') or '')[:16]))
+    # the builds that came last, whether or not a version holds them yet
+    got = api('GET', '/v1/builds?filter[app]=%s&sort=-uploadedDate&limit=4&include=preReleaseVersion' % APP)
+    named = dict((i['id'], i['attributes'].get('version')) for i in got.get('included') or [])
+    for b in got['data']:
+        of = ((b.get('relationships') or {}).get('preReleaseVersion') or {}).get('data') or {}
+        log('build %s of %s: %s' % (b['attributes'].get('version'), named.get(of.get('id')), b['attributes'].get('processingState')))
     for v in vs[:2]:
         for loc in localizations(v['id']):
             sets = sets_of(loc['id'])
