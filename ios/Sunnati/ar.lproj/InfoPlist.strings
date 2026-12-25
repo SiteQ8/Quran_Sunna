@@ -2,3 +2,5 @@
 "NSLocationWhenInUseUsageDescription" = "لحساب أوقات الصلاة واتجاه القبلة لمكانك";
 /* The reason given when the app asks to set an alarm, for the fajr */
 "NSAlarmKitUsageDescription" = "ليرن منبه الفجر الذي تختاره ولو كان الهاتف صامتا";
+/* The reason given when the app asks for the microphone, to follow a recitation from memory */
+"NSMicrophoneUsageDescription" = "ليتابع التطبيق قراءتك في التسميع، ولا يحفظ صوتك ولا يرسله إلى أحد";

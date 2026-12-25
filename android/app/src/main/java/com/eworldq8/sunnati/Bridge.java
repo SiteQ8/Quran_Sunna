@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.Build;
@@ -182,6 +183,13 @@ public final class Bridge {
                 AudioService.say(host, sound, host instanceof MainActivity && ((MainActivity) host).inFront);
             }
         });
+    }
+
+    /** Whether the page may ask for the microphone, to follow a reader who
+        recites from memory. A package from before this one never asked for it. */
+    @JavascriptInterface
+    public boolean canHear() {
+        return host.getPackageManager().hasSystemFeature(PackageManager.FEATURE_MICROPHONE);
     }
 
     /** Whether this phone can keep the app in a small window over the others. */

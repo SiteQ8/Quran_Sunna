@@ -2,3 +2,5 @@
 "NSLocationWhenInUseUsageDescription" = "Pour calculer les heures de prière et la direction de la qibla là où vous êtes";
 /* The reason given when the app asks to set an alarm, for the fajr */
 "NSAlarmKitUsageDescription" = "Pour que l'alarme du Fajr que vous choisissez sonne même si le téléphone est en silencieux";
+/* The reason given when the app asks for the microphone, to follow a recitation from memory */
+"NSMicrophoneUsageDescription" = "Pour suivre votre récitation quand vous récitez de mémoire. Votre voix n'est ni enregistrée ni envoyée";

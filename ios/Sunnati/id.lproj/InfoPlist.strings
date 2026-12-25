@@ -2,3 +2,5 @@
 "NSLocationWhenInUseUsageDescription" = "Untuk menghitung waktu salat dan arah kiblat di tempat Anda";
 /* The reason given when the app asks to set an alarm, for the fajr */
 "NSAlarmKitUsageDescription" = "Agar alarm Subuh yang Anda pilih tetap berbunyi meski ponsel dalam mode senyap";
+/* The reason given when the app asks for the microphone, to follow a recitation from memory */
+"NSMicrophoneUsageDescription" = "Untuk mengikuti bacaan Anda saat menyetorkan hafalan. Suara Anda tidak disimpan dan tidak dikirim";

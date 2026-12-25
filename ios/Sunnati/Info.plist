@@ -41,6 +41,9 @@
   <!-- the alarm of the fajr, from iOS 26 -->
   <key>NSAlarmKitUsageDescription</key>
   <string>ليرن منبه الفجر الذي تختاره ولو كان الهاتف صامتا</string>
+  <!-- a reader who recites from memory is followed by his voice, in the phone -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>ليتابع التطبيق قراءتك في التسميع، ولا يحفظ صوتك ولا يرسله إلى أحد</string>
   <!-- the adhan and the recitations keep sounding with the screen off -->
   <key>UIBackgroundModes</key>
   <array><string>audio</string></array>

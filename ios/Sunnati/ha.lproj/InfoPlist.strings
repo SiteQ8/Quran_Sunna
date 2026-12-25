@@ -2,3 +2,5 @@
 "NSLocationWhenInUseUsageDescription" = "Don lissafa lokutan sallah da alƙibla a inda kake";
 /* The reason given when the app asks to set an alarm, for the fajr */
 "NSAlarmKitUsageDescription" = "Domin ƙararrawar Asuba da kuka zaɓa ta yi ƙara ko da wayar tana shiru";
+/* The reason given when the app asks for the microphone, to follow a recitation from memory */
+"NSMicrophoneUsageDescription" = "Domin bin karatunku yayin da kuke karantawa daga hardar ku. Ba a adana muryarku ko aika ta";

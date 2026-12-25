@@ -2,3 +2,5 @@
 "NSLocationWhenInUseUsageDescription" = "আপনি যেখানে আছেন সেখানকার নামাজের সময় ও কিবলার দিক হিসাব করতে";
 /* The reason given when the app asks to set an alarm, for the fajr */
 "NSAlarmKitUsageDescription" = "যাতে আপনার বেছে নেওয়া ফজরের অ্যালার্ম ফোন সাইলেন্ট থাকলেও বাজে";
+/* The reason given when the app asks for the microphone, to follow a recitation from memory */
+"NSMicrophoneUsageDescription" = "আপনি মুখস্থ তিলাওয়াত করার সময় তা অনুসরণ করতে। আপনার কণ্ঠ সংরক্ষণ করা বা পাঠানো হয় না";

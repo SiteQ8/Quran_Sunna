@@ -119,6 +119,7 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
         openMap: call('openMap'),
         addToCalendar: call('addToCalendar'),
         addEvent: call('addEvent'),
+        canHear: function () { return true; },
         canStay: function () { return \(stays); },
         holdSitting: call('holdSitting'),
         canAlarm: function () { return \(alarms); },
@@ -730,6 +731,15 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
   func webView(_ w: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin,
                initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
     decisionHandler(origin.host == "sunnati.3li.info" ? .grant : .prompt)
+  }
+
+  /* The microphone, for a reader who recites from memory. The phone asks him
+     itself, in the app's words (InfoPlist.strings), and WebKit would ask once
+     more after it. The camera is never asked for. */
+  func webView(_ w: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+               initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+               decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+    decisionHandler(origin.host == "sunnati.3li.info" && type == .microphone ? .grant : .deny)
   }
 
   /* window.open from the page, which is how it reaches a map or a site: a web

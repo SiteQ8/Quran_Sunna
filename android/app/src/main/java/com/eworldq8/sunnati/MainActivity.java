@@ -31,6 +31,7 @@ import android.view.WindowInsetsController;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -55,6 +56,7 @@ public class MainActivity extends Activity {
     static final String SITE = "https://sunnati.3li.info/";
     private static final int ASK_NOTIFICATIONS = 7;
     private static final int ASK_LOCATION = 8;
+    private static final int ASK_MICROPHONE = 9;
 
     private WebView web;
     private FrameLayout root;
@@ -69,6 +71,7 @@ public class MainActivity extends Activity {
     private OnBackInvokedCallback back;
     private GeolocationPermissions.Callback pendingLocation;
     private String pendingLocationOrigin;
+    private PermissionRequest pendingMicrophone;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -157,6 +160,31 @@ public class MainActivity extends Activity {
                 pendingLocation = callback;
                 pendingLocationOrigin = origin;
                 requestPermissions(new String[] { Manifest.permission.ACCESS_FINE_LOCATION }, ASK_LOCATION);
+            }
+
+            /* The microphone, for a reader who recites from memory, and nothing
+               else a page can ask for: android's own question first, the first
+               time he begins, and then the page is told. */
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                String[] asked = request.getResources();
+                if (!"sunnati.3li.info".equals(request.getOrigin().getHost())
+                        || asked.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(asked[0])) {
+                    request.deny();
+                    return;
+                }
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(asked);
+                    return;
+                }
+                if (pendingMicrophone != null) pendingMicrophone.deny();
+                pendingMicrophone = request;
+                requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, ASK_MICROPHONE);
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (request == pendingMicrophone) pendingMicrophone = null;
             }
         });
         /* The clock, the battery and the signal stay where the reader expects
@@ -465,6 +493,12 @@ public class MainActivity extends Activity {
             boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             pendingLocation.invoke(pendingLocationOrigin, ok, false);
             pendingLocation = null;
+        }
+        if (requestCode == ASK_MICROPHONE && pendingMicrophone != null) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) pendingMicrophone.grant(pendingMicrophone.getResources());
+            else pendingMicrophone.deny();
+            pendingMicrophone = null;
         }
         if (requestCode == ASK_NOTIFICATIONS && web != null) {
             web.evaluateJavascript("window.dispatchEvent(new Event('sunnati:permission'))", null);
