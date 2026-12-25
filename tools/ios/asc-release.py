@@ -243,18 +243,22 @@ def write_notes(version_id, notes_for):
 def tell_reviewer(version_id, path):
     """What App Review is told of this version: what is new to it, and how it is
     reached. It goes after what the notes say already, in place of what was said
-    of the version before, which begins at the same first line."""
+    of the version before, which begins at the same first line. The notes are a
+    help and not a part Apple asks for, so nothing here stops a send."""
     ours = open(path, encoding='utf-8').read().strip()
     held = api('GET', '/v1/appStoreVersions/%s/appStoreReviewDetail' % version_id).get('data')
     if not held:
         log('no notes for App Review in this version to add to')
         return
     had = (held['attributes'].get('notes') or '').strip()
-    text = (had.split(ours.split('\n')[0])[0].strip() + '\n\n' + ours).strip()
-    if len(text) > 4000:
-        raise SystemExit('the notes for App Review are longer than the four thousand Apple takes')
+    lines, first = had.splitlines(), ours.splitlines()[0]
+    before = next((i for i, line in enumerate(lines) if line.strip() == first), len(lines))
+    text = ('\n'.join(lines[:before]).strip() + '\n\n' + ours).strip()
     if text == had:
         log('App Review is told already')
+        return
+    if len(text.encode('utf-8')) > 4000:
+        log('the notes for App Review have no room for what is new, and are left as they were')
         return
     api('PATCH', '/v1/appStoreReviewDetails/' + held['id'], {'data': {
         'type': 'appStoreReviewDetails', 'id': held['id'], 'attributes': {'notes': text}}})

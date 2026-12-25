@@ -1,6 +1,6 @@
 New in this version
 
-1. Recite from memory. Open More, then My memorization, and tap Recite from memory, or tap a verse in the Quran and choose it there. Tap Start reciting. The first time, the app says that it needs 37 MB of files from its own site and asks before it fetches them. It then asks for the microphone, and the covered words appear as they are recited, for example al-Fatihah. The recitation is followed on the device alone. It is neither kept nor sent, and the microphone closes when the screen is left.
+1. Recite from memory. Open More, then My memorization, and tap Recite from memory, then Start reciting. The first time, the app says that it needs 37 MB of files from its own site and asks before it fetches them. It then asks for the microphone, and the covered words appear as they are recited, for example al-Fatihah. The recitation is followed on the device alone. It is neither kept nor sent, and the microphone closes when the screen is left.
 
 2. Apple Watch app. It shows the prayer times, the qibla, the adhkar and the tasbih that the iPhone app hands it, so please open the iPhone app once first.
 
