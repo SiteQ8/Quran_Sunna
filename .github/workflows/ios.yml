@@ -589,4 +589,5 @@ jobs:
             --version "${{ needs.build.outputs.version }}" --build "${{ needs.build.outputs.number }}" \
             --duo shots/iphone-duo --notes ios/whatsnew/ar-SA.txt --previews ios/previews \
             --shots ios/screenshots/6.9-inch --ipad ios/screenshots/ipad-13 --text ios/store \
+            --reviewer ios/review-notes.txt \
             $([ "$SEND" = send ] || echo --no-submit)

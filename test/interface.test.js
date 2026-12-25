@@ -12297,6 +12297,7 @@ test('the App Store page is written in every language with each version sent, ea
     "    if method == 'GET' and (p.endswith('/appScreenshotSets') or p.endswith('/appPreviewSets')): return {'data': [], 'included': []}",
     "    if method == 'POST' and p in ('/v1/appScreenshotSets', '/v1/appPreviewSets'):",
     "        d = body['data']; return {'data': {'id': d['relationships']['appStoreVersionLocalization']['data']['id'] + '|' + (d['attributes'].get('screenshotDisplayType') or d['attributes'].get('previewType'))}}",
+    "    if p.endswith('/appStoreReviewDetail'): return {'data': {'id': 'R1', 'attributes': {'notes': 'It needs no account.\\n\\nNew in this version\\nwhat was new before'}}}",
     "    if method == 'POST': return {'data': {'id': 'N', 'attributes': {}}}",
     '    return {}',
     "m.api = api; m.wait_for_build = lambda v, n, w: 'B1'",
@@ -12312,7 +12313,7 @@ test('the App Store page is written in every language with each version sent, ea
     return Object.assign(JSON.parse(out.split('\n').find((l) => l.startsWith('RESULT ')).slice(7)), { log: out });
   };
   const sent = run('--version', '9.9.9', '--build', '1', '--duo', duo, '--notes', 'ios/whatsnew/ar-SA.txt', '--previews', 'ios/previews',
-    '--shots', 'ios/screenshots/6.9-inch', '--ipad', 'ios/screenshots/ipad-13', '--watch', 'ios/screenshots/watch', '--text', 'ios/store', '--no-submit');
+    '--shots', 'ios/screenshots/6.9-inch', '--ipad', 'ios/screenshots/ipad-13', '--watch', 'ios/screenshots/watch', '--text', 'ios/store', '--reviewer', 'ios/review-notes.txt', '--no-submit');
   fs.rmSync(duo, { recursive: true, force: true });
   const others = Object.values(STORE_CODES.appStore).filter((c) => c !== 'ar-SA').sort();
   /* the name and the subtitle, made for each new language, the Arabic left */
@@ -12356,6 +12357,11 @@ test('the App Store page is written in every language with each version sent, ea
   assert.deepStrictEqual(byKind('ar-SA', 'IPHONE_67').map((u) => u[1]), ['sky-day.mp4'], 'the film goes to the Arabic page');
   assert.deepStrictEqual(byKind('ar-SA', 'APP_IPHONE_DUO').map((u) => u[1]), ['closed-1-home-outer.png'], 'and so do the iPhone Duo pictures of the run');
   assert.ok(!sent.calls.some((c) => c[0] === 'SEND'), 'and a run told not to send sends nothing');
+  /* App Review is told of this version after what it was told of the app, and
+     in place of what it was told of the one before */
+  const told = readWords('ios', 'review-notes.txt');
+  assert.deepStrictEqual(sent.calls.filter((c) => c[1] === '/v1/appStoreReviewDetails/R1').map((c) => c[2].data.attributes), [{ notes: 'It needs no account.\n\n' + told }]);
+  assert.ok(/^New in this version\n/.test(told) && !/[\u2013\u2014]/.test(told));
 
   /* the screenshots alone go to the pages there are, and a language with no
      page yet is told to wait for the version that makes it */

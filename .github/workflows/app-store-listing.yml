@@ -56,6 +56,7 @@ jobs:
                   python3 tools/ios/asc-release.py --version "$V" --build "$B" --wait 10 --watch ios/screenshots/watch \
                     --notes ios/whatsnew/ar-SA.txt --previews ios/previews --ipad ios/screenshots/ipad-13 --text ios/store \
                     --shots ios/screenshots/6.9-inch \
+                    --reviewer ios/review-notes.txt \
                     $([ "$WHAT" = replace ] && echo --replace) ;;
           esac
           [ "$WHAT" = status ] || python3 tools/ios/asc-release.py --status

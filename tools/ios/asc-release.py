@@ -240,6 +240,27 @@ def write_notes(version_id, notes_for):
             'type': 'appStoreVersionLocalizations', 'id': loc['id'], 'attributes': {'whatsNew': notes_for(locale)}}})
 
 
+def tell_reviewer(version_id, path):
+    """What App Review is told of this version: what is new to it, and how it is
+    reached. It goes after what the notes say already, in place of what was said
+    of the version before, which begins at the same first line."""
+    ours = open(path, encoding='utf-8').read().strip()
+    held = api('GET', '/v1/appStoreVersions/%s/appStoreReviewDetail' % version_id).get('data')
+    if not held:
+        log('no notes for App Review in this version to add to')
+        return
+    had = (held['attributes'].get('notes') or '').strip()
+    text = (had.split(ours.split('\n')[0])[0].strip() + '\n\n' + ours).strip()
+    if len(text) > 4000:
+        raise SystemExit('the notes for App Review are longer than the four thousand Apple takes')
+    if text == had:
+        log('App Review is told already')
+        return
+    api('PATCH', '/v1/appStoreReviewDetails/' + held['id'], {'data': {
+        'type': 'appStoreReviewDetails', 'id': held['id'], 'attributes': {'notes': text}}})
+    log('App Review is told what is new and how it is reached')
+
+
 def own_notes(path, notes):
     """What is new for a language: its own file beside the one given,
     ios/whatsnew/en-US.txt, or the one given when it has none."""
@@ -1041,6 +1062,7 @@ def main():
     p.add_argument('--duo')
     p.add_argument('--notes')
     p.add_argument('--text', help='the words of the page, a folder for each language: ios/store')
+    p.add_argument('--reviewer', help='what App Review is told of this version, in English: ios/review-notes.txt')
     p.add_argument('--previews', help='the folder of preview films, ios/previews')
     p.add_argument('--previews-only', action='store_true',
                    help='place the previews in the version being prepared and nothing else')
@@ -1156,6 +1178,8 @@ def main():
     write_notes(version_id, notes_for)
     if a.text:
         write_text(version_id, a.text)
+    if a.reviewer and version_id != 'DRY-RUN':
+        tell_reviewer(version_id, a.reviewer)
     # a dry run that would make the version reads the one on sale instead
     reading = on_sale()['id'] if version_id == 'DRY-RUN' else version_id
     home = home_locale()
