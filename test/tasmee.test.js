@@ -195,7 +195,8 @@ test('a word drawn out is not a reader who stopped, nor is a phone that is slow 
   p.at([1, 1], [1, 3]);
   sound(0.0005, 48000 * 7);
   later(7); assert.strictEqual(p.open().length, 3, 'he may have said the next word in them');
-  assert.match(p.doc.getElementById('voice-title').textContent, /هاتفك يتأخر/);
+  assert.match(p.doc.getElementById('voice-sub').textContent, /هاتفك يتأخر/, 'and he is told, beside the verse he is at');
+  assert.match(p.doc.getElementById('voice-title').textContent, /آية 1$/);
   heard(8800);
   later(1); assert.strictEqual(p.open().length, 4, 'and once they are heard, he had not');
 });

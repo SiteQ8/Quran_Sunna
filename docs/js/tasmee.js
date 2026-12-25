@@ -132,6 +132,9 @@
 
   var moved = 0;        // when a word last opened that was not open before
   var given = 0, done = 0;   // milliseconds of sound handed over, and how much of it was heard
+
+  /* a slow phone is still at what was said a while ago */
+  function behind() { return Math.max(0, given - done); }
   var begun = -1;       // where the run being followed began
   var skips = {};       // what the engine says was passed over, by its own number
   var told = {};        // the verses already named as left out
@@ -258,6 +261,7 @@
     var now = said && said.till > Date.now() ? said.text
       : from === to ? 'سورة ' + sm.ar + '، آية ' + ar(from) : 'سورة ' + sm.ar + '، من آية ' + ar(from) + ' إلى ' + ar(to);
     var how = mode === 'rest' ? 'توقف التسميع'
+      : behind() > 4000 ? 'هاتفك يتأخر عن قراءتك، اقرأ على مهل'
       : here === -1 ? 'ابدأ القراءة'
       : lost ? 'لم يتضح موضعك، أكمل القراءة' : 'التطبيق يتابعك';
     if ($('voice-title').textContent !== now) $('voice-title').textContent = now;
@@ -382,15 +386,12 @@
     /* he may say the isti'adha and the basmala before the first word */
     if (far === -1 && Date.now() - voice < 2500) moved = Date.now();
     var wait = +Store.get('tasmeeWait') * 1000;
-    /* a slow phone is still at what was said a while ago */
-    var behind = Math.max(0, given - done);
-    var still = Date.now() - moved - behind;
+    var still = Date.now() - moved - behind();
     /* A word drawn out in a slow recitation may take longer than that by itself,
        so the next is shown once the voice has stopped. A room that is never
        quiet would keep it for ever, and there it comes later. */
     var quiet = Date.now() - voice > 1200;
     if (wait && still > (quiet ? wait : wait * 2.5)) showNext();
-    if (behind > 4000) notice('هاتفك يتأخر عن قراءتك، اقرأ على مهل');
     say();
   }
 
@@ -654,6 +655,6 @@
     /* another screen was opened: the microphone is shut and the memory given back */
     left: function () { if (mode !== 'set') quit(); if (App.state.view === 'tasmee') return; sleep(); },
     /* for the tests, and for a trial on a phone that has no voice to give it */
-    trial: { hears: hears, tick: tick, state: function () { return { mode: mode, here: here, far: far, words: words, turn: turn, at: at }; } }
+    trial: { hears: hears, tick: tick, state: function () { return { mode: mode, here: here, far: far, words: words, turn: turn, at: at, given: given, done: done }; } }
   };
 })(window, document);

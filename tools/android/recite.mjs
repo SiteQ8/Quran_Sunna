@@ -88,10 +88,16 @@ say(asked, 'the phone asks the reader for the microphone');
 say(await until(`Tasmee.trial.state().mode === 'on'`, 40), 'and then it listens', Math.round((Date.now() - at) / 1000) + ' s');
 
 at = Date.now();
-let last = '', most = 0;
+let last = '', most = 0, slow = 0, from = null, best = 0;
 while (Date.now() - at < 75000) {
-  const now = await page(`(function () { var s = Tasmee.trial.state(), n = function (k) { return s.words.filter(function (w) { return w[k]; }).length; }; return s.mode + ', ' + n('said') + ' of ' + s.words.length + ' said, ' + n('shown') + ' shown | ' + document.getElementById('voice-title').textContent + ' | ' + document.getElementById('voice-sub').textContent; })()`);
-  if (now !== last) console.log('      ' + ((Date.now() - at) / 1000).toFixed(1) + 's ' + now);
+  const [now, given, done] = await page(`(function () { var s = Tasmee.trial.state(), n = function (k) { return s.words.filter(function (w) { return w[k]; }).length; }; return [s.mode + ', ' + n('said') + ' of ' + s.words.length + ' said, ' + n('shown') + ' shown | ' + document.getElementById('voice-title').textContent + ' | ' + document.getElementById('voice-sub').textContent, s.given, s.done]; })()`);
+  /* how far it is behind the voice, and how fast it hears while it has some
+     waiting, which is as fast as this phone goes */
+  slow = Math.max(slow, given - done);
+  if (given - done < 1500) from = null;
+  else if (!from) from = [Date.now(), done];
+  else if (Date.now() - from[0] > 4000) { best = Math.max(best, (done - from[1]) / (Date.now() - from[0])); from = [Date.now(), done]; }
+  if (now !== last) console.log('      ' + ((Date.now() - at) / 1000).toFixed(1) + 's ' + now + ' | ' + ((given - done) / 1000).toFixed(1) + ' s behind');
   if (/1 shown/.test(now) && !/1 shown/.test(last)) picture('4-the-next-word');
   if (/تركت/.test(now) && !/تركت/.test(last)) picture('5-a-verse-left-out');
   if (now !== last && !(most % 4)) console.log('      ' + memory() + ' MB');
@@ -101,6 +107,7 @@ while (Date.now() - at < 75000) {
   await wait(400);
 }
 say(await until(`!document.getElementById('tasmee-end').hidden`, 20), 'at the last word it closes by itself');
+console.log('      at most ' + (slow / 1000).toFixed(1) + ' s behind the voice' + (best ? ', hearing ' + best.toFixed(1) + ' seconds of it in each when it was' : ''));
 await wait(800);
 picture('6-how-it-went');
 const told = await page(`document.getElementById('tasmee-end').innerText`);
