@@ -1,0 +1,101 @@
+# What Apple wants before the watch app can go inside the iPhone's: two
+# identifiers in the app's group, and a profile for each. They are made with the
+# key of App Store Connect the builds already use, so none of it is done by hand
+# at developer.apple.com.
+#
+# Run by hand only, from the Actions tab: «Apple Watch identifiers».
+#   status   reads what the account has, and changes nothing
+#   make     registers the two identifiers, puts them in the group, makes their
+#            profiles, and leaves both files in Artifacts for a day. They go into
+#            the secrets with tools/ios/set-secrets.py, --profile-watch and
+#            --profile-watch-widget, and from then on every build has the watch
+#
+# A profile lasts as long as the certificate, a year. Run make again with the
+# new certificate and it replaces them.
+name: Apple Watch identifiers
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 'status (reads only) or make'
+        type: choice
+        options: [status, make]
+        default: status
+
+permissions:
+  contents: read
+
+env:
+  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+
+jobs:
+  status:
+    if: inputs.what == 'status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - run: python3 tools/ios/asc-ids.py --status
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
+  make:
+    if: inputs.what == 'make'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+      - run: brew install --quiet xcodegen
+
+      - name: The two identifiers
+        run: python3 tools/ios/asc-ids.py --make
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
+      # a keychain of its own, thrown away with the machine
+      - name: The certificate and the key
+        env:
+          CERT: ${{ secrets.IOS_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/ids.keychain"
+          PASS=$(openssl rand -base64 24)
+          security create-keychain -p "$PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 1800 "$KEYCHAIN"
+          security unlock-keychain -p "$PASS" "$KEYCHAIN"
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PASS" "$KEYCHAIN" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN"
+          mkdir -p ~/private_keys
+          echo "$ASC_KEY_P8" | base64 --decode > ~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          echo "ASC_KEY_PATH=$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+
+      - name: Into the group
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          for id in com.eworldq8.sunnati.watchkitapp com.eworldq8.sunnati.watchkitapp.widget; do
+            bash tools/ios/group.sh "$id" group.com.eworldq8.sunnati
+          done
+
+      - name: The two profiles
+        run: python3 tools/ios/asc-ids.py --profiles "$RUNNER_TEMP/profiles" --status
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: watch-profiles
+          path: ${{ runner.temp }}/profiles/
+          retention-days: 1
+
+      - name: Nothing of the keys is left
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/ids.keychain" || true
+          rm -rf ~/private_keys
