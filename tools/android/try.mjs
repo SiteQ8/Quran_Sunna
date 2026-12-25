@@ -109,4 +109,13 @@ await page('for (let i = App.state.tasbih.count; i < 33; i++) App.helpers.countT
 await wait(500); home(); await wait(3500);
 say(!pinned(), 'a tasbih that reached its target asks for none');
 
+/* a reader who reads or listens touches nothing for minutes, and the page asks
+   that the screen stay lit: whether the web view gives it, and whether the phone
+   holds it */
+back();
+await wait(3000);
+const lit = await page("navigator.wakeLock ? navigator.wakeLock.request('screen').then(function (lock) { window.trialLock = lock; return 'given'; }, function (e) { return e.message; }) : 'this web view has none'");
+await wait(1000);
+say(lit === 'given', 'the screen can be kept lit', lit + ' | ' + sh("dumpsys window | grep -i 'holdScreen' | head -2 || true").replace(/\s+/g, ' ').slice(0, 160));
+
 over();
