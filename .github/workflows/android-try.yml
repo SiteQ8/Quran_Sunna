@@ -15,9 +15,9 @@ on:
         options: ['34', '30', '36']
         default: '34'
       what:
-        description: 'try يجرب كل شيء مرة، وwindow يفتح النافذة العائمة مرارا من كل طريق، وrecite يجرب التسميع بتلاوة مسجلة'
+        description: 'try يجرب كل شيء مرة، وwindow يفتح النافذة العائمة مرارا من كل طريق، وpress يقيس سرعة الضغط على أزرارها، وrecite يجرب التسميع بتلاوة مسجلة'
         type: choice
-        options: [try, window, recite]
+        options: [try, window, press, recite]
         default: try
       # the emulator goes down in silence with some of these, by its version
       gpu:
