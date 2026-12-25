@@ -15,9 +15,9 @@ on:
         options: ['34', '30', '36']
         default: '34'
       what:
-        description: 'try يجرب كل شيء مرة، وwindow يفتح النافذة العائمة مرارا من كل طريق'
+        description: 'try يجرب كل شيء مرة، وwindow يفتح النافذة العائمة مرارا من كل طريق، وrecite يجرب التسميع بتلاوة مسجلة'
         type: choice
-        options: [try, window]
+        options: [try, window, recite]
         default: try
       # the emulator goes down in silence with some of these, by its version
       gpu:
@@ -86,6 +86,10 @@ jobs:
           # minute, and take down whatever leans on them as they do
           sleep 45
           adb install -r android/app/build/outputs/apk/debug/*.apk
+
+      - name: ما يجمع به التسجيل
+        if: inputs.what == 'recite'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: جرّب
         run: node tools/android/${{ inputs.what }}.mjs try

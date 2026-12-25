@@ -260,4 +260,49 @@ final class LookTests: XCTestCase {
     open("App.state.surah=18;App.go('reader');App.helpers.reciteFrom(18, 10)")
     leave("english")
   }
+
+  /* Reciting from memory. The microphone is asked for as a reader asks for it,
+     for the phone's question and the app's answer to the page, and once it is
+     open a recording stands for the reader, since a simulator hears nothing:
+     five verses of an-Naba by the reciter the app opens on, with the tenth left
+     out and a stop of seven seconds before the ninth. */
+  func test9Recite() {
+    open("""
+    (function(){var real=MediaDevices.prototype.getUserMedia,ctx=null;\
+    document.addEventListener('click',function(){if(!ctx){ctx=new AudioContext();ctx.resume();}},true);\
+    MediaDevices.prototype.getUserMedia=function(want){return real.call(this,want).then(function(s){\
+    s.getTracks().forEach(function(t){t.stop();});\
+    return Promise.all(['078006','078007','078008','078009','078011'].map(function(v){\
+    return fetch('https://everyayah.com/data/Minshawy_Murattal_128kbps/'+v+'.mp3').then(function(r){return r.arrayBuffer();})\
+    .then(function(b){return ctx.decodeAudioData(b);});}));}).then(function(all){\
+    var to=ctx.createMediaStreamDestination(),at=ctx.currentTime+0.5;\
+    all.forEach(function(a,i){if(i===3)at+=7;var n=ctx.createBufferSource();n.buffer=a;n.connect(to);n.start(at);at+=a.duration;});\
+    return to.stream;});};\
+    Store.set('tasmeeWait',4);App.actions['tasmee-open']('78:6');\
+    var t=document.getElementById('tasmee-to');t.value='11';t.dispatchEvent(new Event('change'));})();
+    """)
+    let page = XCUIApplication().webViews
+    keep("recite-1-choices")
+    let start = page.buttons["ابدأ التسميع"].firstMatch, get = page.buttons["ابدأ التحميل"].firstMatch
+    start.tap()
+    print("LOOK the first time it says what it fetches", get.waitForExistence(timeout: 20))
+    sleep(1)
+    keep("recite-2-files")
+    get.tap()
+    sleep(30)
+    keep("recite-3-files-here")
+    start.tap()
+    sleep(4)
+    keep("recite-4-the-phone-asks")
+    answer(["Allow", "السماح", "OK", "حسنًا"])
+    let steps: [(XCUIElement, String)] = [
+      (page.staticTexts["سورة النبأ، الآية 6"].firstMatch, "recite-5-follows"),
+      (page.staticTexts["تركت الآية 10"].firstMatch, "recite-6-a-verse-left-out"),
+      (page.buttons["أعد التسميع"].firstMatch, "recite-7-how-it-went")
+    ]
+    for (what, name) in steps {
+      print("LOOK", name, what.waitForExistence(timeout: 120))
+      keep(name)
+    }
+  }
 }
