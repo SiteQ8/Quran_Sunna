@@ -102,6 +102,12 @@ jobs:
           xcrun simctl spawn "$PHONE" log show --last 45m --style compact \
             --predicate '(process == "Sunnati" AND (eventMessage CONTAINS "sunnati" OR subsystem CONTAINS "AlarmKit")) OR eventMessage CONTAINS "SittingIntent"' 2>/dev/null \
             | grep -v "^Timestamp" | cut -c1-400 | tail -60 | sed 's/^/LOG /' || true
+          # and how the phone started and ended it, for the card of a closed app
+          case "$ONLY" in *Closed*)
+            xcrun simctl spawn "$PHONE" log show --last 12m --style compact \
+              --predicate '(process IN {"runningboardd","SpringBoard","linkd","chronod"} AND eventMessage CONTAINS "com.eworldq8.sunnati") OR process == "Sunnati"' 2>/dev/null \
+              | grep -iE "launch|spawn|exit|terminat|perform|sunnati card|scene|error|fault" | cut -c1-330 | tail -400 | sed 's/^/RUN /' || true ;;
+          esac
 
       - name: احفظ الصور
         if: always() && inputs.look

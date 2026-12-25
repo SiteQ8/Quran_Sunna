@@ -211,13 +211,18 @@ final class LookTests: XCTestCase {
     lock()
     sleep(2)
     keep("closed-2-added")
+    /* opened from its icon, as a reader opens it */
     XCUIDevice.shared.press(.home)
     sleep(2)
-    let app = XCUIApplication()
-    app.launchArguments = ["-shooting", "-screen", "tasbih"]
-    app.launch()
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+    keep("closed-3-home")
+    board.icons["سُنّتي"].firstMatch.tap()
+    sleep(30)
+    keep("closed-4-opened")
+    XCUIApplication().webViews.firstMatch.buttons["المسبحة"].firstMatch.tap()
     counted(9)
-    keep("closed-3-opened")
+    keep("closed-5-tasbih")
   }
 
   func test6English() {
