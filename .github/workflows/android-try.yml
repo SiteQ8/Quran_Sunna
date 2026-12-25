@@ -14,6 +14,11 @@ on:
         type: choice
         options: ['34', '30', '36']
         default: '34'
+      what:
+        description: 'try يجرب كل شيء مرة، وwindow يفتح النافذة العائمة مرارا من كل طريق'
+        type: choice
+        options: [try, window]
+        default: try
       # the emulator goes down in silence with some of these, by its version
       gpu:
         description: 'من يرسم الشاشة'
@@ -83,7 +88,7 @@ jobs:
           adb install -r android/app/build/outputs/apk/debug/*.apk
 
       - name: جرّب
-        run: node tools/android/try.mjs try
+        run: node tools/android/${{ inputs.what }}.mjs try
 
       # when it fails, whether the phone itself went down under it
       - name: حال الهاتف
