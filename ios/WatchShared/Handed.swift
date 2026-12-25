@@ -5,7 +5,7 @@ import SwiftUI
    times of the five prayers, and the words and figures of the reader's own
    language. The watch works nothing out for itself but which of them is next,
    so it never says what the phone would not. The app keeps it where its
-   complications read it too. */
+   complications read it too (Shelf.swift). */
 struct Handed: Codable, Equatable {
   struct Day: Codable, Equatable {
     let d: String
@@ -61,12 +61,8 @@ struct Moment: Equatable {
 }
 
 extension Handed {
-  static let group = "group.com.eworldq8.sunnati"
-  static let key = "watch"
-
   static func read() -> Handed? {
-    guard let raw = UserDefaults(suiteName: group)?.data(forKey: key) else { return nil }
-    return try? JSONDecoder().decode(Handed.self, from: raw)
+    Shelf.read().flatMap { try? JSONDecoder().decode(Handed.self, from: $0) }
   }
 
   func word(_ key: String) -> String { words[key] ?? "" }

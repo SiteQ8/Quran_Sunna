@@ -3,21 +3,19 @@
 face, and the two profiles they are signed with.
 
     asc-ids.py --status
-    asc-ids.py --make
-    asc-ids.py --profiles <folder>
+    asc-ids.py --make <folder>
 
 --status reads the identifiers, the profiles and the certificates of the
 account, and changes nothing.
 
---make registers whichever of the two identifiers is not there and turns App
-Groups on for it. Which group is not something the api can say, so
-tools/ios/group.sh does that after this and before the profiles are made: a
-profile holds what its identifier had on the day it was made.
+--make registers whichever of the two identifiers is not there, makes an App
+Store profile for each with the certificate the phone's own widget is signed
+with, and writes both in the folder given. A profile already there for that
+certificate is taken as it is, and one for an older certificate is left alone:
+the new one is named by the day it ends.
 
---profiles makes an App Store profile for each, with the certificate the
-phone's own widget is signed with, reads in it that the group is there, and
-writes both in the folder given. One made before, without the group or for a
-certificate no longer used, is replaced.
+The two share what the phone hands them through the keychain, which every
+profile allows, so nothing is left to tick by hand at developer.apple.com.
 
 The key comes from the environment as asc-release.py takes it: ASC_KEY_ID,
 ASC_ISSUER_ID and ASC_KEY_P8, or ASC_KEY_PATH.
@@ -36,9 +34,8 @@ spec.loader.exec_module(release)
 api, log = release.api, release.log
 
 APP = 'com.eworldq8.sunnati'
-GROUP = 'group.com.eworldq8.sunnati'
-WATCH = [(APP + '.watchkitapp', 'Sunnati Watch'),
-         (APP + '.watchkitapp.widget', 'Sunnati Watch Widget')]
+WATCH = [(APP + '.watchkitapp', 'Sunnati Watch', 'watch'),
+         (APP + '.watchkitapp.widget', 'Sunnati Watch Widget', 'watch-widget')]
 
 
 def everything(path):
@@ -58,17 +55,13 @@ def linked(one, name):
     return got if isinstance(got, list) else [got] if got else []
 
 
+def ours(name):
+    return name == APP or name.startswith(APP + '.')
+
+
 def identifiers():
-    data, beside = everything('/v1/bundleIds?limit=200&include=bundleIdCapabilities')
-    found = {}
-    for one in data:
-        name = one['attributes']['identifier']
-        if name != APP and not name.startswith(APP + '.'):
-            continue
-        can = [beside[(c['type'], c['id'])]['attributes']['capabilityType']
-               for c in linked(one, 'bundleIdCapabilities') if (c['type'], c['id']) in beside]
-        found[name] = {'id': one['id'], 'can': sorted(can), 'platform': one['attributes'].get('platform')}
-    return found
+    data, _ = everything('/v1/bundleIds?limit=200')
+    return {one['attributes']['identifier']: one['id'] for one in data if ours(one['attributes']['identifier'])}
 
 
 def profiles():
@@ -77,92 +70,66 @@ def profiles():
     for one in data:
         whose = [beside[(b['type'], b['id'])]['attributes']['identifier']
                  for b in linked(one, 'bundleId') if (b['type'], b['id']) in beside]
-        if whose and (whose[0] == APP or whose[0].startswith(APP + '.')):
-            found.append({'id': one['id'], 'of': whose[0], 'certs': [c['id'] for c in linked(one, 'certificates')],
-                          **one['attributes']})
+        if whose and ours(whose[0]) and one['attributes']['profileType'] == 'IOS_APP_STORE':
+            found.append({'of': whose[0], 'certs': [c['id'] for c in linked(one, 'certificates')], **one['attributes']})
     return found
 
 
-def inside(content):
+def allows(content):
     """What a profile allows, read off the list signed inside it."""
     raw = base64.b64decode(content)
-    return plistlib.loads(raw[raw.index(b'<?xml'):raw.index(b'</plist>') + 8])
-
-
-def groups(content):
-    return inside(content).get('Entitlements', {}).get('com.apple.security.application-groups', [])
+    return plistlib.loads(raw[raw.index(b'<?xml'):raw.index(b'</plist>') + 8])['Entitlements']
 
 
 def status():
     ids = identifiers()
-    for name in sorted(ids):
-        log('identifier %-42s %s  %s' % (name, ids[name]['platform'], ', '.join(ids[name]['can']) or 'nothing turned on'))
-    for name, _ in WATCH:
-        if name not in ids:
-            log('identifier %-42s not there' % name)
+    for name in sorted(set(ids) | {w[0] for w in WATCH}):
+        log('identifier %-42s %s' % (name, 'registered' if name in ids else 'not there'))
     for p in sorted(profiles(), key=lambda p: p['of']):
-        log('profile    %-42s %s  %s until %s  group: %s' % (
-            p['of'], p['profileType'], p['profileState'], p['expirationDate'][:10],
-            'yes' if GROUP in groups(p['profileContent']) else 'no'))
+        log('profile    %-42s %s until %s' % (p['of'], p['profileState'], p['expirationDate'][:10]))
     for c in everything('/v1/certificates?limit=200')[0]:
         log('certificate %s until %s' % (c['attributes']['certificateType'], c['attributes']['expirationDate'][:10]))
 
 
-def make():
-    ids = identifiers()
-    for name, title in WATCH:
-        if name not in ids:
-            got = api('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {
-                'identifier': name, 'name': title, 'platform': 'IOS'}}})
-            ids[name] = {'id': got['data']['id'], 'can': []}
-            log('registered %s' % name)
-        if 'APP_GROUPS' not in ids[name]['can']:
-            api('POST', '/v1/bundleIdCapabilities', {'data': {
-                'type': 'bundleIdCapabilities', 'attributes': {'capabilityType': 'APP_GROUPS', 'settings': []},
-                'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': ids[name]['id']}}}}})
-            log('App Groups turned on for %s' % name)
-
-
-def write(folder):
+def make(folder):
     ids, have = identifiers(), profiles()
-    store = [p for p in have if p['profileType'] == 'IOS_APP_STORE' and p['profileState'] == 'ACTIVE']
-    phone = [p for p in store if p['of'] == APP + '.widget' and p['certs']]
+    phone = [p for p in have if p['of'] == APP + '.widget' and p['profileState'] == 'ACTIVE' and p['certs']]
     if not phone:
         sys.exit("the phone's widget has no profile in use to take the certificate from")
-    cert = max(phone, key=lambda p: p['expirationDate'])['certs'][0]
+    newest = max(phone, key=lambda p: p['expirationDate'])
+    cert, ends = newest['certs'][0], newest['expirationDate'][:10]
     os.makedirs(folder, exist_ok=True)
-    for (name, title), file in zip(WATCH, ('watch', 'watch-widget')):
+    for name, title, file in WATCH:
         if name not in ids:
-            sys.exit('%s is not registered yet: --make first' % name)
-        mine = [p for p in have if p['of'] == name and p['name'] == title]
-        good = [p for p in mine if p['profileState'] == 'ACTIVE' and cert in p['certs']
-                and GROUP in groups(p['profileContent'])]
+            ids[name] = api('POST', '/v1/bundleIds', {'data': {'type': 'bundleIds', 'attributes': {
+                'identifier': name, 'name': title, 'platform': 'IOS'}}})['data']['id']
+            log('registered %s' % name)
+        good = [p for p in have if p['of'] == name and p['profileState'] == 'ACTIVE' and cert in p['certs']]
         if good:
             content = good[0]['profileContent']
         else:
-            for p in mine:
-                api('DELETE', '/v1/profiles/' + p['id'])
+            taken = {p['name'] for p in have}
             content = api('POST', '/v1/profiles', {'data': {
-                'type': 'profiles', 'attributes': {'name': title, 'profileType': 'IOS_APP_STORE'},
+                'type': 'profiles',
+                'attributes': {'name': title if title not in taken else title + ' ' + ends, 'profileType': 'IOS_APP_STORE'},
                 'relationships': {
-                    'bundleId': {'data': {'type': 'bundleIds', 'id': ids[name]['id']}},
+                    'bundleId': {'data': {'type': 'bundleIds', 'id': ids[name]}},
                     'certificates': {'data': [{'type': 'certificates', 'id': cert}]}}}})['data']['attributes']['profileContent']
-        if GROUP not in groups(content):
-            sys.exit('the profile of %s came without the group %s' % (name, GROUP))
+        may = allows(content)
+        team = may['com.apple.developer.team-identifier']
+        if may['application-identifier'] != team + '.' + name or team + '.*' not in may.get('keychain-access-groups', []):
+            sys.exit('the profile of %s is not what the watch is signed with' % name)
         with open(os.path.join(folder, file + '.mobileprovision'), 'wb') as f:
             f.write(base64.b64decode(content))
-        log('profile of %s, with the group, until %s' % (name, inside(content)['ExpirationDate'].date()))
+        log('%s has its profile, until %s' % (name, ends))
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--status', action='store_true')
-    ap.add_argument('--make', action='store_true')
-    ap.add_argument('--profiles', metavar='FOLDER')
+    ap.add_argument('--make', metavar='FOLDER')
     a = ap.parse_args()
     if a.make:
-        make()
-    if a.profiles:
-        write(a.profiles)
-    if a.status or not (a.make or a.profiles):
+        make(a.make)
+    if a.status or not a.make:
         status()

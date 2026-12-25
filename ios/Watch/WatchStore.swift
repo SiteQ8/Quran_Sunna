@@ -11,7 +11,10 @@ import WidgetKit
 final class WatchStore: NSObject, ObservableObject {
   static let shared = WatchStore()
 
-  @Published private(set) var data: Handed? = Handed.read()
+  @Published private(set) var data: Handed? = {
+    Shelf.begin()
+    return Handed.read()
+  }()
 
   override init() {
     super.init()
@@ -40,7 +43,7 @@ final class WatchStore: NSObject, ObservableObject {
   private func keep(_ json: String) {
     let raw = Data(json.utf8)
     guard let new = try? JSONDecoder().decode(Handed.self, from: raw), new != data else { return }
-    UserDefaults(suiteName: Handed.group)?.set(raw, forKey: Handed.key)
+    Shelf.keep(raw)
     data = new
     WidgetCenter.shared.reloadAllTimelines()
   }

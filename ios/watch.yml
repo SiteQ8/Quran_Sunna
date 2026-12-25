@@ -40,8 +40,10 @@ targets:
     entitlements:
       path: Watch/Watch.entitlements
       properties:
-        com.apple.security.application-groups:
-          - group.com.eworldq8.sunnati
+        # what the app and its complications both read (WatchShared/Shelf.swift).
+        # Any profile takes it, where a group of files is ticked by hand at Apple
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.eworldq8.sunnati.watchkitapp
 
   WatchWidget:
     type: app-extension
@@ -68,8 +70,8 @@ targets:
     entitlements:
       path: WatchWidget/WatchWidget.entitlements
       properties:
-        com.apple.security.application-groups:
-          - group.com.eworldq8.sunnati
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.eworldq8.sunnati.watchkitapp
 
 schemes:
   Watch:
