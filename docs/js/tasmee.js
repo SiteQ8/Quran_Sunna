@@ -85,10 +85,10 @@
     Store.set('tasmeeAt', at);
   }
 
-  function name(s) { return 'سورة ' + (K.surahMeta(s) || { ar: '' }).ar; }
+  function name(s) { return 'سورة ' + (K.surahMeta(s) || {}).ar; }
   function span(of) {
     of = of || at;
-    return of.f === of.t ? 'الآية ' + ar(of.f) : 'من الآية ' + ar(of.f) + ' إلى ' + ar(of.t);
+    return of.f === of.t ? 'آية ' + ar(of.f) : 'من آية ' + ar(of.f) + ' إلى ' + ar(of.t);
   }
 
   /* a sign of pause stands apart in the text and belongs to the word before it */
@@ -252,8 +252,11 @@
 
   function say() {
     if (!$('voice-title')) return;
+    /* written as the rest of the app says a surah and its verse, in one line,
+       since a language may put the word for surah after its name */
+    var sm = K.surahMeta(at.s) || {}, from = here === -1 ? at.f : words[here].a, to = here === -1 ? at.t : from;
     var now = said && said.till > Date.now() ? said.text
-      : name(at.s) + '، ' + (here === -1 ? span() : 'الآية ' + ar(words[here].a));
+      : from === to ? 'سورة ' + sm.ar + '، آية ' + ar(from) : 'سورة ' + sm.ar + '، من آية ' + ar(from) + ' إلى ' + ar(to);
     var how = mode === 'rest' ? 'توقف التسميع'
       : here === -1 ? 'ابدأ القراءة'
       : lost ? 'لم يتضح موضعك، أكمل القراءة' : 'التطبيق يتابعك';
@@ -574,6 +577,9 @@
         return '<option value="' + w[0] + '"' + (w[0] === +Store.get('tasmeeWait') ? ' selected' : '') + '>' + esc(w[1]) + '</option>';
       }).join('');
       K.enhance();
+      /* its button says a surah's name, which some languages write otherwise
+         than the same word elsewhere, الفجر and the prayer */
+      $('tasmee-surah').parentNode.setAttribute('data-tr', 'surah');
       K.syncPickers();
       draw();
     }

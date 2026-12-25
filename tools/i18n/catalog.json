@@ -11025,7 +11025,7 @@
    "index.html:1384",
    "js/app.js:4440",
    "js/float.js:69",
-   "js/tasmee.js:268"
+   "js/tasmee.js:274"
   ]
  },
  {
@@ -11711,7 +11711,7 @@
   "where": [
    "js/app.js:199",
    "js/app.js:4913",
-   "js/tasmee.js:114"
+   "js/tasmee.js:117"
   ],
   "holes": [
    "a"
@@ -13228,7 +13228,8 @@
    "js/app.js:3966",
    "js/reading.js:146",
    "js/float.js:140",
-   "js/float.js:259"
+   "js/float.js:259",
+   "js/tasmee.js:91"
   ],
   "holes": [
    "ar(a)"
@@ -14433,7 +14434,7 @@
   "kind": "text",
   "where": [
    "js/app.js:6840",
-   "js/tasmee.js:539"
+   "js/tasmee.js:553"
   ]
  },
  {
@@ -15413,7 +15414,8 @@
   "key": "سورة {0:surah}، من آية {#1} إلى {#2}",
   "kind": "pattern",
   "where": [
-   "js/app.js:7884"
+   "js/app.js:7884",
+   "js/tasmee.js:259"
   ],
   "holes": [
    "meta ? meta.ar : ''",
@@ -15492,7 +15494,7 @@
   "where": [
    "js/app.js:8082",
    "js/app.js:8111",
-   "js/tasmee.js:488"
+   "js/tasmee.js:502"
   ]
  },
  {
@@ -19639,8 +19641,7 @@
    "js/reading.js:144",
    "js/player.js:38",
    "js/float.js:139",
-   "js/float.js:259",
-   "js/tasmee.js:85"
+   "js/float.js:259"
   ],
   "holes": [
    "esc(K.surahMeta(+ref[0]).ar)"
@@ -19696,21 +19697,10 @@
   ]
  },
  {
-  "key": "الآية {#0}",
+  "key": "من آية {#0} إلى {#1}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:88",
-   "js/tasmee.js:253"
-  ],
-  "holes": [
-   "ar(of.f)"
-  ]
- },
- {
-  "key": "من الآية {#0} إلى {#1}",
-  "kind": "pattern",
-  "where": [
-   "js/tasmee.js:88"
+   "js/tasmee.js:91"
   ],
   "holes": [
    "ar(of.f)",
@@ -19721,7 +19711,7 @@
   "key": "تركت الآية {#0}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:201"
+   "js/tasmee.js:204"
   ],
   "holes": [
    "ar(list[0])"
@@ -19731,7 +19721,7 @@
   "key": "آيات تركتها: {0}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:201"
+   "js/tasmee.js:204"
   ],
   "holes": [
    "list.map(ar).join('، ')"
@@ -19741,77 +19731,77 @@
   "key": "توقف التسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:254"
+   "js/tasmee.js:260"
   ]
  },
  {
   "key": "ابدأ القراءة",
   "kind": "text",
   "where": [
-   "js/tasmee.js:255"
+   "js/tasmee.js:261"
   ]
  },
  {
   "key": "لم يتضح موضعك، أكمل القراءة",
   "kind": "text",
   "where": [
-   "js/tasmee.js:256"
+   "js/tasmee.js:262"
   ]
  },
  {
   "key": "التطبيق يتابعك",
   "kind": "text",
   "where": [
-   "js/tasmee.js:256"
+   "js/tasmee.js:262"
   ]
  },
  {
   "key": "أكمل التسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:268"
+   "js/tasmee.js:274"
   ]
  },
  {
   "key": "توقف التسميع، ابدأه من جديد",
   "kind": "text",
   "where": [
-   "js/tasmee.js:359"
+   "js/tasmee.js:372"
   ]
  },
  {
   "key": "هاتفك يتأخر عن قراءتك، اقرأ على مهل",
   "kind": "text",
   "where": [
-   "js/tasmee.js:373"
+   "js/tasmee.js:386"
   ]
  },
  {
   "key": "اسمح للتطبيق باستعمال الميكروفون من إعدادات الهاتف",
   "kind": "text",
   "where": [
-   "js/tasmee.js:405"
+   "js/tasmee.js:419"
   ]
  },
  {
   "key": "تعذر بدء التسميع، حاول مرة أخرى",
   "kind": "text",
   "where": [
-   "js/tasmee.js:405"
+   "js/tasmee.js:419"
   ]
  },
  {
   "key": "تعذر فتح الميكروفون",
   "kind": "text",
   "where": [
-   "js/tasmee.js:427"
+   "js/tasmee.js:441"
   ]
  },
  {
   "key": "قرأت من حفظك {0}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:477"
+   "js/tasmee.js:491"
   ],
   "holes": [
    "K.ayat(read, true)"
@@ -19821,7 +19811,7 @@
   "key": "كلمات تحتاج إلى مراجعة: {#0}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:479"
+   "js/tasmee.js:493"
   ],
   "holes": [
    "ar(unsure)"
@@ -19831,7 +19821,7 @@
   "key": "كلمات ظهرت لك قبل أن تقرأها: {#0}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:480"
+   "js/tasmee.js:494"
   ],
   "holes": [
    "ar(helped)"
@@ -19841,63 +19831,63 @@
   "key": "لم تحتج إلى مساعدة، بارك الله في حفظك",
   "kind": "text",
   "where": [
-   "js/tasmee.js:481"
+   "js/tasmee.js:495"
   ]
  },
  {
   "key": "سجل التطبيق أنك راجعت السورة اليوم",
   "kind": "text",
   "where": [
-   "js/tasmee.js:482"
+   "js/tasmee.js:496"
   ]
  },
  {
   "key": "أعد التسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:483"
+   "js/tasmee.js:497"
   ]
  },
  {
   "key": "يتابع التطبيق الكلمات ولا يحكم على التشكيل والتجويد، وقد يخطئ في سماعه، فاعرض حفظك على معلم متقن",
   "kind": "text",
   "where": [
-   "js/tasmee.js:483"
+   "js/tasmee.js:497"
   ]
  },
  {
   "key": "الآيات التالية",
   "kind": "text",
   "where": [
-   "js/tasmee.js:487"
+   "js/tasmee.js:501"
   ]
  },
  {
   "key": "قبل أول تسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:507"
+   "js/tasmee.js:521"
   ]
  },
  {
   "key": "يتابع التطبيق قراءتك داخل هاتفك، فلا يحفظ صوتك ولا يرسله إلى أحد",
   "kind": "text",
   "where": [
-   "js/tasmee.js:508"
+   "js/tasmee.js:522"
   ]
  },
  {
   "key": "يعرف الكلمات ولا يحكم على التشكيل والتجويد، وهو مع الكبار أدق منه مع الأطفال",
   "kind": "text",
   "where": [
-   "js/tasmee.js:508"
+   "js/tasmee.js:522"
   ]
  },
  {
   "key": "يحتاج إلى تحميل ملفاته مرة واحدة، وحجمها {0}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:508"
+   "js/tasmee.js:522"
   ],
   "holes": [
    "esc(SIZE)"
@@ -19907,43 +19897,43 @@
   "key": "ابدأ التحميل",
   "kind": "text",
   "where": [
-   "js/tasmee.js:508"
+   "js/tasmee.js:522"
   ]
  },
  {
   "key": "يجري التحميل",
   "kind": "text",
   "where": [
-   "js/tasmee.js:521"
+   "js/tasmee.js:535"
   ]
  },
  {
   "key": "اكتمل التحميل، ابدأ التسميع متى شئت",
   "kind": "text",
   "where": [
-   "js/tasmee.js:528"
+   "js/tasmee.js:542"
   ]
  },
  {
   "key": "لم يكتمل التحميل، تأكد من الاتصال وأعد المحاولة",
   "kind": "text",
   "where": [
-   "js/tasmee.js:529"
+   "js/tasmee.js:543"
   ]
  },
  {
   "key": "ملفات التسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:539",
-   "js/tasmee.js:612"
+   "js/tasmee.js:553",
+   "js/tasmee.js:629"
   ]
  },
  {
   "key": "آخر تسميع {0}، {1}",
   "kind": "pattern",
   "where": [
-   "js/tasmee.js:571"
+   "js/tasmee.js:588"
   ],
   "holes": [
    "H.whenItFalls(new Date(last.d + 'T12:00'))",
@@ -19954,35 +19944,35 @@
   "key": "لحظات ويبدأ التسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:573"
+   "js/tasmee.js:590"
   ]
  },
  {
   "key": "ابدأ التسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:573"
+   "js/tasmee.js:590"
   ]
  },
  {
   "key": "تحذف من هاتفك، وتحتاج إلى تحميلها مرة أخرى إذا أردت التسميع",
   "kind": "text",
   "where": [
-   "js/tasmee.js:612"
+   "js/tasmee.js:629"
   ]
  },
  {
   "key": "احذف الملفات",
   "kind": "text",
   "where": [
-   "js/tasmee.js:612"
+   "js/tasmee.js:629"
   ]
  },
  {
   "key": "حذف التطبيق ملفات التسميع من هاتفك",
   "kind": "text",
   "where": [
-   "js/tasmee.js:617"
+   "js/tasmee.js:634"
   ]
  },
  {

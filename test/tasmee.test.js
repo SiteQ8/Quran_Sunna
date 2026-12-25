@@ -146,7 +146,7 @@ test('each word opens as it is said, and the bar says where the reader is', asyn
   p.at([1, 1], [1, 1]); assert.deepStrictEqual(p.open(), [0]);
   p.at([1, 1], [1, 4]); assert.deepStrictEqual(p.open(), [0, 1, 2, 3], 'and what came before it in the same breath');
   p.at([1, 1], [2, 1]);
-  assert.strictEqual(p.doc.getElementById('voice-title').textContent, 'سورة الإخلاص، الآية 2');
+  assert.strictEqual(p.doc.getElementById('voice-title').textContent, 'سورة الإخلاص، آية 2');
   /* a place outside the passage, and one not sure of itself, open nothing */
   p.win.Tasmee.trial.hears({ say: 'place', turn: p.st().turn, state: 'locked', at: [113, 1, 2], from: [113, 1, 1] });
   p.win.Tasmee.trial.hears({ say: 'place', turn: p.st().turn, state: 'lost', at: null, from: null });

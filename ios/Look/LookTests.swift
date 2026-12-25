@@ -296,7 +296,7 @@ final class LookTests: XCTestCase {
     keep("recite-4-the-phone-asks")
     answer(["Allow", "السماح", "OK", "حسنًا"])
     let steps: [(XCUIElement, String)] = [
-      (page.staticTexts["سورة النبأ، الآية 6"].firstMatch, "recite-5-follows"),
+      (page.staticTexts["سورة النبأ، آية 6"].firstMatch, "recite-5-follows"),
       (page.staticTexts["تركت الآية 10"].firstMatch, "recite-6-a-verse-left-out"),
       (page.buttons["أعد التسميع"].firstMatch, "recite-7-how-it-went")
     ]
