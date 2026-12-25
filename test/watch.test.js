@@ -106,6 +106,18 @@ test('the watch reads every part of what it is handed, by the names the page giv
   asked.forEach((k) => assert.ok(w.words[k], 'the page never gives ' + k));
 });
 
+test('the watch leaves it where its complications can read it', () => {
+  const read = (f) => fs.readFileSync(path.join(IOS, f), 'utf8');
+  const all = ['Watch/WatchStore.swift', 'Watch/SunnatiWatch.swift', 'WatchWidget/WatchWidget.swift', 'WatchShared/Handed.swift', 'WatchShared/Shelf.swift'].map(read).join('\n');
+  /* one item of the keychain, in the group both are signed with: a group of
+     files would have to be ticked by hand in the account at Apple */
+  assert.ok(!/suiteName|application-groups/.test(all + read('watch.yml')));
+  const groups = [...read('watch.yml').matchAll(/keychain-access-groups:\n\s+- (\S+)/g)].map((m) => m[1]);
+  assert.deepStrictEqual(groups, ['$(AppIdentifierPrefix)com.eworldq8.sunnati.watchkitapp', '$(AppIdentifierPrefix)com.eworldq8.sunnati.watchkitapp']);
+  assert.ok(/Shelf\.keep\(raw\)\s+data = new\s+WidgetCenter\.shared\.reloadAllTimelines\(\)/.test(read('Watch/WatchStore.swift')), 'and they are told once it is there');
+  assert.ok(/kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly/.test(read('WatchShared/Shelf.swift')), 'the face turns while the watch lies locked');
+});
+
 test('and so does the watch of an Android phone', () => {
   const app = watched({ platform: () => 'android' });
   const { win } = boot({ bridge: app, now: now });

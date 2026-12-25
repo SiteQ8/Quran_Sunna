@@ -12435,13 +12435,13 @@ test('both store pages are written only by hand, every language in one run', () 
   assert.ok(/--text play\/listing\n/.test(play), 'the words of every language, from the folder of them all');
   assert.ok(play.indexOf('--feature play/feature-graphic-1024x500.png --phone play/listing/phone') !== -1, 'each language finds its pictures beside the Arabic');
   assert.ok(/send\|replace\)[\s\S]*?--text ios\/store \\\s*--shots ios\/screenshots\/6\.9-inch \\/.test(asc), 'a version sent carries every language\'s phone pictures');
-  /* the watch's go with a version only once the watch itself does */
+  /* the watch goes in every build that is signed and sent, and its pictures
+     with it: a version without it would take it off the wrists that have it */
   const build = fs.readFileSync(path.join(STORE_ROOT, '.github', 'workflows', 'ios.yml'), 'utf8');
-  [asc, build].forEach((flow) => {
-    assert.ok(flow.indexOf('${WATCH:+--watch ios/screenshots/watch}') !== -1, 'the pictures of the watch are sent when there is one');
-    assert.ok(/WATCH: \$\{\{ secrets\.IOS_PROFILE_WATCH != '' && secrets\.IOS_PROFILE_WATCH_WIDGET != ''/.test(flow), 'which its two profiles say');
-  });
-  assert.ok(build.indexOf('xcodegen generate ${WATCH:+--spec watch.yml}') !== -1, 'and the same two put the watch into the app');
+  assert.ok(asc.indexOf('--wait 10 --watch ios/screenshots/watch \\') !== -1);
+  assert.ok(build.indexOf('python3 tools/ios/asc-ids.py --make "$RUNNER_TEMP/wrist"\n          echo "WATCH=yes" >> "$GITHUB_ENV"') !== -1, 'its two profiles come from the account');
+  assert.ok(build.indexOf('xcodegen generate ${WATCH:+--spec watch.yml}') > build.indexOf('echo "WATCH=yes"'), 'before the project is made, which they put it into');
+  assert.ok(build.indexOf('WATCH: ${{ needs.build.outputs.watch }}') !== -1 && build.indexOf('${WATCH:+--watch ios/screenshots/watch}') !== -1);
   const tool = fs.readFileSync(path.join(STORE_ROOT, 'tools', 'android', 'play-listing.py'), 'utf8');
   assert.ok(tool.indexOf("pu.call('PUT', f'{base}/edits/{edit}/listings/{lang}', tok, dict(words, language=lang))") !== -1, 'a page Play does not have yet is made');
 });

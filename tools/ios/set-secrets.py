@@ -12,10 +12,6 @@
 أو من الشهادة والمفتاح مباشرة، فيصنع الـp12 بنفسه:
         --cer distribution.cer --key sunnati.key --p12-password '...'
 
-ولساعة Apple، ملفّا تخويلها:
-        --profile-watch SunnatiWatch.mobileprovision \
-        --profile-watch-widget SunnatiWatchWidget.mobileprovision
-
 ولأندرويد، مفتاح الرفع الذي يعرفه Play:
         --keystore sunnati-upload.keystore --keystore-password '...' \
         --key-alias sunnati --key-password '...'
@@ -74,8 +70,6 @@ def main():
     ap.add_argument('--p12-password')
     ap.add_argument('--profile')
     ap.add_argument('--profile-widget')
-    ap.add_argument('--profile-watch')
-    ap.add_argument('--profile-watch-widget')
     ap.add_argument('--asc-key-id')
     ap.add_argument('--asc-issuer-id')
     ap.add_argument('--asc-p8')
@@ -101,8 +95,6 @@ def main():
     if a.p12_password: secrets['IOS_CERT_PASSWORD'] = a.p12_password
     if a.profile: secrets['IOS_PROFILE'] = b64file(a.profile)
     if a.profile_widget: secrets['IOS_PROFILE_WIDGET'] = b64file(a.profile_widget)
-    if a.profile_watch: secrets['IOS_PROFILE_WATCH'] = b64file(a.profile_watch)
-    if a.profile_watch_widget: secrets['IOS_PROFILE_WATCH_WIDGET'] = b64file(a.profile_watch_widget)
     if a.asc_key_id: secrets['ASC_KEY_ID'] = a.asc_key_id
     if a.asc_issuer_id: secrets['ASC_ISSUER_ID'] = a.asc_issuer_id
     if a.asc_p8: secrets['ASC_KEY_P8'] = b64file(a.asc_p8)

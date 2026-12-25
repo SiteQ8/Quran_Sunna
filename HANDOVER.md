@@ -120,21 +120,14 @@ cd android && ./gradlew --no-daemon bundleRelease assembleRelease
   يمر القارئ ويصورها. وإرسالها من تشغيل **Android** باختيار `wear`، بعد أن يضاف
   Wear OS في Play Console من Advanced settings ثم Form factors، ويحتاج صورة
   واحدة مربعة على الأقل في صفحة المتجر.
-- **ساعة Apple**: تدخل في تطبيق الآيفون متى وُضع لها ملفّا تخويل، وتفصيلها في
+- **ساعة Apple**: تدخل في تطبيق الآيفون مع كل بناء يرفع، وتفصيلها في
   `ios/README.md`.
 
-ومع أول إصدار فيه ساعة تضاف إلى صفحتي الخصوصية فقرة عنها، وهذا نصها:
+وفي صفحتي الخصوصية فقرة عن ساعة Apple. ومع أول إصدار لساعات أندرويد تضاف مثلها
+إلى جزء تطبيق أندرويد، وفيها أن الهاتف يرسل إلى الساعة كذلك مكانك مقربا إلى نحو
+عشرة كيلومترات لتعرف جهة الشمال، وبالإنجليزية:
 
-> وإن وضعت سنتي على ساعتك أرسل إليها هاتفك مواقيت شهر واتجاه القبلة وأذكار
-> مسبحتك، ومعها مكانك مقربا إلى نحو عشرة كيلومترات لتعرف الساعة جهة الشمال،
-> وتعيد إليه ما عددته عليها، يجري ذلك بين جهازيك من طريق نظام الهاتف ولا يمر
-> بنا.
-
-> If you put Sunnati on your watch, your phone sends it a month of prayer times,
-> the direction of the qibla and the adhkar of your tasbih, with your place
-> rounded to some ten kilometres so the watch can find the north, and the watch
-> sends back what you counted on it. This passes between your two devices by the
-> phone's own system and never through us.
+> with your place rounded to some ten kilometres so the watch can find the north
 
 ### التسميع
 

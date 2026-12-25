@@ -11,10 +11,6 @@
 #   IOS_CERT_PASSWORD     the password you gave that .p12
 #   IOS_PROFILE           the app's provisioning profile, base64 of the .mobileprovision
 #   IOS_PROFILE_WIDGET    the widget's, the same way: two bundle ids, two profiles
-#   IOS_PROFILE_WATCH, IOS_PROFILE_WATCH_WIDGET
-#                         the same for the Apple Watch and its complications. With
-#                         both of them the watch goes inside the app, and without
-#                         them the app is built as it always was
 #   IOS_TEAM_ID           the ten characters Apple calls your Team ID
 #
 # And three more to send the build to App Store Connect from here, so no mac
@@ -96,6 +92,7 @@ jobs:
       uploaded: ${{ steps.upload.outputs.uploaded }}
       version: ${{ steps.numbers.outputs.version }}
       number: ${{ steps.numbers.outputs.number }}
+      watch: ${{ steps.wrist.outputs.watch }}
 
     steps:
       - uses: actions/checkout@v7
@@ -196,13 +193,6 @@ jobs:
       - name: XcodeGen
         run: brew install xcodegen
 
-      - name: اصنع المشروع
-        env:
-          WATCH: ${{ secrets.IOS_PROFILE_WATCH != '' && secrets.IOS_PROFILE_WATCH_WIDGET != '' && 'yes' || '' }}
-        run: |
-          cd ios && xcodegen generate ${WATCH:+--spec watch.yml}
-          echo "WATCH=$WATCH" >> "$GITHUB_ENV"
-
       # Without secrets the build stops here, having proved it compiles. With
       # them it goes on to sign and package.
       - name: هل هناك توقيع
@@ -217,6 +207,26 @@ jobs:
             echo "ready=no" >> "$GITHUB_OUTPUT"
             echo "::notice::أسرار التوقيع ناقصة، سيُبنى بلا توقيع للتحقق فقط"
           fi
+
+      # The watch goes inside the app. Its identifiers and their profiles are read
+      # from the account itself, with the key the build is sent with, and made
+      # there the first time, so every build that is signed and sent has it.
+      - name: ملفا الساعة
+        id: wrist
+        if: steps.signing.outputs.ready == 'yes'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$ASC_KEY_P8" ] || { echo "::notice::لا مفتاح App Store Connect، فالتطبيق بلا ساعة"; exit 0; }
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+          python3 tools/ios/asc-ids.py --make "$RUNNER_TEMP/wrist"
+          echo "WATCH=yes" >> "$GITHUB_ENV"
+          echo "watch=yes" >> "$GITHUB_OUTPUT"
+
+      - name: اصنع المشروع
+        run: cd ios && xcodegen generate ${WATCH:+--spec watch.yml}
 
       - name: ابنِ بلا توقيع
         if: steps.signing.outputs.ready == 'no'
@@ -241,8 +251,6 @@ jobs:
           CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
           PROFILE: ${{ secrets.IOS_PROFILE }}
           PROFILE_WIDGET: ${{ secrets.IOS_PROFILE_WIDGET }}
-          PROFILE_WATCH: ${{ secrets.IOS_PROFILE_WATCH }}
-          PROFILE_WATCH_WIDGET: ${{ secrets.IOS_PROFILE_WATCH_WIDGET }}
         run: |
           KEYCHAIN="$RUNNER_TEMP/build.keychain"
           PASS=$(openssl rand -base64 24)
@@ -269,8 +277,8 @@ jobs:
           echo "PROFILE_APP=$(name_of "$DIR/sunnati.mobileprovision")" >> "$GITHUB_ENV"
           echo "PROFILE_WIDGET=$(name_of "$DIR/sunnati-widget.mobileprovision")" >> "$GITHUB_ENV"
           if [ -n "$WATCH" ]; then
-            echo "$PROFILE_WATCH" | base64 --decode > "$DIR/sunnati-watch.mobileprovision"
-            echo "$PROFILE_WATCH_WIDGET" | base64 --decode > "$DIR/sunnati-watch-widget.mobileprovision"
+            cp "$RUNNER_TEMP/wrist/watch.mobileprovision" "$DIR/sunnati-watch.mobileprovision"
+            cp "$RUNNER_TEMP/wrist/watch-widget.mobileprovision" "$DIR/sunnati-watch-widget.mobileprovision"
             echo "PROFILE_WATCH=$(name_of "$DIR/sunnati-watch.mobileprovision")" >> "$GITHUB_ENV"
             echo "PROFILE_WATCH_WIDGET=$(name_of "$DIR/sunnati-watch-widget.mobileprovision")" >> "$GITHUB_ENV"
           fi
@@ -575,7 +583,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           SEND: ${{ inputs.store }}
-          WATCH: ${{ secrets.IOS_PROFILE_WATCH != '' && secrets.IOS_PROFILE_WATCH_WIDGET != '' && 'yes' || '' }}
+          WATCH: ${{ needs.build.outputs.watch }}
         run: |
           python3 tools/ios/asc-release.py ${WATCH:+--watch ios/screenshots/watch} \
             --version "${{ needs.build.outputs.version }}" --build "${{ needs.build.outputs.number }}" \
