@@ -4,9 +4,6 @@ import UserNotifications
 import AVFoundation
 import WidgetKit
 import StoreKit
-#if DEBUG
-import MediaPlayer
-#endif
 
 /* wrapped so the app still builds where WidgetKit is missing */
 enum WidgetCentre {
@@ -917,32 +914,12 @@ final class ReaderController: UIViewController, WKScriptMessageHandler, WKNaviga
      (ios/Look), once the page answers. The finish of its loading says little
      there, where it can come half a minute after the page is in use. A build for
      the store is not made with this in it. */
-  private var own: AVAudioPlayer?
-
   private func doWhenReady(_ tries: Int = 0) {
     let args = ProcessInfo.processInfo.arguments
     /* -settings: the page of this app in the phone's settings, which only the
        app itself can open */
     if args.contains("-settings"), let page = URL(string: UIApplication.openSettingsURLString) {
       DispatchQueue.main.asyncAfter(deadline: .now() + 2) { UIApplication.shared.open(page) }
-      return
-    }
-    /* -player: a player of the app's own with the app's picture, to set beside
-       the one the page gives the phone */
-    if args.contains("-player"), let clip = Bundle.main.url(forResource: "takbir", withExtension: "caf") {
-      try? AVAudioSession.sharedInstance().setActive(true)
-      own = try? AVAudioPlayer(contentsOf: clip)
-      own?.numberOfLoops = -1
-      own?.play()
-      let size = CGSize(width: 512, height: 512)
-      let art = UIGraphicsImageRenderer(size: size).image { c in
-        UIColor.brown.setFill(); c.fill(CGRect(origin: .zero, size: size))
-        UIColor.yellow.setFill(); c.cgContext.fillEllipse(in: CGRect(x: 96, y: 96, width: 320, height: 320))
-      }
-      MPRemoteCommandCenter.shared().pauseCommand.addTarget { _ in .success }
-      MPNowPlayingInfoCenter.default().nowPlayingInfo = [
-        MPMediaItemPropertyTitle: "native", MPMediaItemPropertyArtist: "native", MPMediaItemPropertyPlaybackDuration: 300,
-        MPNowPlayingInfoPropertyPlaybackRate: 1, MPMediaItemPropertyArtwork: MPMediaItemArtwork(boundsSize: size) { _ in art }]
       return
     }
     guard let d = args.firstIndex(of: "-do"), d + 1 < args.count, tries < 120,

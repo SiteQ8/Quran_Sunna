@@ -241,32 +241,12 @@ final class LookTests: XCTestCase {
       open("App.state.tasbih.index=0;App.state.tasbih.count=0;App.go('tasbih');for(var i=0;i<21;i++)App.helpers.countTasbih()", wait: 4)
       XCUIDevice.shared.press(.home)
       sleep(wait)
-    }
-    toLock()
-    keep("store-lock-" + tongue)
-  }
-
-  /* The phone's own player on the lock screen, and what becomes of the picture
-     it is given: as the page gives it, in other ways, and by the app itself. */
-  func test9Player() {
-    let canvas = "(function(){var c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');x.fillStyle='#8e2424';x.fillRect(0,0,512,512);x.fillStyle='#ffe0b3';x.arc(256,256,160,0,7);x.fill();return c.toDataURL('image/png')})()"
-    let ways = [("page", ""), ("data", "[{src:" + canvas + ",sizes:'512x512',type:'image/png'}]")]
-    for (name, list) in ways {
-      open("App.state.surah=2;App.go('reader');App.helpers.reciteFrom(2, 282);" + (list.isEmpty ? "" :
-        "setTimeout(function(){navigator.mediaSession.metadata=new MediaMetadata({title:'" + name + "',artist:'trial',artwork:" + list + "})},5000)"), wait: 10)
-      XCUIDevice.shared.press(.home)
-      sleep(2)
       toLock()
-      keep("player-" + name)
+      /* the phone may still ask whether the cards may stay, in a language of
+         its own: yes is the button on the right, or nothing is there */
+      if wait > 10 { board.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.813)).tap(); sleep(2) }
     }
-    let app = XCUIApplication()
-    app.launchArguments = ["-shooting", "-player"]
-    app.launch()
-    sleep(12)
-    XCUIDevice.shared.press(.home)
-    sleep(2)
-    toLock()
-    keep("player-native")
+    keep("store-lock-" + tongue)
   }
 
   func test6English() {
