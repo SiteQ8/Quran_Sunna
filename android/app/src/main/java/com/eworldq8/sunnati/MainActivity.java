@@ -409,6 +409,19 @@ public class MainActivity extends Activity {
            and the window shows it still */
         if (in && web != null) web.onResume();
         tellPage("App.helpers.floating(" + in + ")");
+        if (small) drawAgain();
+    }
+
+    /* The web view goes through several sizes on its way into the window, and on
+       android 16 it could miss the last of them and draw nothing there until the
+       page changed. It is asked again as the window comes to rest. */
+    private void drawAgain() {
+        for (int wait : new int[] { 100, 400, 1000, 2000 }) {
+            root.postDelayed(new Runnable() {
+                @Override
+                public void run() { if (small && web != null) web.invalidate(); }
+            }, wait);
+        }
     }
 
     /* The page keeps the size it has on the full screen and is drawn smaller,

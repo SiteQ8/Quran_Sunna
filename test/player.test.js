@@ -256,6 +256,21 @@ test('a tasbih stays in the window until its target, and the button counts there
   win.App.helpers.floating(false);
 });
 
+test('something in the window always changes, or android 16 shows it empty', async () => {
+  const { win, doc } = boot({ bridge: phone() });
+  win.App.go('tasbih');
+  for (let i = 0; i < 5; i++) win.App.helpers.countTasbih();
+  win.App.helpers.floating(true);
+  const seen = new Set();
+  for (let i = 0; i < 14; i++) {
+    seen.add(doc.getElementById('float').style.opacity);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.strictEqual(seen.size, 2, 'it is painted anew twice in a second with not a bead counted');
+  seen.forEach((o) => assert.ok(+o >= 0.999, 'by less than an eye can tell'));
+  win.App.helpers.floating(false);
+});
+
 test('a finished tasbih, an old one and a window turned off ask for nothing', () => {
   const app = phone(), now = new Date(2026, 11, 24, 18);
   const { win, doc } = boot({ bridge: app, now: now });
@@ -328,6 +343,7 @@ test('the activity opens the window, and the page keeps its size under it', () =
   assert.ok(/onUserLeaveHint\(\) \{[\s\S]*?SDK_INT < 31[\s\S]*?openWindow\(\)/.test(main), 'and android 8 to 11 open it themselves');
   assert.ok(main.indexOf('new FrameLayout.LayoutParams(\n            small ? pageWidth') !== -1);
   assert.ok(main.indexOf('App.helpers.floating(') !== -1 && main.indexOf('App.helpers.mediaKey') !== -1);
+  assert.match(main, /if \(small\) drawAgain\(\);[\s\S]*web\.invalidate\(\)/, 'and the page is asked to draw again once the window has come to rest');
   const bridge = java('Bridge.java');
   ['showPlayer', 'showSounding', 'canFloat', 'floatWith'].forEach(function (m) {
     assert.ok(new RegExp('@JavascriptInterface\\s+public [a-zA-Z]+ ' + m + '\\(').test(bridge), 'the bridge offers ' + m);

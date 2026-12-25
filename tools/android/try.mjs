@@ -85,6 +85,25 @@ function windowAt() {
   const m = /mBounds=Rect\((\d+), (\d+) - (\d+), (\d+)\)/.exec(at) || /bounds=\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(at);
   return m ? { x: (+m[1] + +m[3]) / 2, y: (+m[2] + +m[4]) / 2, w: m[3] - m[1], h: m[4] - m[2] } : null;
 }
+/* how much of the window is anything but its paper: a web view can hold the
+   right page and draw none of it */
+function inked() {
+  const box = windowAt();
+  if (!box) return 0;
+  const raw = adb('exec-out', 'screencap'), w = raw.readUInt32LE(0), h = raw.readUInt32LE(4), head = raw.length - w * h * 4;
+  const seen = new Map(); let all = 0;
+  for (let y = Math.round(box.y - box.h / 2) + 16; y < box.y + box.h / 2 - 16; y += 3) {
+    for (let x = Math.round(box.x - box.w / 2) + 16; x < box.x + box.w / 2 - 16; x += 3) {
+      const c = raw.readUInt32LE(head + (y * w + x) * 4); seen.set(c, (seen.get(c) || 0) + 1); all++;
+    }
+  }
+  return Math.round((1 - Math.max(...seen.values()) / all) * 1000) / 10;
+}
+async function notEmpty() {
+  const from = Date.now(); let much = inked();
+  while (much <= 1 && Date.now() - from < 6000) { await wait(300); much = inked(); }
+  say(much > 1, 'and it is not empty', much + '% of it, after ' + (Date.now() - from) + ' ms');
+}
 const session = () => { const all = sh('dumpsys media_session'); const i = all.indexOf('sunnati ' + APP); return i === -1 ? '' : all.slice(i, i + 1600); };
 const key = (code) => sh('input keyevent ' + code);
 const home = () => key(3);
@@ -140,6 +159,7 @@ say(await page('(function () { var f = document.getElementById("float"), r = f &
   'and what stands in it is drawn over the page', await page('JSON.stringify(document.getElementById("float") && document.getElementById("float").getBoundingClientRect())'));
 say(await page('innerWidth') === wide && await page('innerHeight') === high, 'and keeps its own size under it', await page('innerWidth + "x" + innerHeight') + ' was ' + wide + 'x' + high);
 picture('2-window');
+await notEmpty();
 
 let at = await page('App.state.recite.a');
 key(87); await wait(2500);
@@ -184,6 +204,7 @@ await wait(1500);
 say(await page('App.state.audio && !App.state.audio.paused').catch(() => false), 'the last step back leaves the app and not the recitation');
 say(await page('performance.timeOrigin').catch(() => 0) === since, 'and opens nothing anew on the way');
 picture('6-back-button');
+if (pinned()) await notEmpty();
 back(); await wait(2500);
 console.log('      ' + await stands());
 
@@ -191,6 +212,7 @@ console.log('      ' + await stands());
 await page('Store.set("reciter", "ar.minshawi"); App.helpers.playWholeSurah(36); 1');
 say(await until('App.state.audio && App.state.audio.duration > 60 && App.state.audio.currentTime > 0.3', 40), 'a surah in one recording knows its length', await page('App.state.audio && App.state.audio.duration'));
 home(); await wait(6000); picture('7-surah');
+await notEmpty();
 key(86); await wait(2500);
 say(await page('!App.state.audio'), 'stop stops it');
 say(!/AudioService/.test(sh('dumpsys activity services ' + APP)), 'and the notice goes');
@@ -202,6 +224,7 @@ await wait(800);
 home(); await wait(6000);
 say(pinned(), 'leaving in the middle of a tasbih opens the window');
 picture('8-tasbih');
+await notEmpty();
 const beads = windowAt();
 if (beads) {
   /* the first tap calls the buttons up, and android 11 makes the window larger
