@@ -221,6 +221,12 @@ jobs:
               sleep 6
               xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-kept.png" >/dev/null 2>&1
             done
+            # put on again over itself, and the watch asks its complications to
+            # draw: they are a process of their own, and say what they found
+            xcrun simctl install "$ID" "$APP"
+            sleep 20
+            xcrun simctl spawn "$ID" log show --last 1m --style compact --predicate 'process == "WatchWidget" AND eventMessage CONTAINS "sunnati face"' \
+              | grep -o "sunnati face.*" | sort | uniq -c || true
             xcrun simctl shutdown "$ID"
           done 3< "$RUNNER_TEMP/watches"
           ls "$RUNNER_TEMP/look"
