@@ -136,10 +136,11 @@
   .things span{max-width:var(--measure)}
   .things{
     list-style:none; margin:0; padding:0; display:grid; gap:1px;
-    grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); background:var(--line);
+    grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); background:var(--raised);
     border:1px solid var(--line); border-radius:14px; overflow:hidden;
   }
-  .things li{background:var(--raised); padding:1.3rem 1.4rem}
+  /* كل خانة ترسم خطها، فإذا نقص العدد عن الصف بقي مكانها بلون الورقة */
+  .things li{outline:1px solid var(--line); padding:1.3rem 1.4rem}
   .things b{display:block; font-family:'Amiri',serif; font-weight:700; font-size:1.2rem; margin-bottom:.2rem}
   .things span{color:var(--ink-3); font-size:.94rem; line-height:1.65}
 
@@ -224,7 +225,7 @@
     <section class="hour">
       <div>
         <h2 class="when">الظهر <span class="clock">11:41 ص</span></h2>
-        <p>المصحف كاملا برواية حفص عن عاصم بالرسم العثماني، تقرؤه بالسور أو صفحة صفحة كالمطبوع، ومعه التفسير الميسر.</p>
+        <p>المصحف كاملا برواية حفص عن عاصم بالرسم العثماني، تقرؤه بالسور أو صفحة صفحة كالمطبوع، ومعه التفسير الميسر وألوان التجويد ومعاني الكلمات.</p>
         <p>والمصحف محفوظ في جهازك، فتقرؤه في مسجد لا شبكة فيه كما تقرؤه في بيتك.</p>
       </div>
       <figure class="shot"><img src="screens/intro/3-quran.webp" width="620" height="1347" alt="المصحف: قائمة السور والبحث في كلمات القرآن" loading="lazy" decoding="async"></figure>
@@ -263,9 +264,12 @@
     <ul class="things">
       <li><b>القبلة</b><span>اتجاه الكعبة من موقعك، وخريطة المساجد القريبة</span></li>
       <li><b>صفة العمرة</b><span>من الميقات إلى التحلل مرحلة مرحلة، وتحفظ لك أين وصلت</span></li>
-      <li><b>خطة الختمة</b><span>تختار مدتها فتقسم لك وردك وتتابعه</span></li>
+      <li><b>التسميع</b><span>تقرأ من حفظك والنص مغطى، فتظهر الكلمات مع صوتك</span></li>
+      <li><b>خطة الختمة</b><span>تختار مدتها فتقسم لك وردك وتتابعه، ولك أن تختم مع أهلك</span></li>
       <li><b>صلاتي</b><span>تسجل صلواتك الخمس، وترى شهرك كاملا</span></li>
       <li><b>السنن اليومية</b><span>على كتاب المنح العلية، ويبدأ العد كل فجر</span></li>
+      <li><b>رمضان</b><span>الإمساك والإفطار في مدينتك، وما صمته وما عليك قضاؤه</span></li>
+      <li><b>تذكيراتك</b><span>تكتب ما تريد أن تذكر به، ويصلك مع صلاة أو في ساعة تحددها</span></li>
       <li><b>التقويم الهجري</b><span>الأيام البيض وعاشوراء وعرفة ورمضان، ومعها تذكير قبلها</span></li>
     </ul>
   </section>
@@ -274,6 +278,7 @@
     <h2>وما لا يفعله</h2>
     <p>لا يطلب حسابا ولا رقم هاتف ولا بريدا، وليس فيه إعلان ولا شراء ولا شيء مدفوع.</p>
     <p>ولا يتتبعك ولا يحلل استعمالك، وموقعك تحسب به المواقيت والقبلة في جهازك، ولا يرسل إلا حين تفتح خريطة المساجد القريبة بنفسك.</p>
+    <p>وصوتك في التسميع يسمعه جهازك وحده، فلا يحفظ ولا يرسل.</p>
     <p>وما تسجله من ورد وأذكار وصلوات يبقى في جهازك، فإن حذفت التطبيق ذهب معه.</p>
   </section>
 
