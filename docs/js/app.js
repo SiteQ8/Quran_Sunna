@@ -714,6 +714,9 @@
       var known = typeof HISN !== 'undefined' && HISN.some(function (c) { return c.id === chapter; });
       return known ? { name: 'hisn', hisn: chapter } : { name: 'hisn' };
     }
+    /* a phone that cannot follow a voice is taken to what it does have of
+       memorising */
+    if (name === 'tasmee' && !(window.Tasmee && window.Tasmee.able())) return { name: 'hifz' };
     return $('v-' + name) ? { name: name } : null;
   }
 
@@ -751,6 +754,7 @@
     fitPageNav(target);
     updateReadProgress();
     if (window.Float) window.Float.tell();
+    if (window.Tasmee && name !== 'tasmee') window.Tasmee.left();
 
     if (!silent) pushAddress(name);
   }
@@ -3950,6 +3954,7 @@
       (canMakeVideo(s, a) ? service('share-video', 'play', 'مقطع فيديو') : '') +
       service('copy', 'text', 'نسخ الآية') +
       service('memorise', 'refresh', 'كرّر للحفظ') +
+      (window.Tasmee && window.Tasmee.able() ? service('tasmee-open', 'mic', 'التسميع من هنا') : '') +
       '<button class="service" data-page="' + Mushaf.pageOf(s, a) + '">' + icon('book') + '<span>أول الصفحة</span></button>' +
       '</div>' +
       '<div class="marks" role="group" aria-label="علامة على الآية">' +
@@ -6841,6 +6846,7 @@
     host.innerHTML = rows.length
       ? rows.join('') + '<p class="setting-note" style="margin-top:8px">المجموع نحو ' + megabytes(totalBytes) + '</p>'
       : '<p class="setting-note">لم تحفظ سورة بعد، وفي المصحف عند كل سورة زر يحفظها</p>';
+    if (window.Tasmee) window.Tasmee.savedRow(host);
   }
 
   /* ---------------- search ---------------- */
@@ -8077,7 +8083,7 @@
           '<span class="row-title" data-tr="surah">' + esc(meta.ar) + '</span>' +
           '<span class="row-note">' + esc(due.r === Store.dayKey() ? 'راجعتها اليوم' : due.r ? 'آخر مراجعة ' + whenItFalls(dateOfStamp(due.r)) : 'لم تراجعها بعد') + '</span></span></div>' +
           '<div class="mark-choices"><button class="btn btn-primary" data-surah="' + meta.n + '">' + icon('book') + 'افتحها في المصحف</button>' +
-          '<button class="btn btn-ghost" data-act="hifz-reviewed" data-ref="' + meta.n + '">' + icon('check') + 'راجعتها</button></div>'
+          '<button class="btn btn-ghost" data-act="hifz-reviewed" data-ref="' + meta.n + '">' + icon('check') + 'راجعتها</button>' + tasmeeButton(meta.n) + '</div>'
           : '<p class="setting-note">إذا علّمت سورة حفظتها جاءتك هنا في دورها للمراجعة، الأقدم مراجعة أولاً</p>');
     }
     if ($('hifz-list')) {
@@ -8105,7 +8111,13 @@
       '<div class="mark-choices">' + choice(2, 'check', 'حفظتها') + choice(1, 'book', 'أحفظها الآن') +
       (st ? choice(0, 'close', 'امسح العلامة') : '') + '</div>' +
       '<div class="mark-choices" style="margin-top:12px"><button class="btn btn-ghost" data-surah="' + n + '">' + icon('book') + 'افتحها في المصحف</button>' +
-      '<button class="btn btn-ghost" data-act="hifz-repeat" data-ref="' + n + '">' + icon('refresh') + 'كرّر للحفظ</button></div>');
+      '<button class="btn btn-ghost" data-act="hifz-repeat" data-ref="' + n + '">' + icon('refresh') + 'كرّر للحفظ</button>' + tasmeeButton(n) + '</div>');
+  }
+
+  /* to recite it from memory, on a phone that can follow the voice (tasmee.js) */
+  function tasmeeButton(n) {
+    return window.Tasmee && window.Tasmee.able()
+      ? '<button class="btn btn-ghost" data-act="tasmee-open" data-ref="' + n + '">' + icon('mic') + 'التسميع</button>' : '';
   }
 
   /* ---------------- الزكاة ---------------- */
@@ -12663,7 +12675,21 @@
       return { seen: 'newsSeen', id: NEWS.id, steps: NEWS.steps.filter(function (s) { return !s.only || s.only(); }) };
     }
     var own = appNews();
-    return own && Store.get('appNewsSeen') !== own.id ? { seen: 'appNewsSeen', id: own.id, steps: own.steps } : null;
+    if (own && Store.get('appNewsSeen') !== own.id) return { seen: 'appNewsSeen', id: own.id, steps: own.steps };
+    var recite = tasmeeNews();
+    return recite && Store.get('tasmeeNewsSeen') !== recite.id ? { seen: 'tasmeeNewsSeen', id: recite.id, steps: recite.steps } : null;
+  }
+
+  /* and at one after it, on a phone that can follow a voice, that he can recite
+     from memory */
+  function tasmeeNews() {
+    if (!window.Tasmee || !window.Tasmee.able()) return null;
+    return { id: '1', steps: [
+      { title: 'الجديد في سُنّتي',
+        body: 'اقرأ الآن من حفظك ويتابعك التطبيق كلمة بكلمة، فإذا توقفت ظهرت لك الكلمة التالية.', next: 'اعرضه' },
+      { go: 'hifz', at: '#hifz-list [data-hifz]', round: 16, title: 'التسميع',
+        body: 'اضغط السورة التي تحفظها ثم التسميع، وتجده كذلك إذا ضغطت آية في المصحف.', next: 'تم' }
+    ] };
   }
 
   function tourSteps() { return tour.steps || TOUR; }
@@ -12730,6 +12756,7 @@
     var own = appNews();
     Store.set('newsSeen', NEWS.id);
     if (own) Store.set('appNewsSeen', own.id);
+    if (tasmeeNews()) Store.set('tasmeeNewsSeen', tasmeeNews().id);
     return startTour(false);
   }
 
@@ -13311,7 +13338,7 @@
       shareApp: shareApp, shareWords: shareWords, rateApp: rateApp, storeLink: storeLink, sendFeedback: sendFeedback,
       feedbackUrl: feedbackUrl, openOutside: openOutside, links: LINKS, countDay: countDay, maybeAskRating: maybeAskRating, cardWords: cardWords,
       offerPlay: offerPlay, onAndroidWeb: onAndroidWeb, offerArabic: offerArabic,
-      checkAppUpdate: checkAppUpdate, olderThan: olderThan, newsSteps: NEWS, appNews: appNews,
+      checkAppUpdate: checkAppUpdate, olderThan: olderThan, newsSteps: NEWS, appNews: appNews, tasmeeNews: tasmeeNews,
       handRecordToApp: handRecordToApp, sayRecordBack: sayRecordBack,
       cameBefore: cameBefore, firstOpenToday: firstOpenToday, openingState: opening, maybeStartTour: maybeStartTour, startTour: startTour, stepTour: stepTour, endTour: endTour,
       tourSteps: TOUR, tourState: tour

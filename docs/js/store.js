@@ -64,6 +64,13 @@
     /* the surahs the reader memorised or is memorising, each with the day he
        last reviewed it: { 67: { st: 2, r: '2026-11-06' } } */
     hifz: {},
+    /* reciting from memory (js/tasmee.js): the passage chosen last, how many
+       seconds of quiet before the next word shows, and how each surah went the
+       last time: { 67: { d: '2026-12-25', f: 1, t: 30, h: words shown, l: verses
+       left out } } */
+    tasmeeAt: null,
+    tasmeeWait: 6,
+    tasmee: {},
     preAdhan: 0,
     /* a call at the iqama of each prayer, at the minutes set for the mosque */
     iqamaCall: false,
@@ -143,6 +150,7 @@
     newsSeen: '',
     /* the same for what came with the app from its store */
     appNewsSeen: '',
+    tasmeeNewsSeen: '',
     updateToldOn: '',
     /* the days the app has been opened, each counted once, and whether the
        reader has been asked to rate it, which happens once at most */

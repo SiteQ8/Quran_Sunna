@@ -29,6 +29,9 @@ var SHELL = [
   './js/reading.js',
   './js/player.js',
   './js/float.js',
+  './js/tasmee.js',
+  './js/tasmee-worker.js',
+  './js/tasmee-mic.js',
   './js/alarm.js',
   './js/watch.js',
   './js/notice.js',
@@ -125,6 +128,9 @@ function isSettled(pathname) {
 var SCHEDULE_KEY = './__schedule';
 var AUDIO_STORE = 'sunnati-audio';
 var TILE_STORE = 'sunnati-tiles';
+/* what follows a reader who recites from memory, fetched when he asks for it
+   (js/tasmee-worker.js) and as large as the rest of the app together */
+var TASMEE_STORE = 'sunnati-tasmee-1';
 
 function keepSchedule(data) {
   return caches.open(VERSION).then(function (cache) {
@@ -227,7 +233,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (names) {
       return Promise.all(names.map(function (name) {
-        return (name === VERSION || name === AUDIO_STORE || name === TILE_STORE) ? null : caches.delete(name);
+        return (name === VERSION || name === AUDIO_STORE || name === TILE_STORE || name === TASMEE_STORE) ? null : caches.delete(name);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -256,7 +262,7 @@ function carryOver(cache) {
             if (/\/i18n\/[a-z]+\.js$/.test(at) || /\/meanings\/hadith-[a-z]+\.json$/.test(at)) {
               return cache.add(new Request(r.url, { cache: 'reload' })).catch(function () { return null; });
             }
-            if (/\/data\/(tafsir-[a-z]+|meanings\/[a-z0-9_-]+|places|words)\.json$/.test(at) || SCRIPT_FACES.test(at)) {
+            if (/\/data\/(tafsir-[a-z]+|meanings\/[a-z0-9_-]+|places|words)\.json$/.test(at) || /\/tasmee\/[a-z]+\.m?js$/.test(at) || SCRIPT_FACES.test(at)) {
               return old.match(r).then(function (hit) { return hit ? cache.put(r, hit) : null; });
             }
             return null;
@@ -331,6 +337,11 @@ self.addEventListener('fetch', function (event) {
      pieces and would not play the whole file this worker keeps, so the browser
      fetches it by itself. */
   if (url.origin === location.origin && /\/about\/[^?]*\.mp4$/i.test(url.pathname)) return;
+
+  /* What follows a reader who recites from memory is kept by the one who asks
+     for it, once and in its own store (js/tasmee-worker.js); kept here too it
+     would take its room twice. */
+  if (url.origin === location.origin && /\/tasmee\/[a-z.]+\.gz$/.test(url.pathname)) return;
 
   /* The mosques map draws OpenStreetMap tiles. A tile once seen is kept in its
      own store and served from it, so the map a reader has opened before comes

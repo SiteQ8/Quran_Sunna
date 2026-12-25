@@ -692,6 +692,12 @@ button.window { cursor: pointer; font: inherit; background: none; border: 1px so
 .mark-choices:not(.three) .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .mark-choices.three { grid-template-columns: 1fr 1fr 1fr; }
 .mark-choices.three .btn { padding-inline: 6px; }
+/* on the narrowest phones two long labels do not fit side by side: each takes
+   a row of its own then, instead of running out of the card */
+@media (max-width: 359px) {
+  .mark-choices:not(.three) { display: flex; flex-wrap: wrap; }
+  .mark-choices:not(.three) .btn { flex: 1 1 40%; }
+}
 
 .prayer-row .row-mark { color: var(--ink-3); }
 .prayer-row.mark-jamaah .row-mark, .prayer-row.mark-ontime .row-mark { color: var(--accent-ink); }
@@ -2809,3 +2815,41 @@ html.is-floating body::before, html.is-floating dialog { display: none; }
 }
 .float.has-hint .float-hint { display: block; }
 .float.is-count.has-hint .float-sub { visibility: hidden; }
+
+/* ---------- reciting from memory ----------
+   (js/tasmee.js) A covered word keeps its place and its length, as a line drawn
+   over it, and the line goes as the word is said. */
+.tasmee-body { margin-top: var(--s4); }
+.tw { position: relative; color: transparent; transition: color .16s ease-out; }
+.tw::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: .5em; margin-top: -.25em;
+  border-radius: .16em; background: var(--line); transition: opacity .16s ease-out;
+}
+.tw.is-open { color: inherit; }
+.tw.is-open::after { opacity: 0; }
+.tw.is-shown { color: var(--accent-ink); }
+.tw.is-left::after { background: var(--gold); }
+/* the word the voice is on, and in the end those to look at again */
+.tw.is-now::after, .tw.is-doubt::after, .tasmee-body.is-over .tw.is-left.is-open::after {
+  top: auto; bottom: 0; height: 2px; margin: 0; border-radius: 1px; background: var(--accent); opacity: 1;
+}
+.tw.is-doubt::after, .tasmee-body.is-over .tw.is-left.is-open::after { background: var(--gold); }
+.tasmee-lines { display: grid; gap: var(--s2); margin-bottom: var(--s4); }
+.tasmee-lines li { display: flex; gap: var(--s2); align-items: flex-start; line-height: 1.7; }
+.tasmee-lines .icon { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--accent-ink); }
+/* the marks of the text, each beside what it says: under a word to look at
+   again, and the colour of one that was shown */
+.tasmee-key { flex: none; width: 20px; height: 2px; margin-top: 15px; border-radius: 1px; background: var(--gold); }
+.tasmee-key.is-shown { width: 10px; height: 10px; margin: 8px 5px 0; border-radius: 50%; background: var(--accent-ink); }
+#tasmee-end .setting-note, #tasmee-last { margin-top: var(--s3); }
+#tasmee-start { margin-top: var(--s3); }
+#tasmee-meter { margin-bottom: var(--s3); }
+#tasmee-meter span { transition-duration: .1s; }
+/* the bar is the player's, with how loud the voice comes drawn along its edge */
+.voice { overflow: hidden; }
+.voice .player-body { cursor: default; }
+.voice-level {
+  position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold);
+  transform: scaleX(0); transition: transform .1s linear;
+}
+.player .voice-next { width: auto; padding-inline: var(--s3); border-radius: var(--r-sm); font-size: var(--step--1); font-weight: 600; }
