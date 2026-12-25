@@ -106,7 +106,7 @@ jobs:
           case "$ONLY" in *Closed*)
             xcrun simctl spawn "$PHONE" log show --last 12m --style compact \
               --predicate '(process IN {"runningboardd","SpringBoard","linkd","chronod"} AND eventMessage CONTAINS "com.eworldq8.sunnati") OR process == "Sunnati"' 2>/dev/null \
-              | grep -iE "launch|spawn|exit|terminat|perform|sunnati card|scene|error|fault" | cut -c1-330 | tail -400 | sed 's/^/RUN /' || true ;;
+              | grep -v "apple.dt.xctest\|RBSAssertion" | grep -iE "launch|spawn|exit|terminat|perform|sunnati card|scene|error|fault" | cut -c1-330 | tail -400 | sed 's/^/RUN /' || true ;;
           esac
 
       - name: احفظ الصور
