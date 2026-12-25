@@ -221,8 +221,10 @@ jobs:
               sleep 6
               xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/look/$NAME-$l-kept.png" >/dev/null 2>&1
             done
-            # put on again over itself, and the watch asks its complications to
-            # draw: they are a process of their own, and say what they found
+            # Taken off and put on anew, its complications are asked at once what
+            # they would draw. They are a process of their own, and what the app
+            # kept is there until it is opened, so they say here what they found.
+            xcrun simctl uninstall "$ID" com.eworldq8.sunnati.watchkitapp
             xcrun simctl install "$ID" "$APP"
             sleep 20
             xcrun simctl spawn "$ID" log show --last 1m --style compact --predicate 'process == "WatchWidget" AND eventMessage CONTAINS "sunnati face"' \
