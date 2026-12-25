@@ -47,8 +47,9 @@ const page = await browser.newPage({ viewport: { width: 393, height: 852 }, devi
 let faults = 0;
 page.on('pageerror', (e) => { faults++; console.log('error on the page:', e.message); });
 await page.addInitScript(({ lang, dark }) => {
+  localStorage.setItem('quran_sunna-notice', '1');
   localStorage.setItem('sunnati.lang', lang);
-  localStorage.setItem('sunnati.settings', JSON.stringify({ theme: dark ? 'dark' : 'light', tour: true, newsSeen: 'seen' }));
+  localStorage.setItem('sunnati.settings', JSON.stringify({ theme: dark ? 'dark' : 'light', tour: true, newsSeen: 'seen', placeAsked: true }));
 }, { lang, dark });
 await page.goto('http://127.0.0.1:' + server.address().port + '/');
 await page.waitForFunction(() => window.Mushaf && window.Mushaf.ready() && !document.getElementById('boot-splash'), null, { timeout: 30000 });
@@ -81,6 +82,7 @@ while (Date.now() - at < seconds * 1000 + 4000) {
     const s = window.Tasmee.trial.state(), n = (k) => s.words.filter((w) => w[k]).length;
     return { mode: s.mode, line: n('said') + ' of ' + s.words.length + ' said, ' + n('shown') + ' shown, ' + n('left') + ' left out, ' + n('doubt') + ' in doubt | ' + document.getElementById('voice-title').textContent + ' | ' + document.getElementById('voice-sub').textContent };
   });
+  await page.evaluate(() => window.App.banner.hide());
   if (now.mode !== 'on') break;
   if (now.line !== last) console.log(((Date.now() - at) / 1000).toFixed(1).padStart(6), now.line);
   last = now.line;
@@ -88,10 +90,11 @@ while (Date.now() - at < seconds * 1000 + 4000) {
   await wait(300);
 }
 await page.evaluate(() => { if (window.Tasmee.trial.state().mode === 'on') window.App.actions['tasmee-stop'](); });
-await page.waitForFunction(() => !document.getElementById('tasmee-end').hidden, null, { timeout: 60000 });
+/* stopped before a word of the passage was heard, the screen goes back to its choices */
+await page.waitForFunction(() => !document.getElementById('tasmee-end').hidden || window.Tasmee.trial.state().mode === 'set', null, { timeout: 60000 });
 await wait(500);
 await shot('4-end');
-console.log('\n' + await page.evaluate(() => document.getElementById('tasmee-end').innerText));
+console.log('\n' + await page.evaluate(() => (document.getElementById('tasmee-end').hidden ? 'nothing of the passage was heard' : document.getElementById('tasmee-end').innerText)));
 await browser.close();
 server.close();
 process.exit(faults ? 1 : 0);

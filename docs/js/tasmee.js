@@ -45,6 +45,9 @@
       try { if (!app.canHear || !app.canHear()) return (know = false); } catch (e) { return (know = false); }
     }
     var ears = window.navigator && window.navigator.mediaDevices;
+    /* it takes some two hundred and fifty megabytes while it listens, which a
+       phone of one gigabyte has not to give */
+    if (window.navigator && window.navigator.deviceMemory < 2) return (know = false);
     know = !!(ears && ears.getUserMedia && (window.AudioContext || window.webkitAudioContext) && window.AudioWorkletNode &&
       window.Worker && window.caches && window.DecompressionStream && window.BigInt64Array && window.structuredClone &&
       window.crypto && window.crypto.subtle && window.WebAssembly && vectors());
