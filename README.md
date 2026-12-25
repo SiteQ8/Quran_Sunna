@@ -22,7 +22,7 @@ The Quran, prayer times and adhkar on your phone, without ads.
 
 يعمل بلا إنترنت بعد أول زيارة، ولا يطلب حسابا ولا يتتبعك، وهو على [متجر آبل](https://apps.apple.com/app/id6814355836) و[Google Play](https://play.google.com/store/apps/details?id=com.eworldq8.sunnati).
 
-![الإصدار](https://img.shields.io/badge/الإصدار-8.92.174-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
+![الإصدار](https://img.shields.io/badge/الإصدار-8.92.175-1e6f47?style=flat-square) ![الحقوق](https://img.shields.io/badge/الحقوق-محفوظة-b08833?style=flat-square) ![الاعتماديات](https://img.shields.io/badge/الاعتماديات-0-1e6f47?style=flat-square)
 
 <p align="center">
   <img src="docs/screens/page.png" width="230" alt="صفحة من المصحف">

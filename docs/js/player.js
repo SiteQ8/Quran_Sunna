@@ -107,10 +107,12 @@
     try {
       /* a recording has been named already, where it began (app.js) */
       if (n.kind !== 'recording' && window.MediaMetadata) {
+        /* the icon that fills its square: the phone rounds the corners itself,
+           and the other's own were seen through beside them */
         ms.metadata = new window.MediaMetadata({
           title: facts.title, artist: facts.sub, album: tongue('سُنّتي'),
-          artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }]
+          artwork: [{ src: 'icons/maskable-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png' }]
         });
       }
       ms.playbackState = facts.on ? 'playing' : 'paused';
