@@ -175,8 +175,17 @@ jobs:
         run: |
           xcrun simctl list runtimes | grep -q watchOS || xcodebuild -downloadPlatform watchOS
           cd ios && xcodegen generate --spec look-watch.yml
-          WRIST=$(xcrun simctl list devices available | grep -oE "Apple Watch Ultra 3 \(49mm\) \([0-9A-F-]{36}\)|Apple Watch Series 11 \(46mm\) \([0-9A-F-]{36}\)|Apple Watch Series 10 \(46mm\) \([0-9A-F-]{36}\)" | head -1 | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl list devices available | grep -i watch
+          WRIST=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          found = []
+          for runtime, watches in json.load(sys.stdin)['devices'].items():
+              if 'watchOS' not in runtime: continue
+              for w in watches:
+                  size = re.search(r'(\d+)mm', w['name'])
+                  if size: found.append((int(size.group(1)), runtime, w['name'], w['udid']))
+          print(max(found)[3])
+          ")
+          xcrun simctl list devices available | grep -i watch || true
           echo "watch: $WRIST"
           xcrun simctl boot "$WRIST" && xcrun simctl bootstatus "$WRIST" -b | tail -1
           export TEST_RUNNER_LOOK_DATA="$(cat "$RUNNER_TEMP/en.json")"
