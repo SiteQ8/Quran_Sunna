@@ -110,6 +110,8 @@ jobs:
             xcrun simctl shutdown "$PHONE" || true
             xcrun simctl boot "$PHONE" || true
             xcrun simctl bootstatus "$PHONE" >/dev/null || true
+            # or the phone's question over the page keeps the trial waiting
+            xcrun simctl privacy "$PHONE" grant location com.eworldq8.sunnati || true
             TEST_RUNNER_LOOK_LANG="$t" xcodebuild test-without-building -project Sunnati.xcodeproj -scheme Look \
               -destination "platform=iOS Simulator,name=$PHONE" -parallel-testing-enabled NO \
               -only-testing:Look/LookTests/test8Store -resultBundlePath "$RUNNER_TEMP/store-$t.xcresult" 2>&1 \

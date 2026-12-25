@@ -28,7 +28,8 @@ final class LookTests: XCTestCase {
   /* Opens the app and has the page do this once it is in use. The app marks its
      web view when that is done (doWhenReady in ReaderController), since the
      simulator can take a minute to come to it. */
-  private func open(_ script: String, wait: UInt32 = 7) {
+  @discardableResult
+  private func open(_ script: String, wait: UInt32 = 7) -> Bool {
     let app = XCUIApplication()
     /* written in letters only: on their way to the app the arguments lose their
        quotes, and the page was told to look for a word it does not have */
@@ -36,8 +37,10 @@ final class LookTests: XCTestCase {
     app.launchArguments = ["-shooting", "-do", Data(whole.utf8).base64EncodedString()]
     app.launch()
     let page = app.webViews["did"]
-    if page.waitForExistence(timeout: 120) { print("LOOK", page.value ?? "nothing said") } else { keep("never-ready") }
+    let ready = page.waitForExistence(timeout: 120)
+    if ready { print("LOOK", page.value ?? "nothing said") } else { keep("never-ready") }
     sleep(wait)
+    return ready
   }
 
   private func lock() {
@@ -234,9 +237,12 @@ final class LookTests: XCTestCase {
      with the phone itself set to it (tools/store/lock). */
   func test8Store() {
     let tongue = ProcessInfo.processInfo.environment["LOOK_LANG"] ?? "ar"
-    open("localStorage.setItem('sunnati.lang','" + tongue + "')", wait: 2)
-    /* a phone just started takes its time over the first card, and has the
+    /* a phone just started takes its time over its first page, which is asked
+       for again if it did not come, and over the first card, and has the
        second at once */
+    for _ in 0..<3 {
+      if open("localStorage.setItem('sunnati.lang','" + tongue + "')", wait: 2) { break }
+    }
     for wait in [25, 4] as [UInt32] {
       open("App.state.tasbih.index=0;App.state.tasbih.count=0;App.go('tasbih');for(var i=0;i<21;i++)App.helpers.countTasbih()", wait: 4)
       XCUIDevice.shared.press(.home)
