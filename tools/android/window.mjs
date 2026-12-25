@@ -38,8 +38,9 @@ function wrote() {
   const short = +sh("logcat -d | grep -c 'tile memory limits' || true");
   const still = sh('logcat -d -b events | grep am_anr || true');
   if (still) {
+    /* where the app was, and how much of the phone it was left with */
     try { adb('root'); } catch (e) { /* a phone that is not opened up keeps it to itself */ }
-    console.log(sh("sleep 3; for f in $(ls -t /data/anr/anr_* 2>/dev/null | head -1); do grep -A45 '\"main\" prio' $f; done || true").split('\n').map((l) => '         ' + l).join('\n'));
+    console.log(sh("sleep 3; for f in $(ls -t /data/anr/anr_* 2>/dev/null | head -1); do grep -E -A14 '^\"(main|RenderThread|Chrome_InProcGpuThread|VizWebView|hwuiTask0)\" ' $f; done; dumpsys activity lastanr | grep -E 'Reason|Load|CPU usage|TOTAL|^ +[0-9.]+% ' | head -24 || true").split('\n').map((l) => '         ' + l.slice(0, 170)).join('\n'));
   }
   return { short, still };
 }
