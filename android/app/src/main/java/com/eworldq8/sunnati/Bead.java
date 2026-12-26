@@ -130,12 +130,21 @@ final class Bead implements BeadView.Hands {
     }
 
     /* Such a window belongs to no activity. From android 11 it has a context of
-       its own, which knows the screen it stands on and hears when that turns. */
+       its own, which knows the screen it stands on and hears when that turns.
+       One serves every bead: android 11 allows an app five that have no window,
+       each bead put away would leave one behind, and the sixth time the reader
+       left the app nothing would come out. */
+    @SuppressLint("StaticFieldLeak")
+    private static Context screen;
+
     private static Context over(Context c) {
         Context app = c.getApplicationContext();
         if (Build.VERSION.SDK_INT < 30) return app;
-        Display screen = app.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
-        return app.createDisplayContext(screen).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
+        if (screen == null) {
+            Display main = app.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
+            screen = app.createDisplayContext(main).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
+        }
+        return screen;
     }
 
     /* ---- the one that is out ---- */

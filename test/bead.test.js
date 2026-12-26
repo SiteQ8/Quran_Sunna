@@ -192,6 +192,14 @@ test('no press is lost to a phone that is late: the finger\'s own clock says wha
   assert.ok(/if \(holding\) hands\.notHeld\(\);\s*holding = false;\s*dragging = true;/.test(move));
 });
 
+test('one context serves every bead, however often the reader comes and goes', () => {
+  /* android 11 refuses an app its sixth context for such windows while five of
+     them hold none, and each bead that is put away leaves its own empty */
+  const bead = java('Bead.java');
+  assert.strictEqual(bead.split('createWindowContext(').length - 1, 1);
+  assert.ok(/if \(screen == null\) \{[^}]*createWindowContext\(/.test(bead), 'made once');
+});
+
 test('what is under it is neither read nor kept, and nothing of it is sent', () => {
   const bead = java('Bead.java') + java('BeadView.java') + java('BeadCard.java');
   assert.ok(!/AccessibilityService|MediaProjection|HttpURLConnection|java\.net/.test(bead));
