@@ -26,7 +26,7 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
 /* what the activity was told by the phone, and when, and what it had to say of
    it: read when a step did not go as it should */
-export const lived = () => sh("logcat -d -b events -v time | grep -E 'wm_(on_[a-z_]+_called|set_resumed_activity|relaunch|finish_activity|destroy_activity)' | grep sunnati | tail -14; logcat -d -v time -s sunnati | tail -4; date '+%m-%d %H:%M:%S now'").replace(/^/gm, '        ');
+export const lived = () => sh("logcat -d -b events -v time | grep -E 'wm_(on_[a-z_]+_called|set_resumed_activity|relaunch|finish_activity|destroy_activity)' | grep sunnati | tail -8; logcat -d -v time -s sunnati | tail -4; date '+%m-%d %H:%M:%S now'").replace(/^/gm, '        ');
 export const say = (ok, what, more) => {
   if (!ok) bad++;
   console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']') + '  ' + Math.round((Date.now() - began) / 1000) + 's');

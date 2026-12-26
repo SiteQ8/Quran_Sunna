@@ -179,6 +179,16 @@ test('the package shows it with his leave alone, and with no service and no noti
   assert.ok(/MODE_NORMAL/.test(out), 'nor over a call');
 });
 
+test('no press is lost to a phone that is late: the finger\'s own clock says what it was', () => {
+  /* the app is being put away just as the reader begins to press. A finger that
+     had long gone was then taken for one that rests on the bead: its card came
+     up, the press was not counted, and the next one only put the card away */
+  const view = java('BeadView.java'), up = view.slice(view.indexOf('case MotionEvent.ACTION_UP:'), view.indexOf('case MotionEvent.ACTION_CANCEL:'));
+  assert.ok(/else if \(e\.getEventTime\(\) - e\.getDownTime\(\) < HOLD_MS\) \{ hands\.notHeld\(\); performClick\(\); \}/.test(up));
+  const bead = java('Bead.java'), not = bead.slice(bead.indexOf('public void notHeld()'));
+  assert.ok(/^public void notHeld\(\) \{\s*shutCard\(\);\s*cardShut = 0;\s*\}/.test(not), 'and the next press is free too');
+});
+
 test('what is under it is neither read nor kept, and nothing of it is sent', () => {
   const bead = java('Bead.java') + java('BeadView.java') + java('BeadCard.java');
   assert.ok(!/AccessibilityService|MediaProjection|HttpURLConnection|java\.net/.test(bead));

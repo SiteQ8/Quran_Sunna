@@ -94,6 +94,15 @@ say(!card(), 'a touch elsewhere closes it');
 slide(at, at, 900); await wait(700);
 tap(at); await wait(500);
 say(!card() && kept().c === 33, 'and so does a press on the bead, which is then no tasbiha', JSON.stringify(kept()));
+/* a finger that has gone, its going told late by a phone that was busy. The
+   second word is sent with a beginning of its own, so by its clock the finger
+   was there for no time at all. */
+finger('DOWN', at); await wait(900);
+const came = !!card();
+finger('UP', at); await wait(400);
+say(!card() && kept().c === 34, 'a press whose end is told late is still a press', (came ? 'its card had come, ' : '') + JSON.stringify(kept()));
+tap(at); await wait(400);
+say(kept().c === 35, 'and the one after it counts as well', JSON.stringify(kept()));
 slide(at, at, 900); await wait(700); c = card();
 tap({ x: c.x, y: Math.round(c.t + (c.b - c.t) * 0.25) }); await wait(700);
 say(kept().i === 1 && kept().c === 0, 'the next dhikr begins from nothing', JSON.stringify(kept()));
@@ -157,7 +166,7 @@ begunAnew(); back(); await wait(9000);
 await until('!!(window.App && App.state.view && window.Bead && Bead.can())', 60); await wait(2500);
 say(!bead(), 'in the app it is gone');
 say(await page('App.state.tasbih.index === 1 && App.state.tasbih.count === 4'), 'the page goes on from it', await page('JSON.stringify(App.state.tasbih)'));
-say(await total() - before === 37 && owed === 2, 'and the day has all of it', before + ', then ' + owed + ' waited, is ' + await total());
+say(await total() - before === 39 && owed === 2, 'and the day has all of it', before + ', then ' + owed + ' waited, is ' + await total());
 say(kept().owed === 0, 'which the package keeps no more');
 await page('App.go("tasbih"); 1'); await wait(700); picture('13b-page');
 

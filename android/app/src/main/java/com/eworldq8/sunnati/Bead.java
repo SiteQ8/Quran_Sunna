@@ -481,6 +481,14 @@ final class Bead implements BeadView.Hands {
         view.postDelayed(() -> { if (card == made) shutCard(); }, 8000);
     }
 
+    /** The card had come up over what was a press after all: it goes, and stands
+     *  in the way of no press after this one. */
+    @Override
+    public void notHeld() {
+        shutCard();
+        cardShut = 0;
+    }
+
     private void shutCard() {
         if (card == null) return;
         drop(card);

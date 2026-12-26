@@ -37,6 +37,7 @@ final class BeadView extends View {
         void pressed();
         void counted();
         void held();
+        void notHeld();
         void lifted();
         void moved(float x, float y);
         void dropped(boolean let, float vx, float vy);
@@ -291,6 +292,10 @@ final class BeadView extends View {
                 /* where it was let go of may be past where it was last seen */
                 if (dragging) { hands.moved(x, y); letGo(true); }
                 else if (!holding) performClick();
+                /* by the finger's own clock it was a press: the phone was late,
+                   busy with the app that has just been left, and a tasbiha is
+                   not to be lost to that */
+                else if (e.getEventTime() - e.getDownTime() < HOLD_MS) { hands.notHeld(); performClick(); }
                 still();
                 return true;
             case MotionEvent.ACTION_CANCEL:
