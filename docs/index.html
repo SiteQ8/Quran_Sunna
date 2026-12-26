@@ -192,11 +192,11 @@
     /* the sides are the same painting drawn out to the edges at the same
        height and blurred, so every band of it, sky, horizon and shore, runs
        on into the sides with no edge to see */
-    #boot-sky::before { inset: -48px; background-size: 100% calc(114vh + 48px); background-position: 50% 0; filter: blur(36px); }
+    #boot-sky::before { top: -48px; right: -48px; bottom: -48px; left: -48px; background-size: 100% calc(114vh + 48px); background-position: 50% 0; filter: blur(36px); }
     /* the painting is 9:16, so at 114% of the height it is 64% of the height
        wide, and its edges melt into the blurred sky over the last few points */
     #boot-sky::after {
-      inset: 0; background-size: auto 114%;
+      top: 0; right: 0; bottom: 0; left: 0; background-size: auto 114%;
       -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - 32vh), #000 calc(50% - 28vh), #000 calc(50% + 28vh), transparent calc(50% + 32vh));
       mask-image: linear-gradient(90deg, transparent calc(50% - 32vh), #000 calc(50% - 28vh), #000 calc(50% + 28vh), transparent calc(50% + 32vh));
     }
@@ -225,8 +225,8 @@
      height or higher when the landmark rises near the words, and the
      greeting beneath. The colours by day and by night, and the height, are
      in the head, keyed on the painting boot.js chose. -->
-<div id="boot-splash" style="position:fixed;inset:0;z-index:999;overflow:hidden;background:#cfe2f1;transition:opacity .38s ease">
-  <div id="boot-sky" style="position:absolute;inset:0"></div>
+<div id="boot-splash" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;overflow:hidden;background:#cfe2f1;transition:opacity .38s ease">
+  <div id="boot-sky" style="position:absolute;top:0;right:0;bottom:0;left:0"></div>
   <img id="boot-mark" src="icons/icon-384.png" alt="سُنّتي" width="132" height="132" style="position:absolute;left:50%;top:var(--boot-at,42%);width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:30px">
   <span style="position:absolute;left:16px;right:16px;top:calc(var(--boot-at,42%) + 80px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
     <span id="boot-rule" style="width:72px;height:2px;border-radius:1px"></span>

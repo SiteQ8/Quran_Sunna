@@ -156,9 +156,11 @@ at = bead();
 say(!!at && !pinned(), 'leaving in the middle of a tasbih brings it out, and no small window', at && [at.l, at.t].join());
 tap(at); tap(at); await wait(500);
 /* the phone takes the app down with it out: what was counted is not lost */
-try { sh('run-as ' + APP + ' kill -9 $(pidof ' + APP + ')'); } catch (e) { /* its shell goes with it */ }
+const pid = sh('pidof ' + APP);
+try { sh('run-as ' + APP + ' kill -9 ' + pid); } catch (e) { /* its shell goes with it */ }
 await wait(2500);
-say(!bead() && kept().owed === 2, 'taken down by the phone, it keeps what was counted', JSON.stringify(kept()));
+const gone = !sh('pidof ' + APP + ' || true').includes(pid);
+say(kept().owed === 2 && (!gone || !bead()), gone ? 'taken down by the phone, it keeps what was counted' : 'this phone lets no one take the app down, and it goes on', JSON.stringify(kept()));
 begunAnew(); back(); await wait(9000);
 await until('!!(window.App && App.state.view && window.Bead && Bead.can())', 60); await wait(2500);
 say(await total() === was + 2 && kept().owed === 0, 'and the page takes it up when it opens again', was + ' and 2 is ' + await total() + ', ' + await page('JSON.stringify(App.state.tasbih)'));

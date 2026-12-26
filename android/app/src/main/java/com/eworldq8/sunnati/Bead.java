@@ -41,8 +41,8 @@ import org.json.JSONObject;
  * It needs the phone's leave to show over other apps, which the reader gives in
  * the phone's own settings, and nothing more. It is no service and puts up no
  * notice, since android keeps an app in place for as long as such a window of
- * its own is in sight. It draws, hears its own presses, and learns nothing of
- * what is under it.
+ * its own is in sight, and says so itself in a quiet line of its shade. It
+ * draws, hears its own presses, and learns nothing of what is under it.
  */
 final class Bead implements BeadView.Hands {
 
@@ -418,19 +418,23 @@ final class Bead implements BeadView.Hands {
         else place(Math.max(0, Math.min(toX, room.width() - span)), Math.max(0, Math.min(toY, room.height() - span)));
     }
 
+    /* It goes to the nearer side, or to the one it was thrown at. */
     @Override
-    public void dropped(boolean let) {
+    public void dropped(boolean let, float vx, float vy) {
         if (leaving) return;
         if (let && nearMark) { close(); return; }
         if (mark != null) mark.go();
-        final int fromX = at.x, y = Math.max(0, Math.min(at.y, room.height() - span));
-        final boolean right = fromX + span / 2 > room.width() / 2;
-        final int toX = right ? room.width() - span : 0;
-        store(c).edit().putBoolean(RIGHT, right).putFloat(HIGH, y / (float) Math.max(1, room.height() - span)).apply();
+        final int fromX = at.x, fromY = at.y, low = Math.max(1, room.height() - span);
+        final boolean right = fromX + span / 2f + vx * .14f > room.width() / 2f;
+        final int toX = right ? room.width() - span : 0, toY = Math.round(Math.max(0, Math.min(fromY + vy * .08f, low)));
+        store(c).edit().putBoolean(RIGHT, right).putFloat(HIGH, toY / (float) low).apply();
         gliding = ValueAnimator.ofFloat(0f, 1f);
         gliding.setDuration(260);
         gliding.setInterpolator(new DecelerateInterpolator(2.2f));
-        gliding.addUpdateListener(v -> place(fromX + (toX - fromX) * (Float) v.getAnimatedValue(), y));
+        gliding.addUpdateListener(v -> {
+            float t = (Float) v.getAnimatedValue();
+            place(fromX + (toX - fromX) * t, fromY + (toY - fromY) * t);
+        });
         gliding.start();
     }
 

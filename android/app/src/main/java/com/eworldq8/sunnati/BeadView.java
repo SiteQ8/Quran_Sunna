@@ -15,8 +15,8 @@ import android.os.Build;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 
@@ -39,7 +39,7 @@ final class BeadView extends View {
         void held();
         void lifted();
         void moved(float x, float y);
-        void dropped(boolean let);
+        void dropped(boolean let, float vx, float vy);
         void turned();
     }
 
@@ -76,6 +76,7 @@ final class BeadView extends View {
 
     private float fromX, fromY;
     private boolean dragging, holding;
+    private VelocityTracker speed;
     private final Runnable hold = this::holdOn;
 
     BeadView(Context c, Hands hands, int paperColour, int ink, int soft, int line, int accent) {
@@ -247,8 +248,24 @@ final class BeadView extends View {
             .setInterpolator(down ? OUT : new OvershootInterpolator(1.6f)).start();
     }
 
+    /* its speed is measured on the glass, since the bead moves under the finger */
+    private void follow(MotionEvent e) {
+        if (speed == null) speed = VelocityTracker.obtain();
+        MotionEvent there = MotionEvent.obtain(e);
+        there.setLocation(e.getRawX(), e.getRawY());
+        speed.addMovement(there);
+        there.recycle();
+    }
+
+    private void letGo(boolean let) {
+        speed.computeCurrentVelocity(1000);
+        hands.dropped(let, let ? speed.getXVelocity() : 0, let ? speed.getYVelocity() : 0);
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        follow(e);
+        float x = e.getRawX() - fromX, y = e.getRawY() - fromY;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 fromX = e.getRawX();
@@ -260,7 +277,6 @@ final class BeadView extends View {
                 postDelayed(hold, HOLD_MS);
                 return true;
             case MotionEvent.ACTION_MOVE:
-                float x = e.getRawX() - fromX, y = e.getRawY() - fromY;
                 if (!dragging && !holding && Math.hypot(x, y) > dp * SLIP) {
                     dragging = true;
                     removeCallbacks(hold);
@@ -272,17 +288,25 @@ final class BeadView extends View {
             case MotionEvent.ACTION_UP:
                 removeCallbacks(hold);
                 sink(false);
-                if (dragging) hands.dropped(true);
+                /* where it was let go of may be past where it was last seen */
+                if (dragging) { hands.moved(x, y); letGo(true); }
                 else if (!holding) performClick();
+                still();
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 removeCallbacks(hold);
                 sink(false);
-                if (dragging) hands.dropped(false);
+                if (dragging) letGo(false);
+                still();
                 return true;
             default:
                 return true;
         }
+    }
+
+    private void still() {
+        if (speed != null) speed.recycle();
+        speed = null;
     }
 
     private void holdOn() {

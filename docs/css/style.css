@@ -184,7 +184,7 @@ body {
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   z-index: 0;
   pointer-events: none;
   opacity: var(--pattern-weight, .30);
@@ -251,7 +251,7 @@ button { background: none; border: none; cursor: pointer; }
 /* ---------- tab bar ---------- */
 
 .tabs {
-  position: fixed; inset: auto 0 0 0; z-index: 60;
+  position: fixed; top: auto; right: 0; bottom: 0; left: 0; z-index: 60;
   height: calc(var(--tab-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   /* the bar runs to both edges and its tabs keep clear of the sides */
@@ -470,7 +470,7 @@ html:not([lang='ar']) .place-line.is-stacked .place-where { min-height: 44px; }
 /* Drawn over the same square as the arc so the niche frames the countdown
    rather than swallowing it, and the crown sits clear above the apex. */
 .mihrab, .arc {
-  position: absolute; inset-inline: 0; top: 0; width: 100%; height: auto;
+  position: absolute; left: 0; right: 0; top: 0; width: 100%; height: auto;
 }
 .mihrab { color: var(--accent); pointer-events: none; z-index: 0; overflow: visible; }
 .mihrab-line { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .42; }
@@ -517,7 +517,7 @@ html.less-motion .sky-lantern, html.less-motion .sky-glow { animation: none; }
    over it, for a moment of quiet between two prayers. */
 html.has-sky .arc-wrap { cursor: pointer; }
 .skyview {
-  position: fixed; inset: 0; z-index: 900; overflow: hidden;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; overflow: hidden;
   background: #0b1a33; color: #fff; cursor: pointer;
   opacity: 0; transition: opacity .7s ease;
 }
@@ -527,7 +527,7 @@ html.has-sky .arc-wrap { cursor: pointer; }
    and pale sky where white measured under two to one, so a shade rises from
    the foot behind them and they read by day as they do by night. */
 .skyview::after {
-  content: ''; position: absolute; inset: auto 0 0 0; height: 58%; z-index: 1; pointer-events: none;
+  content: ''; position: absolute; top: auto; right: 0; bottom: 0; left: 0; height: 58%; z-index: 1; pointer-events: none;
   background: linear-gradient(to top, rgba(6, 18, 36, .6), rgba(6, 18, 36, 0));
 }
 .skyview:focus { outline: none; }
@@ -535,13 +535,13 @@ html.has-sky .arc-wrap { cursor: pointer; }
   position: absolute; top: 0; left: 0; height: 100%;
   aspect-ratio: 960 / 538; min-width: 100%;
 }
-.skyview-plate, .skyview-over { position: absolute; inset: 0; width: 100%; height: 100%; }
+.skyview-plate, .skyview-over { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
 /* the moon is far off, so it stays where it is while the shore drifts by */
-.skyview-far { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.skyview-far { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .skyview-plate { object-fit: cover; transition: opacity 1.2s linear; }
 .skyview-over { overflow: visible; }
 .skyview-text {
-  position: absolute; inset-inline: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 13vh);
+  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 13vh);
   text-align: center; pointer-events: none; z-index: 2;
   text-shadow: 0 1px 18px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .35);
 }
@@ -551,7 +551,7 @@ html.has-sky .arc-wrap { cursor: pointer; }
 .skyview-date { font-size: var(--step--1); opacity: .92; margin-top: 8px; }
 .skyview-greg { font-size: var(--step--1); opacity: .85; margin-top: 2px; }
 .skyview-hint {
-  position: absolute; inset-inline: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
   margin: 0; text-align: center; font-size: var(--step--1); opacity: .75; pointer-events: none; z-index: 2;
   text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
 }
@@ -785,7 +785,7 @@ html:not([lang='ar']) .night-line { flex-wrap: wrap; row-gap: var(--s1); }
 
 /* the two tools of the prayer card: the adhkar at the start, the picture at the end */
 /* below the date row, so the two never sit on it */
-.card-tools { position: absolute; top: 62px; inset-inline: 10px; display: flex; justify-content: space-between; z-index: 2; pointer-events: none; }
+.card-tools { position: absolute; top: 62px; left: 10px; right: 10px; display: flex; justify-content: space-between; z-index: 2; pointer-events: none; }
 .card-tools .btn { pointer-events: auto; width: 44px; height: 44px; min-height: 44px; }
 
 /* the night marks, quiet beneath the strip of prayers */
@@ -802,11 +802,11 @@ html:not([lang='ar']) .night-line { flex-wrap: wrap; row-gap: var(--s1); }
    the reader opens the screen. */
 .map { touch-action: none; cursor: grab; position: relative; height: 320px; border-radius: var(--r-md); overflow: hidden;
   background: var(--sunken); border: 1px solid var(--line); }
-.map-tiles { position: absolute; inset: 0; }
+.map-tiles { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 .map-tiles img { position: absolute; width: 256px; height: 256px; }
 /* the layer lets presses through to the map beneath, but a mosque itself is
    pressed, so it takes them back */
-.map-pins { position: absolute; inset: 0; pointer-events: none; }
+.map-pins { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
 .map-pin { pointer-events: auto; position: absolute; width: 34px; height: 34px; margin: -34px 0 0 -17px;
   display: grid; place-items: center; border-radius: 50% 50% 50% 4px;
   transform: rotate(-45deg); background: var(--accent-solid); color: var(--on-accent);
@@ -992,7 +992,7 @@ html:not([lang='ar']) .tt.is-tighter .tt-hijri { overflow-wrap: anywhere; hyphen
 .tt tbody tr[data-friday='1'] .tt-week { color: var(--accent-ink); font-weight: 700; }
 .tt tbody tr[data-friday='1'] th { position: relative; }
 .tt tbody tr[data-friday='1'] th::before {
-  content: ''; position: absolute; inset-block: 8px; inset-inline-start: 0;
+  content: ''; position: absolute; top: 8px; bottom: 8px; inset-inline-start: 0;
   width: 3px; border-radius: 3px; background: var(--accent-solid);
 }
 /* days gone by step back so the eye lands on today and what follows */
@@ -1028,10 +1028,10 @@ html:not([lang='ar']) .tt.is-tighter .tt-hijri { overflow-wrap: anywhere; hyphen
 /* the phone's calendar mark is stretched over the whole field, so a press
    anywhere on it opens the calendar, and is not seen */
 .datepick > input[type="date"]::-webkit-calendar-picker-indicator {
-  position: absolute; inset: 0; width: auto; height: auto; margin: 0; opacity: 0; cursor: pointer;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; margin: 0; opacity: 0; cursor: pointer;
 }
 .datepick-face {
-  position: absolute; inset: 0; display: flex; align-items: center; gap: var(--s2);
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: var(--s2);
   padding: 0 var(--s4); pointer-events: none; font-size: var(--step-0); color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1081,7 +1081,7 @@ html:not([lang='ar']) .tt.is-tighter .tt-hijri { overflow-wrap: anywhere; hyphen
 }
 /* Each cell reaches one pixel into the two pixel gap on either side, so a tap
    on the gap still lands on a day and no cell claims its neighbour's. */
-.cal-cell::before { content: ''; position: absolute; inset: -1px; }
+.cal-cell::before { content: ''; position: absolute; top: -1px; right: -1px; bottom: -1px; left: -1px; }
 .cal-cell {
   position: relative; aspect-ratio: 1; border-radius: var(--r-sm);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1282,11 +1282,11 @@ html:not([lang='ar']) .journey-path.is-tight .journey-name { overflow-wrap: anyw
    Nothing moves on screen and everything becomes reachable. */
 .date-nudge, .switch, .card-more, .search-hit, .tile, .foot a, .setting-note a { position: relative; }
 .date-nudge::before, .switch::before, .card-more::before, .foot a::before, .setting-note a::before {
-  content: ''; position: absolute; inset-block: -11px; inset-inline: -10px;
+  content: ''; position: absolute; top: -11px; bottom: -11px; left: -10px; right: -10px;
 }
-.date-nudge::before { inset: -11px; }
+.date-nudge::before { top: -11px; right: -11px; bottom: -11px; left: -11px; }
 /* a line of small print is eighteen pixels tall, so its links reach further */
-.foot a::before, .setting-note a::before { inset-block: -14px; inset-inline: -8px; }
+.foot a::before, .setting-note a::before { top: -14px; bottom: -14px; left: -8px; right: -8px; }
 /* a link in small print stands a full thumb tall, whatever the probe lands on */
 .foot a { display: inline-block; min-height: 44px; line-height: 44px; }
 /* a link inside a paragraph reads as one: the accent, underlined, and tall enough */
@@ -1963,7 +1963,7 @@ html, body { overscroll-behavior: none; }
   direction: ltr; transition: transform .07s;
 }
 .dhikr-count:active { transform: scale(.92); }
-.dhikr-count .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.dhikr-count .ring { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track { fill: none; stroke: var(--sunken); stroke-width: 3.5; }
 .ring-fill { fill: none; stroke: var(--accent-solid); stroke-width: 3.5; stroke-linecap: round; transition: stroke-dasharray .25s ease; }
 .dhikr-count.is-done { background: var(--accent-solid); color: var(--on-accent); }
@@ -1977,7 +1977,7 @@ html, body { overscroll-behavior: none; }
   color: var(--ink-3); background: var(--sunken); flex: none; margin-inline-start: auto;
 }
 /* drawn at forty, reaching to forty eight without moving anything on screen */
-.dhikr-share::before { content: ''; position: absolute; inset: -4px; }
+.dhikr-share::before { content: ''; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; }
 .dhikr-share:active { transform: scale(.92); }
 .dhikr.is-done { opacity: .6; }
 
@@ -1985,14 +1985,14 @@ html, body { overscroll-behavior: none; }
 
 .compass { width: 236px; height: 236px; margin: var(--s5) auto; position: relative; }
 .compass-face {
-  position: absolute; inset: 0; border-radius: 50%; background: var(--raised);
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: var(--raised);
   border: 1px solid var(--line); box-shadow: var(--shadow-lift);
 }
 /* When the top of the phone comes within five degrees of the qibla the face
    answers, so a person knows without reading a number. */
 .compass-face.is-aligned { box-shadow: 0 0 0 3px var(--accent-solid), var(--shadow-lift); }
 .compass-rose { transition: transform .18s ease-out;
-   position: absolute; inset: 0; transition: transform .2s linear; }
+   position: absolute; top: 0; right: 0; bottom: 0; left: 0; transition: transform .2s linear; }
 /* the north tick runs through the letter that names north, which a Latin N
    shows as a stroke across it: in a translated page the letter is the mark,
    except in Urdu and Persian, whose north is the same «ش» as the Arabic */
@@ -2011,7 +2011,7 @@ html:not([lang='ar']) .view-head h1::first-letter { text-transform: uppercase; }
 .toast {
   /* above the tab bar with its inset under it, and above the player while it
      is open: on an iPhone with a home indicator the word lay over the tabs */
-  position: fixed; inset: auto calc(var(--s4) + var(--sar)) calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--player-room, 0px) + 12px) calc(var(--s4) + var(--sal)); z-index: 200;
+  position: fixed; top: auto; right: calc(var(--s4) + var(--sar)); bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--player-room, 0px) + 12px); left: calc(var(--s4) + var(--sal)); z-index: 200;
   background: var(--ink); color: var(--paper); padding: var(--s3) var(--s4);
   border-radius: var(--r-sm); font-size: var(--step-0); text-align: center;
   box-shadow: var(--shadow-lift); opacity: 0; transform: translateY(10px);
@@ -2032,7 +2032,7 @@ html.touring .banner { visibility: hidden; }
 .tour {
   --tour-dim: rgba(12, 18, 22, .68);
   --tour-ease: cubic-bezier(.23, 1, .32, 1);
-  position: fixed; inset: 0; z-index: 800; opacity: 0;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 800; opacity: 0;
   transition: opacity .28s var(--tour-ease);
   touch-action: none; overscroll-behavior: contain;
 }
@@ -2089,7 +2089,7 @@ html.touring .banner { visibility: hidden; }
 #v-settings { padding-bottom: 88px; }
 
 .sheet {
-  position: fixed; inset: 0; z-index: 150; display: none;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 150; display: none;
   background: rgba(10, 16, 13, .5); align-items: flex-end; justify-content: center;
   padding-left: var(--sal); padding-right: var(--sar);
 }
@@ -2120,7 +2120,7 @@ html.touring .banner { visibility: hidden; }
 #sheet-close:active { background: var(--sunken); }
 
 .player {
-  position: fixed; inset: auto var(--sar) calc(var(--tab-h) + env(safe-area-inset-bottom)) var(--sal); z-index: 55;
+  position: fixed; top: auto; right: var(--sar); bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); left: var(--sal); z-index: 55;
   max-width: var(--shell); margin: 0 auto; display: none;
   align-items: center; gap: 4px; padding-block: 4px; padding-inline: var(--s4) 4px;
   background: var(--ink); color: var(--paper);
@@ -2249,7 +2249,7 @@ html:not([lang='ar']) .setting { grid-template-columns: minmax(34%, 1fr) auto; }
    word and an arrow, so it takes what it needs and only then is capped */
 .picker { position: relative; display: inline-flex; min-width: 122px; max-width: 70%; }
 .picker > select {
-  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; pointer-events: none;
   width: 100%; height: 100%; appearance: none;
 }
 .picker-btn {
@@ -2272,7 +2272,7 @@ html:not([lang='ar']) .setting { grid-template-columns: minmax(34%, 1fr) auto; }
 html:not([lang='ar']) .setting.is-stacked > .picker,
 html:not([lang='ar']) .setting.is-stacked > .select { grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: none; }
 
-.picker-veil { position: fixed; inset: 0; z-index: 60; }
+.picker-veil { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; }
 /* a list opened from a sheet stands over the sheet */
 .sheet.is-open ~ .picker-veil { z-index: 158; }
 .sheet.is-open ~ .picker-panel { z-index: 160; }
@@ -2317,7 +2317,7 @@ html:not([lang='ar']) .setting.is-stacked > .select { grid-column: 1 / -1; grid-
 /* the pattern belongs behind the card, not under the words: the greeting sits
    on plain white so it reads cleanly */
 .eid-card::before {
-  content: ''; position: absolute; inset: 0; z-index: -1;
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1;
   background-image: var(--pattern); background-size: var(--pattern-size, 80px 80px);
   opacity: .22;
 }
@@ -2884,3 +2884,26 @@ html.is-floating body::before, html.is-floating dialog { display: none; }
   transform: scaleX(0); transition: transform .1s linear;
 }
 .player .voice-next { width: auto; padding-inline: var(--s3); border-radius: var(--r-sm); font-size: var(--step--1); font-weight: 600; }
+
+/* ---------- a web view left as it came ----------
+   Android 10 and 11 came with one that knows no side by the direction of the
+   words, and a phone whose store never brought it up to date has it still: the
+   knob of a switch stood half outside it. No other reads what is here. */
+@supports not (inset-inline-start: 0) {
+  html[dir='rtl'] .switch::after { right: 3px; }
+  html[dir='ltr'] .switch::after { left: 3px; }
+  html[dir='rtl'] .window-mark { right: -6px; }
+  html[dir='ltr'] .window-mark { left: -6px; }
+  html[dir='rtl'] .map-zoom { left: 10px; }
+  html[dir='ltr'] .map-zoom { right: 10px; }
+  html[dir='rtl'] .cal-dot { left: 5px; }
+  html[dir='ltr'] .cal-dot { right: 5px; }
+  html[dir='rtl'] .journey-stop::before { right: 50%; }
+  html[dir='ltr'] .journey-stop::before { left: 50%; }
+  html[dir='rtl'] .tt tbody tr[data-friday='1'] th::before { right: 0; }
+  html[dir='ltr'] .tt tbody tr[data-friday='1'] th::before { left: 0; }
+  html[dir='rtl'] .row-group > .row + .row::before { right: calc(var(--s3) * 2 + 34px); left: 0; }
+  html[dir='ltr'] .row-group > .row + .row::before { left: calc(var(--s3) * 2 + 34px); right: 0; }
+  html[dir='rtl'] .to-top { left: calc(14px + var(--sal)); }
+  html[dir='ltr'] .to-top { right: calc(14px + var(--sal)); }
+}
