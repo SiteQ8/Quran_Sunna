@@ -538,3 +538,16 @@ test('what was measured for a left-to-right page leaves the Arabic page as it wa
   const EN = fs.readFileSync(path.join(DOCS, 'i18n', 'en.js'), 'utf8');
   assert.ok(EN.indexOf('"{0} {1} {2} هـ": "{0}\\u00a0{1} {2}\\u00a0AH"') !== -1 || EN.indexOf('"{0} {1} {2} هـ": "{0} {1} {2} AH"') !== -1, 'a Hijri year keeps its era and a day its month');
 });
+
+test('the sides are written out, for the web view that android 10 and 11 came with', () => {
+  /* it knows no inset, and without them the bar at the foot, the sheets and all
+     that fills the screen had no place on it */
+  const short = /(^|[;{\s"'])inset(-block|-inline)?\s*:/m;
+  ['css/style.css', 'index.html'].concat(fs.readdirSync(path.join(DOCS, 'js')).map((f) => 'js/' + f)).forEach(function (f) {
+    const found = short.exec(fs.readFileSync(path.join(DOCS, f), 'utf8'));
+    assert.strictEqual(found && found[0], null, f + ' uses the short form');
+  });
+  const css = fs.readFileSync(path.join(DOCS, 'css/style.css'), 'utf8');
+  const old = css.slice(css.indexOf('@supports not (inset-inline-start: 0)'));
+  ['rtl', 'ltr'].forEach((d) => assert.ok(old.indexOf("html[dir='" + d + "'] .switch::after") !== -1, 'the knob of a switch, ' + d));
+});

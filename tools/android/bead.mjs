@@ -109,7 +109,8 @@ say(!!at && kept().c === 2, 'and leaving again brings it out as it was', JSON.st
 /* ---- moved ---- */
 slide(at, { x: 260, y: 620 }, 700); await wait(900);
 at = bead();
-say(at && at.l < 10 && Math.abs(at.y - 620) < 60, 'carried to the other side it stays there', at && [at.l, at.t].join());
+/* a little past where the finger let go, by as much as it was thrown */
+say(at && at.l < 10 && Math.abs(at.y - 620) < 140, 'carried to the other side it stays there', at && [at.l, at.t].join());
 say(kept().c === 2, 'and a move counts nothing', JSON.stringify(kept()));
 slide(at, at, 900); await wait(700); c = card();
 say(!!c && c.l >= at.r - 40, 'its card opens on the side that has room', c && [c.l, c.r].join());

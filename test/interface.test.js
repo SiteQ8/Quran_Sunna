@@ -8987,7 +8987,7 @@ test('the page shows its own splash while it wakes: a painting, the icon where t
   /* the painting is drawn first, so everything else stands on it */
   const sky = splash.querySelector('#boot-sky');
   assert.ok(sky && splash.firstElementChild === sky, 'the painting is under the rest');
-  assert.ok(sky.getAttribute('style').indexOf('position:absolute;inset:0') !== -1, 'and fills the screen');
+  assert.ok(sky.getAttribute('style').indexOf('position:absolute;top:0;right:0;bottom:0;left:0') !== -1, 'and fills the screen');
   /* The icon at the width of the phone's own opening picture, its middle where
      that picture has it, so the one gives way to the other without a jump.
      It is placed by its own middle, not by centring a column, since a column
