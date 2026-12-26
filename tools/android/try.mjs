@@ -7,7 +7,7 @@
      node tools/android/try.mjs <folder for the pictures>
 
    What it needs of the phone is in phone.mjs. */
-import { APP, sh, wait, say, picture, page, until, stands, pinned, windowAt, notEmpty, session, key, home, back, over } from './phone.mjs';
+import { APP, sh, wait, say, soon, picture, page, until, stands, pinned, windowAt, notEmpty, session, key, home, back, over, api } from './phone.mjs';
 
 /* ---- a recitation ---- */
 await page('App.state.surah = 18; App.go("reader"); App.helpers.reciteFrom(18, 10); 1');
@@ -59,8 +59,9 @@ picture('5-back');
 const since = await page('performance.timeOrigin');
 await page('App.go("tasbih"); 1');
 await wait(800);
-key(4); await wait(1500);
-say(await page('App.state.view') === 'reader', 'a step back goes to the screen before', await stands());
+key(4);
+const stepped = await soon(async () => ({ ok: await page('App.state.view') === 'reader' }));
+say(stepped.ok, 'a step back goes to the screen before', await stands() + ', ' + stepped.told);
 await page('App.go("home"); 1');
 await wait(500);
 console.log('      ' + await stands());
@@ -116,6 +117,8 @@ back();
 await wait(3000);
 const lit = await page("navigator.wakeLock ? navigator.wakeLock.request('screen').then(function (lock) { window.trialLock = lock; return 'given'; }, function (e) { return e.message; }) : 'this web view has none'");
 await wait(1000);
-say(lit === 'given', 'the screen can be kept lit', lit + ' | ' + sh("dumpsys window | grep -i 'holdScreen' | head -2 || true").replace(/\s+/g, ' ').slice(0, 160));
+/* the web view that android 10 and 11 came with is from before it, and there the
+   app asks for nothing */
+say(lit === 'given' || (api < 31 && /has none/.test(lit)), 'the screen can be kept lit', lit + ' | ' + sh("dumpsys window | grep -i 'holdScreen' | head -2 || true").replace(/\s+/g, ' ').slice(0, 160));
 
 over();
