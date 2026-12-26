@@ -59,8 +59,13 @@ picture('5-back');
 const since = await page('performance.timeOrigin');
 await page('App.go("tasbih"); 1');
 await wait(800);
+/* and who heard it: the walkthrough and the sheets take a step of their own */
+const walk = 'JSON.stringify([App.helpers.tourState.open, App.helpers.tourState.skipPop, history.state, window.__heard || []])';
+await page('window.__heard = []; addEventListener("popstate", function () { window.__heard.push([App.state.view, App.helpers.tourState.open, App.helpers.tourState.skipPop, history.state]); }, true); 1');
+console.log('      before it: ' + await page(walk));
 key(4);
 const stepped = await soon(async () => ({ ok: await page('App.state.view') === 'reader' }));
+console.log('      after it: ' + await page(walk));
 say(stepped.ok, 'a step back goes to the screen before', await stands() + ', ' + stepped.told);
 await page('App.go("home"); 1');
 await wait(500);
