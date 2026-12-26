@@ -36,7 +36,7 @@ const inside = () => page(`new Promise(function (ok) { var n = 0, on = true; (fu
    view was short of something to draw with, and whether the app stood still */
 function wrote() {
   const short = +sh("logcat -d | grep -c 'tile memory limits' || true");
-  const still = sh('logcat -d -b events | grep am_anr || true');
+  const still = sh('logcat -d -b events | grep am_anr | grep eworldq8 || true');
   if (still) {
     /* where the app was, and how much of the phone it was left with */
     try { adb('root'); } catch (e) { /* a phone that is not opened up keeps it to itself */ }
