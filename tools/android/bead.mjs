@@ -100,12 +100,16 @@ say(kept().i === 1 && kept().c === 0, 'the next dhikr begins from nothing', JSON
 tap(at); tap(at); await wait(500);
 picture('10-next');
 slide(at, at, 900); await wait(700); c = card();
-tap({ x: c.x, y: c.y });
+/* and how long the reader looks at the card before the app has his count, by
+   the phone's own clock */
+await page('window.__had = 0; (function (was) { App.helpers.fromBead = function (r) { window.__had = window.__had || Date.now(); return was(r); }; })(App.helpers.fromBead); 1');
+const asked = +sh('date +%s%N; input tap ' + c.x + ' ' + c.y).split('\n')[0] / 1e6;
 const opened = await soon(async () => {
   const app = front().includes(APP), gone = !bead(), at = await page('[App.state.view, App.state.tasbih.index, App.state.tasbih.count].join()').catch((e) => e.message.slice(0, 60));
   return { ok: app && gone && at === 'tasbih,1,2', told: [app ? 'the app in front' : 'not the app in front', gone ? 'no bead' : 'the bead still out', at].join(', ') };
 });
 say(opened.ok, 'its card opens the app where the tasbih is', opened.told);
+console.log('      from the card to the count in the page: ' + Math.round(await page('window.__had') - asked) + ' ms');
 await wait(1500);
 home(); await wait(2500);
 at = bead();

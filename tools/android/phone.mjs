@@ -21,27 +21,28 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
 export const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']') + '  ' + Math.round((Date.now() - began) / 1000) + 's'); };
 export const picture = (name) => { try { fs.writeFileSync(path.join(OUT, name + '.png'), adb('exec-out', 'screencap', '-p')); } catch (e) { console.log('      no picture of ' + name); } };
-setTimeout(() => { console.log('NOT   finished in twelve minutes'); picture('0-stopped'); process.exit(1); }, 12 * 60000);
+setTimeout(() => { console.log('NOT   finished in fifteen minutes'); picture('0-stopped'); process.exit(1); }, 15 * 60000);
 
 let socket = null, turn = 0, life = '', ready = false;
 const alive = () => { try { return sh('pidof ' + APP); } catch (e) { return ''; } };
+/* the system writes down why it ended a process: its own services, which an
+   emulator just started brings up to date, take every app down that leans on
+   them, and that is not the app's doing */
+const whyGone = () => sh("logcat -d -b events | grep -E 'am_(kill|proc_died|crash|anr)' | grep " + APP + ' | tail -4 || true') || 'with no word of why';
 const waiting = new Map();
 /* The line to the page. A new language opens the page again, and with it a new
    line; the app itself is to live through the whole trial. */
 async function connect() {
   let pid = alive();
   if (life && pid !== life) {
-    /* the system writes down why it ended a process: its own services, which an
-       emulator just started brings up to date, take every app down that leans on
-       them, and that is not the app's doing */
-    const why = sh("logcat -d -b events | grep -E 'am_(kill|proc_died|crash|anr)' | grep " + APP + ' | tail -4 || true');
-    say(/am_crash|am_anr/.test(why) ? false : !ready, 'the app was taken down' + (ready ? ' in the middle of the trial' : ' before the trial began, and is opened again'), why || 'with no word of why');
+    const why = whyGone();
+    say(/am_crash|am_anr/.test(why) ? false : !ready, 'the app was taken down' + (ready ? ' in the middle of the trial' : ' before the trial began, and is opened again'), why);
     if (!pid) { sh('am start -n ' + APP + '/.MainActivity'); await wait(8000); pid = alive(); }
   }
   /* or it never stood: opened in the phone's first minute, when the system is
      still bringing its own services up, an app can be gone before it is seen */
   if (!pid) {
-    console.log('      the app was not running, and is opened again: ' + (sh("logcat -d -b events | grep -E 'am_(kill|proc_died|crash|anr)' | grep " + APP + ' | tail -4 || true') || 'with no word of why'));
+    console.log('      the app was not running, and is opened again: ' + whyGone());
     sh('am start -n ' + APP + '/.MainActivity'); await wait(8000); pid = alive();
   }
   life = pid;
@@ -169,6 +170,22 @@ console.log('android ' + sh('getprop ro.build.version.release') + ', api ' + api
 for (const p of ['POST_NOTIFICATIONS', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) {
   try { sh('pm grant ' + APP + ' android.permission.' + p); } catch (e) { /* before android 13 there is no leave to ask for notices */ }
 }
+/* and what no part of a trial looked for, a line that is cut above all, is told
+   with the reason the system gives */
+process.on('uncaughtException', (e) => {
+  console.log('NOT   the trial could go on: ' + e.message + '  [' + whyGone() + ']  ' + Math.round((Date.now() - began) / 1000) + 's');
+  try { console.log(sh('logcat -d -b crash -t 60').slice(0, 3000)); } catch (no) { /* the phone itself is gone */ }
+  picture('0-stopped');
+  process.exit(1);
+});
+/* a phone just started brings its own services up to date, and takes down with
+   them whatever leans on them: it is given the time to finish */
+for (let was = '', since = Date.now(), end = since + 240000; Date.now() < end; await wait(3000)) {
+  const now = sh('pidof com.google.android.gms com.google.android.gms.persistent com.android.vending; dumpsys package com.google.android.gms | grep -m1 versionName; dumpsys package com.google.android.webview | grep -m1 versionName') || '';
+  if (now !== was) { was = now; since = Date.now(); }
+  if (Date.now() - since > 45000) break;
+}
+console.log('      the phone is quiet after ' + Math.round((Date.now() - began) / 1000) + 's');
 console.log('      ' + back());
 await wait(8000);
 picture('0-first');
