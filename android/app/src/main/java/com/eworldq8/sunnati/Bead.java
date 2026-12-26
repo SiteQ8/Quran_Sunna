@@ -389,8 +389,9 @@ final class Bead implements BeadView.Hands {
         nearMark = false;
         if (mark != null) drop(mark);
         mark = new Mark(c);
-        WindowManager.LayoutParams p = window("Sunnati tasbih, put away", mark.wide, mark.wide,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+        /* the finger is the bead's for as long as this is seen; said to be past
+           touching, android 12 and after would show it faded */
+        WindowManager.LayoutParams p = window("Sunnati tasbih, put away", mark.wide, mark.wide, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         p.x = (room.width() - mark.wide) / 2;
         p.y = room.height() - mark.wide - Math.round(18 * dp);
         windows.addView(mark, p);

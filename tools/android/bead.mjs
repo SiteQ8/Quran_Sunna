@@ -27,6 +27,10 @@ const kept = () => {
   return { i: n('i'), c: n('c'), owed: lots.reduce((all, l) => all + l.n, 0) };
 };
 const tap = (at) => sh('input tap ' + at.x + ' ' + at.y);
+/* a bare place on the phone's own first screen */
+const NOWHERE = { x: 900, y: 950 };
+/* a finger that stays on the glass, so that a picture can be taken under it */
+const finger = (what, ...at) => sh(at.map((a) => 'input motionevent ' + what + ' ' + a.x + ' ' + a.y).join('; '));
 const slide = (a, b, ms) => sh('input swipe ' + [a.x, a.y, b.x, b.y, ms].join(' '));
 const front = () => (/(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=]\s*ActivityRecord\{\S+ \S+ (\S+)/.exec(sh('dumpsys activity activities')) || [])[1] || '';
 const click = (sel) => page('(function () { var el = document.querySelector(' + JSON.stringify(sel) + '); if (!el || el.hidden) return false; el.click(); return true; })()');
@@ -84,7 +88,7 @@ slide(at, at, 900); await wait(700);
 let c = card();
 say(!!c && c.r <= at.l + 40 && kept().c === 33, 'a long press opens its card beside it, and counts nothing', c && [c.l, c.t, c.r, c.b].join());
 picture('9-card');
-tap({ x: 540, y: 300 }); await wait(500);
+tap(NOWHERE); await wait(500);
 say(!card(), 'a touch elsewhere closes it');
 slide(at, at, 900); await wait(700);
 tap(at); await wait(500);
@@ -103,10 +107,14 @@ say(kept().c === 2, 'and a move counts nothing', JSON.stringify(kept()));
 slide(at, at, 900); await wait(700); c = card();
 say(!!c && c.l >= at.r - 40, 'its card opens on the side that has room', c && [c.l, c.r].join());
 picture('11-left');
-tap({ x: 900, y: 1900 }); await wait(400);
+tap(NOWHERE); await wait(400);
+const notes = sh('dumpsys notification --noredact | grep -iE "displaying over|over other apps" | head -3 || true');
+console.log('      what the phone itself says of it in the shade: ' + (notes.replace(/\s+/g, ' ').slice(0, 200) || 'nothing'));
 
-/* over another app, and with the screen on its side */
-sh('am start -a android.settings.SETTINGS'); await wait(2500);
+/* over another app, and with the screen on its side. Not the phone's settings,
+   which hide every window of this kind while they are open. */
+sh('am start -a android.intent.action.SHOW_ALARMS'); await wait(3500);
+console.log('      over ' + front());
 sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(3000);
 at = bead();
 say(!!at && at.t >= 0 && at.b <= 1080 && at.r <= 2340, 'turned on its side the bead is still on the screen', at && [at.l, at.t, at.r, at.b].join());
@@ -145,9 +153,12 @@ say(await total() === was + 2 && kept().owed === 0, 'and the page takes it up wh
 /* ---- put away ---- */
 await page('App.go("tasbih"); for (let i = 0; i < 3; i++) App.helpers.countTasbih(); 1'); home(); await wait(2500);
 at = bead();
-const swipe = spawn('adb', ['shell', 'input', 'swipe', at.x, at.y, 540, 2150, 2600].map(String));
-await wait(1500); picture('14-carried'); await wait(900); picture('15-on-the-mark');
-await new Promise((ok) => swipe.on('exit', ok)); await wait(900);
+sh('input motionevent DOWN ' + at.x + ' ' + at.y + '; input motionevent MOVE ' + (at.x + 90) + ' ' + (at.y + 90));
+finger('MOVE', { x: 400, y: 900 }, { x: 480, y: 1300 }, { x: 500, y: 1500 }); await wait(500);
+picture('14-carried');
+finger('MOVE', { x: 520, y: 1900 }, { x: 560, y: 2130 }); await wait(500);
+picture('15-on-the-mark');
+finger('UP', { x: 560, y: 2130 }); await wait(900);
 say(!bead() && !windowOf('Sunnati tasbih, put away'), 'dropped on the mark it is put away, and the mark with it');
 picture('16-away');
 back(); await wait(2000); home(); await wait(2500);
@@ -184,7 +195,7 @@ await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) 
 await wait(800); picture('18-page-dark'); home(); await wait(2500); at = bead();
 say(!!at, 'it comes out in the dark theme and in English');
 tap(at); await wait(500); slide(at, at, 900); await wait(800); picture('19-dark');
-tap({ x: 540, y: 300 }); await wait(500);
+tap(NOWHERE); await wait(500);
 
 /* ---- a film of it ---- */
 sh('cmd uimode night no');
@@ -193,12 +204,13 @@ await page('Store.set("theme", "light"); localStorage.setItem("sunnati.lang", "a
 await wait(4000); await until('!!(App.state.view && window.Bead && Bead.can() && document.documentElement.lang === "ar")', 60); await wait(3000);
 await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); App.go("tasbih"); App.state.tasbih = { index: 0, count: 0 }; for (var i = 0; i < 20; i++) App.helpers.countTasbih(); return 1; })()');
 await wait(1500);
-const film = spawn('adb', ['shell', 'screenrecord', '--bit-rate', '20000000', '--time-limit', '40', '/sdcard/bead.mp4']);
+const film = spawn('adb', ['shell', 'screenrecord', '--bit-rate', '20000000', '--time-limit', '45', '/sdcard/bead.mp4']);
+const filmed = new Promise((ok) => { film.on('exit', ok); film.on('error', ok); });
 await wait(1500); home(); await wait(2200); at = bead();
 if (at) {
   for (let i = 0; i < 13; i++) { tap(at); await wait(i < 5 ? 420 : 140); }
   await wait(2600);
-  sh('am start -a android.settings.SETTINGS'); await wait(2200);
+  sh('am start -a android.intent.action.SHOW_ALARMS'); await wait(2600);
   slide(at, at, 900); await wait(1200); c = card();
   if (c) { tap({ x: c.x, y: Math.round(c.t + (c.b - c.t) * 0.25) }); await wait(700); }
   for (let i = 0; i < 6; i++) { tap(at); await wait(260); }
@@ -206,6 +218,6 @@ if (at) {
   for (let i = 0; i < 5; i++) { tap(at); await wait(260); }
   slide(at, { x: 540, y: 2150 }, 1500); await wait(1500);
 }
-adb('shell', 'pkill -INT screenrecord || true'); await new Promise((ok) => { film.on('exit', ok); setTimeout(ok, 6000); }); await wait(1500);
+adb('shell', 'pkill -INT screenrecord || true'); await Promise.race([filmed, wait(8000)]); await wait(1500);
 try { adb('pull', '/sdcard/bead.mp4', path.join(OUT, 'bead.mp4')); console.log('      filmed'); } catch (e) { console.log('      no film: ' + e.message.slice(0, 120)); }
 over();

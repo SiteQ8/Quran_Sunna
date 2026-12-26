@@ -56,7 +56,9 @@ function check(table) {
       const want = places(key);
       const got = (v.match(/\{\d+\}/g) || []).sort();
       if (want.join() !== got.join()) problems.push(['places', key, v]);
-      if (!ARABIC_SCRIPT[lang] && v !== key && AR.test(v.replace(/ﷺ/g, ''))) problems.push(['arabic left', key, v]);
+      /* the phone lists the app by its Arabic name in every language, and a
+         reader sent to such a list is told the name he will see there */
+      if (!ARABIC_SCRIPT[lang] && v !== key && AR.test(v.replace(/ﷺ|سُنّتي/g, ''))) problems.push(['arabic left', key, v]);
     });
   });
   return problems;

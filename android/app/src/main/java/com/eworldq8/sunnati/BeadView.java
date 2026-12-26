@@ -43,9 +43,10 @@ final class BeadView extends View {
         void turned();
     }
 
-    /* in dp: the bead, the room round it that its shadow falls on, and the ring */
+    /* in dp: the bead, the room round it that its shadow falls on, how far below
+       it the shadow lies, and the ring */
     static final float SIZE = 88f, ROOM = 10f;
-    private static final float RING = 39f, BAND = 5f;
+    private static final float LOW = 2.5f, RING = 39f, BAND = 5f;
 
     /* how far a thumb may slip in the middle of a press before it is a drag: a
        tasbih is counted while walking too, and a count must not turn into a move */
@@ -83,9 +84,8 @@ final class BeadView extends View {
         this.ink = ink;
         this.soft = soft;
         dp = c.getResources().getDisplayMetrics().density;
-        float far = dp * (SIZE / 2 + ROOM);
-        shade.setShader(new RadialGradient(0, dp * 2.5f, far,
-            new int[] { 0x57000000, 0x57000000, 0x24000000, 0 }, new float[] { 0, .72f, .86f, 1 }, Shader.TileMode.CLAMP));
+        shade.setShader(new RadialGradient(0, dp * LOW, dp * (SIZE / 2 + ROOM - LOW),
+            new int[] { 0x5C000000, 0x5C000000, 0x29000000, 0 }, new float[] { 0, .76f, .89f, 1 }, Shader.TileMode.CLAMP));
         paper.setColor(paperColour);
         for (Paint p : new Paint[] { rail, arc, wave }) {
             p.setStyle(Paint.Style.STROKE);
@@ -208,7 +208,7 @@ final class BeadView extends View {
     protected void onDraw(Canvas g) {
         g.save();
         g.translate(getWidth() / 2f, getHeight() / 2f);
-        g.drawCircle(0, dp * 2.5f, dp * (SIZE / 2 + ROOM), shade);
+        g.drawCircle(0, dp * LOW, dp * (SIZE / 2 + ROOM - LOW), shade);
         g.drawCircle(0, 0, dp * SIZE / 2, paper);
         g.drawCircle(0, 0, dp * RING, rail);
         if (full > 0) g.drawArc(round, -90, 360 * Math.min(1f, full), false, arc);
