@@ -228,23 +228,25 @@ await enter();
 async function leaving(way, go) {
   const took = [];
   let still = 0;
-  for (let i = 0; took.length < 8 && still < 8; i++) {
+  for (let i = 0; took.length < 8 && still < 12; i++) {
     back(); await soon(async () => ({ ok: front().includes(APP) && !bead() })); await wait(600 + 200 * (i % 4));
     await page('App.go("tasbih"); App.helpers.countTasbih(); 1'); await wait(100 + 250 * (i % 3));
     go();
-    const out = await soon(async () => ({ ok: !!bead() && !front().includes(APP) }), 12);
+    const out = await soon(async () => ({ ok: !!bead() && !front().includes(APP) }), 10);
     if (out.ok) took.push(out.ms);
-    /* a swipe that this slow machine took for one that was thought better of:
-       the phone gave the app back, and there was no leaving */
-    else if (front().includes(APP) && !bead()) still++;
+    /* a swipe that this slow machine took for another: the phone gave the app
+       back, or is showing the list of open apps with ours the first of them.
+       It was never told that it is left, and so nothing was due. */
+    else if (!/stop/.test(sh("logcat -d -b events | grep -oE 'wm_on_(resume|stop)_called.*' | grep sunnati | tail -1"))) { still++; key(3); await wait(2500); }
     else { took.push('never'); console.log(lived()); picture('16-left-by-' + way.split(' ').pop() + '-' + i); }
   }
-  say(took.length === 8 && !took.includes('never'), 'each time he leaves by ' + way + ' it comes out', took.join(' ') + ' ms' + (still ? ', and ' + still + ' swipes the phone did not take' : ''));
+  say(took.length === 8 && !took.includes('never'), 'each time he leaves by ' + way + ' it comes out', took.join(' ') + ' ms' + (still ? ', and ' + still + ' swipes the phone did not take for leaving' : ''));
 }
 await leaving('the button', home);
+await leaving('opening another app', () => sh('am start -a android.intent.action.SHOW_ALARMS'));
 if (api >= 29) {
   sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); await wait(4000);
-  await leaving('the gesture', () => sh('input swipe 540 2334 540 800 160'));
+  await leaving('the gesture', () => sh('input swipe 540 2334 540 700 300'));
 }
 await enter();
 
