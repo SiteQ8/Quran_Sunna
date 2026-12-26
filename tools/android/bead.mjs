@@ -143,6 +143,13 @@ at = bead();
 /* a little past where the finger let go, by as much as it was thrown */
 say(at && at.l < 10 && Math.abs(at.y - 620) < 140, 'carried to the other side it stays there', at && [at.l, at.t].join());
 say(kept().c === 2, 'and a move counts nothing', JSON.stringify(kept()));
+/* held first and then drawn, as an icon is moved on the phone's first screen */
+finger('DOWN', at); await wait(900);
+const first = !!card();
+finger('MOVE', { x: at.x + 40, y: at.y + 160 }, { x: at.x + 60, y: at.y + 330 }); finger('UP', { x: at.x + 60, y: at.y + 330 }); await wait(900);
+const then = bead();
+say(first && !card() && !!then && then.t - at.t > 120 && kept().c === 2, 'held first and then drawn, it is carried too', then && [then.l, then.t].join() + ' ' + JSON.stringify(kept()));
+at = then;
 slide(at, at, 900); await wait(700); c = card();
 say(!!c && c.l >= at.r - 40, 'its card opens on the side that has room', c && [c.l, c.r].join());
 picture('11-left');

@@ -187,6 +187,9 @@ test('no press is lost to a phone that is late: the finger\'s own clock says wha
   assert.ok(/else if \(e\.getEventTime\(\) - e\.getDownTime\(\) < HOLD_MS\) \{ hands\.notHeld\(\); performClick\(\); \}/.test(up));
   const bead = java('Bead.java'), not = bead.slice(bead.indexOf('public void notHeld()'));
   assert.ok(/^public void notHeld\(\) \{\s*shutCard\(\);\s*cardShut = 0;\s*\}/.test(not), 'and the next press is free too');
+  /* held and then drawn, it is carried: it used to stand still under its card */
+  const move = view.slice(view.indexOf('case MotionEvent.ACTION_MOVE:'), view.indexOf('case MotionEvent.ACTION_UP:'));
+  assert.ok(/if \(holding\) hands\.notHeld\(\);\s*holding = false;\s*dragging = true;/.test(move));
 });
 
 test('what is under it is neither read nor kept, and nothing of it is sent', () => {
