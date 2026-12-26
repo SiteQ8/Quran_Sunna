@@ -224,6 +224,8 @@ for (let i = 1; ; i++) {
     await wait(3000);
     await until('App.state.view && Mushaf.ready() && document.documentElement.lang === "ar"', 60);
     await wait(4000);
+    await page('window.__heard = []; addEventListener("popstate", function () { window.__heard.push([Math.round(performance.now()), App.state.view, history.state]); }, true); 1');
+    console.log('      the page is ' + await page('document.readyState + ", loaded at " + Math.round((performance.getEntriesByType("navigation")[0] || {}).loadEventEnd) + " of " + Math.round(performance.now()) + ", waits for " + (performance.getEntriesByType("resource").filter(function (r) { return !r.responseEnd; }).map(function (r) { return r.name; }).join() || "nothing")'));
     console.log('      open over it: ' + await page('(function(){ var d = document.querySelector("dialog[open]"), t = App.helpers.tourState.open, s = document.getElementById("sheet").classList.contains("is-open"); if (d) d.close(); if (t) App.helpers.endTour(); App.kit.closeSheet(); return [d ? "a dialog" : "", t ? "the walkthrough, " + document.getElementById("tour-title").textContent : "", s ? "a sheet" : ""].filter(Boolean).join() || "nothing"; })()'));
     break;
   } catch (e) {
