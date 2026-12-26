@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { adb, sh, own, KEEPS, wait, say, soon, picture, page, until, pinned, home, back, key, over, api, begunAnew, APP } from './phone.mjs';
+import { adb, sh, own, KEEPS, wait, say, soon, lived, picture, page, until, pinned, home, back, key, over, api, begunAnew, APP } from './phone.mjs';
 
 const OUT = process.argv[2] || 'try';
 /* one of its windows, by its name: the bead, its card, or the mark it is
@@ -193,14 +193,27 @@ back(); await wait(2000); await page('App.helpers.countTasbih(); 1'); home(); aw
 say(!!bead(), 'until another tasbiha is counted in the app');
 back(); await wait(2000);
 
-/* by the gesture, which android 10 and 11 say nothing of */
+/* whoever leaves in the middle of a tasbih is to find it there every time, so
+   the ways out are taken again and again: the button, and the gesture, which
+   android 10 and 11 say nothing of */
+async function leaving(way, leave) {
+  const took = [];
+  for (let i = 0; i < 8; i++) {
+    back(); await soon(async () => ({ ok: front().includes(APP) && !bead() })); await wait(600 + 200 * (i % 4));
+    await page('App.go("tasbih"); App.helpers.countTasbih(); 1'); await wait(100 + 250 * (i % 3));
+    leave();
+    const out = await soon(async () => ({ ok: !!bead() && !front().includes(APP) }), 12);
+    took.push(out.ok ? out.ms : 'never');
+    if (!out.ok) { console.log(lived()); picture('16-left-by-' + way.split(' ').pop() + '-' + i); }
+  }
+  say(!took.includes('never'), 'each time he leaves by ' + way + ' it comes out', took.join(' ') + ' ms');
+}
+await leaving('the button', home);
 if (api >= 29) {
   sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); await wait(4000);
-  await page('App.go("tasbih"); App.helpers.countTasbih(); 1'); await wait(500);
-  sh('input swipe 540 2334 540 1100 130'); await wait(3000);
-  say(!!bead() && !front().includes(APP), 'leaving by the gesture brings it out too', front());
-  back(); await wait(2000);
+  await leaving('the gesture', () => sh('input swipe 540 2334 540 1100 130'));
 }
+back(); await wait(2000);
 
 /* a call has the screen to itself, a dark screen needs no bead, and with its
    switch off the tasbih has the small window it had before */

@@ -24,7 +24,14 @@ export const own = (cmd) => sh((ROOT ? '' : 'run-as ' + APP + ' ') + cmd);
 export const KEEPS = '/data/data/' + APP + '/shared_prefs/';
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
-export const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']') + '  ' + Math.round((Date.now() - began) / 1000) + 's'); };
+/* what the activity was told by the phone, and when, and what it had to say of
+   it: read when a step did not go as it should */
+export const lived = () => sh("logcat -d -b events -v time | grep -E 'wm_(on_[a-z_]+_called|set_resumed_activity|relaunch|finish_activity|destroy_activity)' | grep sunnati | tail -14; logcat -d -v time -s sunnati | tail -4; date '+%m-%d %H:%M:%S now'").replace(/^/gm, '        ');
+export const say = (ok, what, more) => {
+  if (!ok) bad++;
+  console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']') + '  ' + Math.round((Date.now() - began) / 1000) + 's');
+  if (!ok) try { console.log(lived()); } catch (e) { /* the phone has nothing to say */ }
+};
 export const picture = (name) => { try { fs.writeFileSync(path.join(OUT, name + '.png'), adb('exec-out', 'screencap', '-p')); } catch (e) { console.log('      no picture of ' + name); } };
 setTimeout(() => { console.log('NOT   finished in fifteen minutes'); picture('0-stopped'); process.exit(1); }, 15 * 60000);
 
@@ -125,7 +132,8 @@ export async function soon(look, seconds) {
   const from = Date.now();
   for (;;) {
     const seen = await look();
-    if (seen.ok || Date.now() - from > (seconds || 8) * 1000) return { ok: !!seen.ok, told: (seen.told ? seen.told + ', ' : '') + (Date.now() - from) + ' ms' };
+    const ms = Date.now() - from;
+    if (seen.ok || ms > (seconds || 8) * 1000) return { ok: !!seen.ok, ms, told: (seen.told ? seen.told + ', ' : '') + ms + ' ms' };
     await wait(150);
   }
 }
@@ -186,7 +194,7 @@ process.on('uncaughtException', (e) => {
 /* a phone just started brings its own services up to date, and takes down with
    them whatever leans on them: it is given the time to finish */
 for (let was = '', since = Date.now(), end = since + 240000; Date.now() < end; await wait(3000)) {
-  const now = sh('pidof com.google.android.gms com.google.android.gms.persistent com.android.vending; dumpsys package com.google.android.gms | grep -m1 versionName; dumpsys package com.google.android.webview | grep -m1 versionName') || '';
+  const now = sh('pidof com.google.android.gms com.google.android.gms.persistent com.android.vending; for p in com.google.android.gms com.google.android.webview; do dumpsys package $p | grep versionName; done') || '';
   if (now !== was) { was = now; since = Date.now(); }
   if (Date.now() - since > 45000) break;
 }

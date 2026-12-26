@@ -97,7 +97,8 @@ jobs:
           sleep 45
           adb install -r android/app/build/outputs/apk/*/*.apk
           # a package built as the store's keeps its folder shut to the shell
-          if [ "${{ inputs.build }}" = store ]; then adb root; sleep 5; adb wait-for-device; fi
+          # (the line is cut as it turns to root, which it calls a failure)
+          if [ "${{ inputs.build }}" = store ]; then adb root || true; sleep 5; adb wait-for-device; adb shell id -u | grep -qx 0; fi
 
       - name: ما يجمع به التسجيل
         if: inputs.what == 'recite'
