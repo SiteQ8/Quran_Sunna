@@ -98,6 +98,12 @@ tap({ x: c.x, y: Math.round(c.t + (c.b - c.t) * 0.25) }); await wait(700);
 say(kept().i === 1 && kept().c === 0, 'the next dhikr begins from nothing', JSON.stringify(kept()));
 tap(at); tap(at); await wait(500);
 picture('10-next');
+slide(at, at, 900); await wait(700); c = card();
+tap({ x: c.x, y: c.y }); await wait(2500);
+say(front().includes(APP) && !bead() && await page('App.state.view === "tasbih" && App.state.tasbih.index === 1 && App.state.tasbih.count === 2'), 'its card opens the app where the tasbih is', front());
+home(); await wait(2500);
+at = bead();
+say(!!at && kept().c === 2, 'and leaving again brings it out as it was', JSON.stringify(kept()));
 
 /* ---- moved ---- */
 slide(at, { x: 260, y: 620 }, 700); await wait(900);
@@ -129,13 +135,20 @@ key(26); await wait(1500); key(224); sh('wm dismiss-keyguard'); await wait(2000)
 say(!!bead(), 'it is there after the screen was dark');
 
 /* ---- back in the app ---- */
+/* swiped away from the list of open apps, the tasbih is left as it is */
+key(187); await wait(2500); picture('13-recents');
+sh('input swipe 540 1300 540 150 180'); await wait(2500);
+at = bead(); if (at) tap(at); await wait(600);
+say(!!at && kept().c === 4, 'the app swiped away, it stays and counts', JSON.stringify(kept()));
+home(); await wait(1200);
 const owed = kept().owed;
-back(); await wait(2500);
+begunAnew(); back(); await wait(9000);
+await until('!!(window.App && App.state.view && window.Bead && Bead.can())', 60); await wait(2500);
 say(!bead(), 'in the app it is gone');
-say(await page('App.state.tasbih.index === 1 && App.state.tasbih.count === 3'), 'the page goes on from it', await page('JSON.stringify(App.state.tasbih)'));
-say(await total() - before === owed && owed === 36, 'and the day has all of it', before + ' and ' + owed + ' is ' + await total());
+say(await page('App.state.tasbih.index === 1 && App.state.tasbih.count === 4'), 'the page goes on from it', await page('JSON.stringify(App.state.tasbih)'));
+say(await total() - before === 37 && owed === 2, 'and the day has all of it', before + ', then ' + owed + ' waited, is ' + await total());
 say(kept().owed === 0, 'which the package keeps no more');
-await page('App.go("tasbih"); 1'); await wait(700); picture('13-page');
+await page('App.go("tasbih"); 1'); await wait(700); picture('13b-page');
 
 /* leaving in the middle of a tasbih brings it out by itself */
 await page('App.helpers.countTasbih(); 1'); const was = await total(); home(); await wait(2500);

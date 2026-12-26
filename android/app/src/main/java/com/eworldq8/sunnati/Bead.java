@@ -84,7 +84,7 @@ final class Bead implements BeadView.Hands {
     }
 
     /** Whether there is a tasbih in hand to go on with outside. */
-    static boolean holds() { return inHand; }
+    static boolean holds() { return inHand && face.length() > 0; }
 
     static void show(Context c) {
         if (out != null || !holds() || !able(c) || !allowed(c)) return;
@@ -105,6 +105,9 @@ final class Bead implements BeadView.Hands {
         if (was == null) return;
         faceIndex = was.index;
         faceCount = was.count;
+        /* still being counted on, whatever the page thought in its sleep, unless
+           he put it away himself */
+        if (!was.leaving) inHand = true;
         was.gone();
     }
 

@@ -56,7 +56,17 @@ async function connect() {
         if (process.env.PAGE === 'here') await fromHere();
         return;
       }
-    } catch (e) { if (i % 10 === 9) console.log('      still waiting for the page: ' + e.message); }
+    } catch (e) {
+      if (i % 10 === 9) {
+        console.log('      still waiting for the page: ' + e.message);
+        /* taken down before it was ever asked, in the phone's first minutes */
+        if (!ready && alive() !== pid) {
+          if (!alive()) { sh('am start -n ' + APP + '/.MainActivity'); await wait(6000); }
+          life = pid = alive();
+          adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
+        }
+      }
+    }
     await wait(1000);
   }
   throw new Error('the page never answered');

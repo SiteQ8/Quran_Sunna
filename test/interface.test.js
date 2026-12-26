@@ -3650,8 +3650,8 @@ test('the wrapper asks for nothing it does not need', () => {
     path.join(__dirname, '..', 'android', 'app/src/main/AndroidManifest.xml'), 'utf8');
   const asked = [...manifest.matchAll(/uses-permission android:name="android\.permission\.([A-Z_]+)"/g)]
     .map((m) => m[1]);
-  assert.deepStrictEqual(asked.sort(), ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'INTERNET', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'RECORD_AUDIO', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'VIBRATE'],
-    'the network, the notification, the location the page asks for, what an exact adhan alarm needs, what holding a recitation while the reader leaves the app requires, and the microphone for one who recites from memory, nothing more');
+  assert.deepStrictEqual(asked.sort(), ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'INTERNET', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'RECORD_AUDIO', 'SCHEDULE_EXACT_ALARM', 'SYSTEM_ALERT_WINDOW', 'USE_EXACT_ALARM', 'VIBRATE'],
+    'the network, the notification, the location the page asks for, what an exact adhan alarm needs, what holding a recitation while the reader leaves the app requires, the microphone for one who recites from memory, and the leave to show a tasbih over other apps, nothing more');
   /* the compass and the location are asked for by the page, so neither may be
      required to install */
   [...manifest.matchAll(/uses-feature[^>]*required="(\w+)"/g)].forEach(function (m) {
@@ -6421,7 +6421,7 @@ test('the privacy policy covers the android app and is reachable from it', () =>
   /* every permission the package asks for is spoken for */
   const manifest = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   const asked = [...manifest.matchAll(/android\.permission\.([A-Z_]+)/g)].map((m) => m[1]);
-  const spokenFor = { INTERNET: true, POST_NOTIFICATIONS: 'الإشعارات', SCHEDULE_EXACT_ALARM: 'المنبه الدقيق', USE_EXACT_ALARM: 'المنبه الدقيق', RECEIVE_BOOT_COMPLETED: 'الإقلاع', VIBRATE: 'الاهتزاز', ACCESS_FINE_LOCATION: 'الموقع الجغرافي', ACCESS_COARSE_LOCATION: 'الموقع الجغرافي', FOREGROUND_SERVICE: 'تشغيل في الخلفية', FOREGROUND_SERVICE_MEDIA_PLAYBACK: 'تشغيل في الخلفية', RECORD_AUDIO: 'الميكروفون', MODIFY_AUDIO_SETTINGS: 'الميكروفون' };
+  const spokenFor = { INTERNET: true, POST_NOTIFICATIONS: 'الإشعارات', SCHEDULE_EXACT_ALARM: 'المنبه الدقيق', USE_EXACT_ALARM: 'المنبه الدقيق', RECEIVE_BOOT_COMPLETED: 'الإقلاع', VIBRATE: 'الاهتزاز', ACCESS_FINE_LOCATION: 'الموقع الجغرافي', ACCESS_COARSE_LOCATION: 'الموقع الجغرافي', FOREGROUND_SERVICE: 'تشغيل في الخلفية', FOREGROUND_SERVICE_MEDIA_PLAYBACK: 'تشغيل في الخلفية', RECORD_AUDIO: 'الميكروفون', MODIFY_AUDIO_SETTINGS: 'الميكروفون', SYSTEM_ALERT_WINDOW: 'الظهور فوق التطبيقات الأخرى' };
   asked.forEach(function (p) { assert.ok(spokenFor[p] && (spokenFor[p] === true || policy.indexOf('<b>' + spokenFor[p] + '</b>') !== -1), 'the policy says nothing about ' + p); });
   const html = fs.readFileSync(path.join(DOCS, 'index.html'), 'utf8');
   assert.ok(html.indexOf('<a href="privacy.html">سياسة الخصوصية</a>') !== -1, 'and the app links to it');
