@@ -3,9 +3,12 @@ package com.eworldq8.sunnati;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
 import android.app.RemoteAction;
+import android.content.BroadcastReceiver;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
@@ -239,6 +242,7 @@ public class MainActivity extends Activity {
             requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, ASK_NOTIFICATIONS);
         }
         listenForBack();
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(presses, new IntentFilter(PRESS), Context.RECEIVER_NOT_EXPORTED);
         if (savedInstanceState == null) web.loadUrl(target(getIntent()));
         else web.restoreState(savedInstanceState);
     }
@@ -333,6 +337,27 @@ public class MainActivity extends Activity {
        and draws what stands in it (js/float.js); here the window is opened, the
        page is fitted into it, and its buttons are handed back to the page. */
 
+    /* Its buttons speak to the app itself. A receiver named in the manifest is
+       given one press at a time, and the next only once the phone has heard that
+       the last is done: a tasbih counted quickly stood in line, half a second
+       behind the finger. Before android 13 one made here would answer to any
+       other app too, so there they go by the manifest (PlayerButtons). */
+    private static final String PRESS = "com.eworldq8.sunnati.PRESS";
+    private final BroadcastReceiver presses = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent intent) {
+            String key = intent == null ? null : intent.getStringExtra("key");
+            if (key != null) press(key);
+        }
+    };
+
+    private PendingIntent pressHere(String key) {
+        if (Build.VERSION.SDK_INT < 33) return PlayerButtons.press(this, key);
+        return PendingIntent.getBroadcast(this, key.hashCode(),
+            new Intent(PRESS).setPackage(getPackageName()).putExtra("key", key).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     /* what the page last asked the window to hold, or nothing */
     private JSONObject held;
     private boolean small;
@@ -366,7 +391,7 @@ public class MainActivity extends Activity {
                 if (act == null) continue;
                 String name = act.optString("n");
                 RemoteAction button = new RemoteAction(Icon.createWithResource(this, iconOf(act.optString("i"))),
-                    name, name, PlayerButtons.press(this, act.optString("k").replaceAll("[^a-z]", "")));
+                    name, name, pressHere(act.optString("k").replaceAll("[^a-z]", "")));
                 menu.add(button);
                 if (act.optBoolean("over")) always.add(button);
             }
@@ -732,6 +757,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (Build.VERSION.SDK_INT >= 33 && back != null) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
+        if (Build.VERSION.SDK_INT >= 33) unregisterReceiver(presses);
         /* the page goes, and what it was sounding with it */
         AudioService.end(this);
         if (web != null) web.destroy();

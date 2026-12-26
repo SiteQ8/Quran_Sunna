@@ -104,6 +104,7 @@ private struct SittingOnLock: View {
       }
       Text(verbatim: about.figures(state.count)).font(letter(about, 44, .semibold).monospacedDigit())
         .foregroundStyle(Palette.accent).lineLimit(1).minimumScaleFactor(0.5).frame(minWidth: 56)
+        .contentTransition(.numericText())  // the figures roll over at each press
       SittingButton(key: "add", icon: "plus", size: 58, back: Palette.accent, ink: Palette.paper)
     }
   }
@@ -130,6 +131,7 @@ struct SittingWidget: Widget {
           if s.kind == "count" {
             HStack(spacing: 18) {
               Text(verbatim: about.figures(s.count)).font(letter(about, 46, .semibold).monospacedDigit()).foregroundStyle(Palette.gold)
+                .contentTransition(.numericText())
               Spacer()
               SittingButton(key: "add", icon: "plus", size: 58, back: Palette.gold, ink: .black)
             }

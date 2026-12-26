@@ -15,8 +15,10 @@ public final class PlayerButtons extends BroadcastReceiver {
     /** A button that sends the page this key (App.helpers.mediaKey). */
     static PendingIntent press(Context c, String key) {
         /* the key is the intent's action, which is what tells one button's
-           intent from another's */
-        return PendingIntent.getBroadcast(c, 0, new Intent(c, PlayerButtons.class).setAction(key),
+           intent from another's. Someone is waiting with a finger on it, so it
+           does not queue behind the phone's own business in the background. */
+        return PendingIntent.getBroadcast(c, 0, new Intent(c, PlayerButtons.class).setAction(key)
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 

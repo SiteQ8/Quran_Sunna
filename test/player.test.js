@@ -330,6 +330,7 @@ test('the package keeps a media session, and its buttons leave the app where it 
   const buttons = code(java('PlayerButtons.java'));
   assert.ok(buttons.indexOf('PendingIntent.getBroadcast(') !== -1 && buttons.indexOf('PendingIntent.FLAG_IMMUTABLE') !== -1);
   assert.ok(buttons.indexOf('getActivity') === -1, 'a pause no longer opens the app');
+  assert.ok(buttons.indexOf('FLAG_RECEIVER_FOREGROUND') !== -1, 'and a press does not wait behind the background');
   const manifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
   assert.match(manifest, /<receiver android:name="\.PlayerButtons" android:exported="false"\/>/);
 });
@@ -346,6 +347,8 @@ test('the activity opens the window, and the page keeps its size under it', () =
   assert.ok(main.indexOf('new FrameLayout.LayoutParams(\n            small ? pageWidth') !== -1);
   assert.ok(main.indexOf('App.helpers.floating(') !== -1 && main.indexOf('App.helpers.mediaKey') !== -1);
   assert.ok(main.indexOf('setOffscreenPreRaster(small)') !== -1, 'and is given enough to draw all of it with');
+  assert.ok(/name, name, pressHere\(/.test(main), 'its buttons come to the app itself');
+  assert.ok(/SDK_INT >= 33\) registerReceiver\(presses, [^;]*RECEIVER_NOT_EXPORTED\)/.test(main) && /SDK_INT >= 33\) unregisterReceiver\(presses\)/.test(main), 'heard from this app alone, and let go of with the page');
   const bridge = java('Bridge.java');
   ['showPlayer', 'showSounding', 'canFloat', 'floatWith'].forEach(function (m) {
     assert.ok(new RegExp('@JavascriptInterface\\s+public [a-zA-Z]+ ' + m + '\\(').test(bridge), 'the bridge offers ' + m);
