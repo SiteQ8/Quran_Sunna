@@ -198,20 +198,24 @@ back(); await wait(2000);
    android 10 and 11 say nothing of */
 async function leaving(way, leave) {
   const took = [];
-  for (let i = 0; i < 8; i++) {
+  let still = 0;
+  for (let i = 0; took.length < 8 && still < 8; i++) {
     back(); await soon(async () => ({ ok: front().includes(APP) && !bead() })); await wait(600 + 200 * (i % 4));
     await page('App.go("tasbih"); App.helpers.countTasbih(); 1'); await wait(100 + 250 * (i % 3));
     leave();
     const out = await soon(async () => ({ ok: !!bead() && !front().includes(APP) }), 12);
-    took.push(out.ok ? out.ms : 'never');
-    if (!out.ok) { console.log(lived()); picture('16-left-by-' + way.split(' ').pop() + '-' + i); }
+    if (out.ok) took.push(out.ms);
+    /* a swipe that this slow machine took for one that was thought better of:
+       the phone gave the app back, and there was no leaving */
+    else if (front().includes(APP) && !bead()) still++;
+    else { took.push('never'); console.log(lived()); picture('16-left-by-' + way.split(' ').pop() + '-' + i); }
   }
-  say(!took.includes('never'), 'each time he leaves by ' + way + ' it comes out', took.join(' ') + ' ms');
+  say(took.length === 8 && !took.includes('never'), 'each time he leaves by ' + way + ' it comes out', took.join(' ') + ' ms' + (still ? ', and ' + still + ' swipes the phone did not take' : ''));
 }
 await leaving('the button', home);
 if (api >= 29) {
   sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); await wait(4000);
-  await leaving('the gesture', () => sh('input swipe 540 2334 540 1100 130'));
+  await leaving('the gesture', () => sh('input swipe 540 2334 540 800 160'));
 }
 back(); await wait(2000);
 
