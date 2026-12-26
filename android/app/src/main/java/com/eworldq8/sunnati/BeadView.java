@@ -281,17 +281,20 @@ final class BeadView extends View {
                 /* a finger that rests on it rolls a little, and is given twice the
                    room. Drawn further it means to carry the bead, as an icon is
                    held and then moved, and the card that came makes way. */
-                if (!dragging && Math.hypot(x, y) > dp * SLIP * (holding ? 2 : 1)) {
+                float room = dp * SLIP * (holding ? 2 : 1), far = (float) Math.hypot(x, y);
+                if (!dragging && far > room) {
                     if (holding) hands.notHeld();
                     holding = false;
                     dragging = true;
                     removeCallbacks(hold);
                     sink(false);
                     hands.lifted();
-                    /* carried from where it stands, with no leap to the finger */
-                    fromX += x;
-                    fromY += y;
-                    x = y = 0;
+                    /* the slip itself is left out, so that it sets off from where
+                       it stands with no leap to the finger */
+                    fromX += x * room / far;
+                    fromY += y * room / far;
+                    x = e.getRawX() - fromX;
+                    y = e.getRawY() - fromY;
                 }
                 if (dragging) hands.moved(x, y);
                 return true;
