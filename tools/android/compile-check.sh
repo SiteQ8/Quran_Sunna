@@ -59,7 +59,7 @@ names_from_values() {  # $1 = tag, e.g. string
 } > "$SDK/gen/com/eworldq8/sunnati/R.java"
 cat > "$SDK/gen/com/eworldq8/sunnati/BuildConfig.java" <<'B'
 package com.eworldq8.sunnati;
-public final class BuildConfig { public static final String VERSION_NAME = "check"; }
+public final class BuildConfig { public static final String VERSION_NAME = "check", BUILD_TYPE = "release"; public static final boolean DEBUG = Boolean.parseBoolean("false"); }
 B
 # This used to end in `| grep ... || true` and then an unconditional echo, so it
 # said the wrapper compiled whether it did or not, and said it once when javac

@@ -17,6 +17,11 @@ fs.mkdirSync(OUT, { recursive: true });
 export const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 27, timeout: 60000 });
 const began = Date.now();
 export const sh = (cmd) => adb('shell', cmd).toString().trim();
+/* what the app keeps, read as the app: a debug build opens its folder to the
+   shell, and one built as the store's is read by the emulator's root */
+const ROOT = sh('id -u') === '0';
+export const own = (cmd) => sh((ROOT ? '' : 'run-as ' + APP + ' ') + cmd);
+export const KEEPS = '/data/data/' + APP + '/shared_prefs/';
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
 export const say = (ok, what, more) => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'NOT   ') + what + (more === undefined ? '' : '  [' + more + ']') + '  ' + Math.round((Date.now() - began) / 1000) + 's'); };

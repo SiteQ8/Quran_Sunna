@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { adb, sh, wait, say, soon, picture, page, until, pinned, home, back, key, over, api, begunAnew, APP } from './phone.mjs';
+import { adb, sh, own, KEEPS, wait, say, soon, picture, page, until, pinned, home, back, key, over, api, begunAnew, APP } from './phone.mjs';
 
 const OUT = process.argv[2] || 'try';
 /* one of its windows, by its name: the bead, its card, or the mark it is
@@ -22,7 +22,7 @@ function windowOf(name) {
 const bead = () => windowOf('Sunnati tasbih');
 const card = () => windowOf('Sunnati tasbih, card');
 const kept = () => {
-  const xml = sh('run-as ' + APP + ' cat shared_prefs/bead.xml 2>/dev/null || true');
+  const xml = own('cat ' + KEEPS + 'bead.xml 2>/dev/null || true');
   const n = (k) => +(new RegExp('name="' + k + '" value="(-?[\\d.]+)"').exec(xml) || [0, -1])[1];
   const lots = JSON.parse((/name="lots">([^<]*)</.exec(xml) || [0, '[]'])[1].replace(/&quot;/g, '"'));
   return { i: n('i'), c: n('c'), owed: lots.reduce((all, l) => all + l.n, 0) };
@@ -73,7 +73,7 @@ const took = [];
 for (let i = 0; i < 7; i++) {
   const from = +sh('input tap ' + at.x + ' ' + at.y + '; date +%s%N').split('\n').pop() / 1e6;
   await wait(400);
-  const said = sh('run-as ' + APP + " stat -c '%Y %y' shared_prefs/bead.xml");
+  const said = own("stat -c '%Y %y' " + KEEPS + 'bead.xml');
   took.push(Math.round((+said.split(' ')[0] + +('0.' + (/\.(\d+)/.exec(said) || [0, 0])[1])) * 1000 - from));
 }
 took.sort((a, b) => a - b);
@@ -168,7 +168,7 @@ say(!!at && !pinned(), 'leaving in the middle of a tasbih brings it out, and no 
 tap(at); tap(at); await wait(500);
 /* the phone takes the app down with it out: what was counted is not lost */
 const pid = sh('pidof ' + APP);
-try { sh('run-as ' + APP + ' kill -9 ' + pid); } catch (e) { /* its shell goes with it */ }
+try { own('kill -9 ' + pid); } catch (e) { /* its shell goes with it */ }
 await wait(2500);
 const gone = !sh('pidof ' + APP + ' || true').includes(pid);
 say(kept().owed === 2 && (!gone || !bead()), gone ? 'taken down by the phone, it keeps what was counted' : 'this phone lets no one take the app down, and it goes on', JSON.stringify(kept()));

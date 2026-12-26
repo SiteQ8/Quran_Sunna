@@ -61,6 +61,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
+        /* What a reader gets, shrunk by the same rules, with a debug key and a
+           page that answers to the developer tools: so that the package tried
+           on a phone (android-try.yml, build: store) is the one that is sent. */
+        trial {
+            initWith release
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
     }
 
     buildFeatures {

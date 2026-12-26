@@ -11,7 +11,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.app.DownloadManager;
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Environment;
 import android.widget.FrameLayout;
@@ -104,7 +103,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(this), "SunnatiApp");
         /* A trial build answers to the developer tools, which is how it is tried
            on an emulator (tools/android/try.mjs). One from a store does not. */
-        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        if (BuildConfig.DEBUG || "trial".equals(BuildConfig.BUILD_TYPE)) WebView.setWebContentsDebuggingEnabled(true);
         /* A web view swallows a download unless the app takes it, so a file the
            page hands over is passed to the phone's own downloader rather than
            vanishing without a word. */

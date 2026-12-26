@@ -24,6 +24,11 @@ on:
         type: choice
         options: [live, here]
         default: live
+      build:
+        description: 'debug كما يبنى للتجربة، وstore مصغرا كما يصل المتجر'
+        type: choice
+        options: [debug, store]
+        default: debug
       # the emulator goes down in silence with some of these, by its version
       gpu:
         description: 'من يرسم الشاشة'
@@ -63,7 +68,7 @@ jobs:
           key: gradle-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
 
       - name: ابنِ للتجربة
-        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon ${{ inputs.build == 'store' && 'assembleTrial' || 'assembleDebug' }}
 
       # the emulator is a virtual machine, and without this it runs in software
       # and takes longer to start than the whole job is given. The tool that
@@ -90,7 +95,9 @@ jobs:
           # the phone's own services bring themselves up to date in its first
           # minute, and take down whatever leans on them as they do
           sleep 45
-          adb install -r android/app/build/outputs/apk/debug/*.apk
+          adb install -r android/app/build/outputs/apk/*/*.apk
+          # a package built as the store's keeps its folder shut to the shell
+          if [ "${{ inputs.build }}" = store ]; then adb root; sleep 5; adb wait-for-device; fi
 
       - name: ما يجمع به التسجيل
         if: inputs.what == 'recite'
