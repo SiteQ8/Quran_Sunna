@@ -253,6 +253,45 @@ test('a tasbih stays in the window until its target, and the button counts there
   assert.strictEqual(win.Store.day().tasbih, 33, 'and the day counts them');
   win.App.helpers.mediaKey('add');
   assert.strictEqual(num(), '34', 'the window goes on for a reader who does');
+  assert.strictEqual(doc.getElementById('tasbih-value').textContent, '31', 'the page under it is not seen, and waits');
+  win.App.helpers.floating(false);
+  assert.strictEqual(doc.getElementById('tasbih-value').textContent, '34', 'and has the count when it closes');
+});
+
+/* The system lays its own button in the middle of the window, and the count used
+   to stand under it: what was pressed hid what it changed. */
+test('the count stands beside the button and not under it, and moves at each press', async () => {
+  const felt = [];
+  const { win, doc } = boot({ bridge: phone() });
+  doc.head.appendChild(doc.createElement('style')).textContent = fs.readFileSync(path.join(DOCS, 'css/style.css'), 'utf8');
+  Object.defineProperty(win.navigator, 'vibrate', { configurable: true, value: (ms) => felt.push(ms) });
+  win.App.go('tasbih');
+  for (let i = 0; i < 5; i++) win.App.helpers.countTasbih();
+  win.App.helpers.floating(true);
+  const box = doc.getElementById('float');
+  const cells = Array.from(box.querySelector('.float-main').children).map((el) => el.className.split(' ')[0]);
+  assert.deepStrictEqual(cells, ['float-tally', 'float-mid', 'float-name'], 'the ring alone is in the middle');
+  assert.strictEqual(box.querySelector('.float-mid').textContent.trim(), '', 'and holds no words');
+  const gone = () => 276.5 - parseFloat(box.querySelector('.float-arc').style.strokeDashoffset);
+  assert.ok(Math.abs(gone() - 276.5 * 5 / 33) < 0.2);
+  assert.ok(!box.querySelector('.float-wave') && !box.querySelector('.is-new'), 'it opens at rest');
+  felt.length = 0;
+  win.App.helpers.mediaKey('add');
+  assert.ok(box.querySelector('.float-num .is-new'), 'the new count comes up');
+  assert.ok(Math.abs(gone() - 276.5 * 6 / 33) < 0.2, 'the ring goes on by one');
+  const first = box.querySelector('.float-wave');
+  assert.ok(first, 'and something goes out from the button');
+  assert.ok(felt[0] >= 20, 'and it is felt, by a finger that is not on the bead');
+  win.App.helpers.mediaKey('add');
+  assert.strictEqual(box.querySelectorAll('.float-wave').length, 1);
+  assert.notStrictEqual(box.querySelector('.float-wave'), first, 'made anew, or it would not move again');
+  const still = box.querySelector('.float-num i');
+  await new Promise((r) => setTimeout(r, 1100));
+  assert.strictEqual(box.querySelector('.float-num i'), still, 'and the clock of the window sets nothing moving');
+  for (let i = win.App.state.tasbih.count; i < 33; i++) win.App.helpers.mediaKey('add');
+  assert.ok(box.classList.contains('is-full'));
+  win.App.helpers.mediaKey('add');
+  assert.ok(!box.classList.contains('is-full') && Math.abs(gone() - 276.5 / 33) < 0.2, 'a second round begins the ring again');
   win.App.helpers.floating(false);
 });
 

@@ -32,6 +32,7 @@
   var touched = 0;      // when the last tasbiha was counted
   var asked = null;     // what the package was last told
   var drawn = '';       // which verse, dhikr or station stands in it
+  var was = null;       // the count that stands in it
   var clock = null, rest = null, hint = null;
 
   function can() {
@@ -153,11 +154,14 @@
     for (var i = 0; i < Math.min(+n || 0, 5000); i++) H.countTasbih();
   };
 
+  /* Says whether the count stands in the window. The page under it is not seen
+     then, and is written anew when the window closes. */
   function counted() {
     touched = Date.now();
     window.clearTimeout(rest);
     rest = window.setTimeout(tell, LIVE + 500);
     tell();
+    return open && holds === 'count';
   }
 
   /* called by the package as the window opens and as it closes */
@@ -174,6 +178,7 @@
         document.body.appendChild(box);
       }
       drawn = '';
+      was = null;
       /* The first few times, how its buttons are reached: nothing on the
          window itself says that it answers to a tap. */
       if ((+Store.get('floatSeen') || 0) < 3) {
@@ -188,6 +193,7 @@
       H.releaseAwake();
     } else {
       if ($('float')) $('float').remove();
+      if (holds === 'count') H.renderTasbih();
       if (S.recite || S.repeat) H.keepAwake();
     }
   }
@@ -210,17 +216,61 @@
     $('float').querySelector('.float-line i').style.inlineSize = (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + '%';
   }
 
+  /* A tap on the window calls up the buttons of the system, and they are laid
+     over what is drawn here: the one that counts in the middle, or at the foot
+     on some phones, and others along the top. The count stood in the middle, so
+     it was hidden by the very press that changed it. Now the middle holds only
+     the ring that fills with the count, which goes round that button, and the
+     count and the words stand on either side of it. */
+  var RING = 276.5;     // once round, at a radius of 44
+
+  function buildCount(d) {
+    build('count:' + S.tasbih.index, '', '', '', 'is-count');
+    $('float').querySelector('.float-main').innerHTML =
+      '<div class="float-tally"><b class="float-num"></b><span class="float-sub"></span></div>' +
+      '<div class="float-mid"><svg class="float-ring" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<circle class="float-rail" cx="50" cy="50" r="44"/>' +
+        '<circle class="float-arc" cx="50" cy="50" r="44" stroke-dasharray="' + RING + '" stroke-dashoffset="' + RING + '"/>' +
+        '<path class="float-tick" d="M34 51l11 11 21-23"/></svg></div>' +
+      '<div class="float-name" translate="no"><span>' + esc(d.own ? d.t : tongue(d.t)) + '</span></div>';
+    fitName();
+  }
+
+  /* The words at the largest size that keeps them in their column with no word
+     of them broken, and a long dhikr of the reader's own ends in its fourth line. */
+  function fitName() {
+    var name = $('float').querySelector('.float-name');
+    for (var size = 7.6; size >= 4; size -= .6) {
+      name.style.fontSize = size.toFixed(1) + 'vw';
+      if (name.firstChild.scrollWidth <= name.clientWidth && name.firstChild.offsetHeight <= name.clientHeight) return;
+    }
+    name.classList.add('is-long');
+  }
+
   function drawCount() {
     var d = dhikr(), done = S.tasbih.count;
-    var key = 'count:' + S.tasbih.index;
-    if (drawn !== key) {
-      build(key, '<span' + (d.own ? ' translate="no"' : '') + '>' + esc(d.t) + '</span>', '', '<b class="float-num"></b><span class="float-sub"></span>', 'is-count');
+    if (drawn !== 'count:' + S.tasbih.index) { buildCount(d); was = null; }
+    if (done === was) return;
+    var box = $('float'), num = box.querySelector('.float-num'), arc = box.querySelector('.float-arc');
+    var said = ar(done), more = was !== null && done > was;
+    /* made anew with each press, which is what sets its movement going again */
+    num.className = 'float-num' + (said.length > 3 ? ' is-long' : said.length > 2 ? ' is-three' : '');
+    num.innerHTML = '<i' + (more ? ' class="is-new"' : '') + '>' + said + '</i>';
+    var sub = 'الهدف ' + ar(d.target) + (done >= d.target ? '، بلغت الهدف' : '');
+    if (was === null || (was >= d.target) !== (done >= d.target)) box.querySelector('.float-sub').textContent = sub;
+    /* a second round begins the ring again, as the thumb does on the beads */
+    var round = done && done % d.target === 0 ? 1 : (done % d.target) / d.target;
+    arc.style.transition = more && round > 1 / d.target ? '' : 'none';
+    arc.style.strokeDashoffset = (RING * (1 - round)).toFixed(1);
+    box.classList.toggle('is-full', round === 1);
+    if (more) {
+      var mid = box.querySelector('.float-mid'), wave = mid.querySelector('.float-wave');
+      if (wave) wave.remove();
+      wave = document.createElement('i');
+      wave.className = 'float-wave';
+      mid.appendChild(wave);
     }
-    var box = $('float');
-    box.querySelector('.float-num').textContent = ar(done);
-    box.querySelector('.float-sub').textContent = 'الهدف ' + ar(d.target) + (done >= d.target ? '، بلغت الهدف' : '');
-    /* a second round begins the line again, as the thumb does on the beads */
-    part(done && done % d.target === 0 ? 1 : (done % d.target) / d.target);
+    was = done;
   }
 
   /* The verse at the largest of three sizes that lets it stand whole, and at

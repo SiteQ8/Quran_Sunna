@@ -2799,9 +2799,40 @@ html.is-floating body::before, html.is-floating dialog { display: none; }
 .float-verse.is-least { font-size: 6.2vw; }
 .float-title { font-family: var(--naskh); font-size: 10.5vw; line-height: 1.5; text-align: center; text-wrap: balance; color: var(--accent-ink); }
 .float-sub { font-size: 4.8vw; line-height: 1.6; text-align: center; color: var(--ink-2); }
-.float.is-count .float-top { justify-content: center; font-family: var(--naskh); font-size: 6.4vw; }
-.float.is-count .float-name { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
-.float-num { font-size: 21vw; font-weight: 300; line-height: 1.05; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+/* The tasbih: the count, the ring and the words side by side, with the middle
+   left to the system's own button (js/float.js). */
+.float.is-count { padding: 0 4vw; }
+.float.is-count .float-main { flex-direction: row; overflow: visible; }
+.float.is-count .float-main > * { margin: 0; }
+.float.is-count .float-line { display: none; }
+.float-tally, .float-name { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* below the buttons along the top, and in its place whether the words under it
+   take a line or two */
+.float-tally { align-self: flex-start; padding-top: 15.6vw; }
+.float-tally .float-sub { text-wrap: balance; }
+.float-num { display: block; font-size: 21vw; font-weight: 300; line-height: 1.05; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.float-num.is-three { font-size: 16.5vw; line-height: 1.34; }
+.float-num.is-long { font-size: 12.5vw; line-height: 1.76; }
+.float-num i { display: block; font-style: normal; }
+.float-num i.is-new { animation: float-count .22s cubic-bezier(.2, .8, .3, 1); }
+.float-name { justify-content: center; height: 25vw; font-family: var(--naskh); line-height: 1.5; font-weight: 600; color: var(--accent-ink); text-wrap: balance; }
+.float-name span { max-width: 100%; }
+.float-name.is-long span { overflow: hidden; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.float.is-count .float-mid { flex: none; position: relative; width: 26vw; height: 26vw; margin: 0 2.5vw; }
+.float-ring { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.float-ring * { fill: none; stroke-width: 7; }
+.float-rail { stroke: var(--line-soft); }
+.float-arc { stroke: var(--accent-solid); stroke-linecap: round; transition: stroke-dashoffset .24s ease-out; }
+.float-tick { stroke: var(--accent-solid); stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: rotate(90deg); transform-origin: 50px 50px; }
+/* once the phone has put its button away, which shows through */
+.float.is-full .float-tick { opacity: 1; transition: opacity .3s ease-out 2.6s; }
+/* what goes out from the button at each press */
+.float-wave {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none;
+  border: 1.8vw solid var(--accent-solid); opacity: 0; animation: float-wave .45s ease-out;
+}
+@keyframes float-wave { from { opacity: .7; transform: scale(.92); } to { opacity: 0; transform: scale(1.75); } }
+@keyframes float-count { from { opacity: .2; transform: translateY(38%); } to { opacity: 1; transform: none; } }
 .float.is-paused .float-main { opacity: .5; }
 /* what is cut at the edge of a long verse fades there, rather than ending in
    the middle of a line */
@@ -2814,7 +2845,7 @@ html.is-floating body::before, html.is-floating dialog { display: none; }
   font-size: 4.8vw; line-height: 1.5; background: var(--accent-solid); color: var(--on-accent); display: none;
 }
 .float.has-hint .float-hint { display: block; }
-.float.is-count.has-hint .float-sub { visibility: hidden; }
+.float.is-count .float-hint { bottom: 0; }
 
 /* ---------- reciting from memory ----------
    (js/tasmee.js) A covered word keeps its place and its length, as a line drawn

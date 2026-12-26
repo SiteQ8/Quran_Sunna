@@ -7,7 +7,7 @@
 (function (window, document) {
   'use strict';
 
-  var VERSION = '8.93.182';
+  var VERSION = '8.93.183';
   var DEFAULT_PLACE = { n: 'الكويت', lat: 29.3759, lng: 47.9774, tz: 3, z: 'Asia/Kuwait', method: 'Kuwait' };
   var ARC_LENGTH = 314.16;
   var TOTAL_PAGES = 604;
@@ -9636,12 +9636,16 @@
     var list = phraseList();
     var current = list[state.tasbih.index] || list[0];
     state.tasbih.count++;
+    /* What is pressed in the small window is answered there before anything
+       else, and felt more, since the finger is on the phone's button and not on
+       the bead. The page under it is not seen, and waits. */
+    var away = !!window.Float && window.Float.counted();
+    var done = state.tasbih.count === current.target;
+    buzz(away ? (done ? 60 : 20) : done ? 30 : 8);
     keepTasbih();
     Store.updateDay(function (rec) { rec.tasbih = (rec.tasbih || 0) + 1; });
-    buzz(state.tasbih.count === current.target ? 30 : 8);
-    if (state.tasbih.count === current.target) toast('بلغت ' + ar(current.target) + ' في ' + current.t);
-    renderTasbih();
-    if (window.Float) window.Float.counted();
+    if (done) toast('بلغت ' + ar(current.target) + ' في ' + current.t);
+    if (!away) renderTasbih();
   }
 
   /* ---------------- radio ---------------- */
@@ -13319,7 +13323,7 @@
       openMosques: openMosques, shareTimes: shareTimes, timesCard: timesCard,
       loadMeanings: loadMeanings, meaningOf: meaningOf, meaningsOn: meaningsOn, meaningSource: meaningSource,
       eidToday: eidToday, maybeEidSheet: maybeEidSheet, nightMarks: nightMarks, renderNightLine: renderNightLine,
-      renderQada: renderQada, searchTexts: searchTexts, todaySunanLines: todaySunanLines, fastToday: fastToday, isPlaceDua: isPlaceDua, renderDuaPlaces: renderDuaPlaces, loadMadinahLines: loadMadinahLines, renderPrintedPage: renderPrintedPage, fitPrintedLines: fitPrintedLines, surahsNamed: surahsNamed, surahAudioUrl: surahAudioUrl, playSurah: playSurah, playWholeSurah: playWholeSurah, askHowToListen: askHowToListen, reciteFrom: reciteFrom, reciteVerse: reciteVerse, playVerse: playVerse, verseUrl: verseUrl, verseAudioUrl: verseAudioUrl, rateOf: rateOf, bytesPerVerse: bytesPerVerse, dropSilentSaves: dropSilentSaves, cardColours: cardColours, dismissBootSplash: dismissBootSplash, appDrawsSplash: appDrawsSplash, tellSun: tellSun, splashLand: splashLand, warmSplash: warmSplash, warmNextVerse: warmNextVerse, tellAppSounding: tellAppSounding, showInShade: showInShade, togglePlay: togglePlay, stopAudio: function () { stopAudio(); }, stepRecite: stepRecite, stopRecite: stopRecite, playStation: playStation, countTasbih: countTasbih, phraseList: phraseList, keepAwake: keepAwake, releaseAwake: releaseAwake,
+      renderQada: renderQada, searchTexts: searchTexts, todaySunanLines: todaySunanLines, fastToday: fastToday, isPlaceDua: isPlaceDua, renderDuaPlaces: renderDuaPlaces, loadMadinahLines: loadMadinahLines, renderPrintedPage: renderPrintedPage, fitPrintedLines: fitPrintedLines, surahsNamed: surahsNamed, surahAudioUrl: surahAudioUrl, playSurah: playSurah, playWholeSurah: playWholeSurah, askHowToListen: askHowToListen, reciteFrom: reciteFrom, reciteVerse: reciteVerse, playVerse: playVerse, verseUrl: verseUrl, verseAudioUrl: verseAudioUrl, rateOf: rateOf, bytesPerVerse: bytesPerVerse, dropSilentSaves: dropSilentSaves, cardColours: cardColours, dismissBootSplash: dismissBootSplash, appDrawsSplash: appDrawsSplash, tellSun: tellSun, splashLand: splashLand, warmSplash: warmSplash, warmNextVerse: warmNextVerse, tellAppSounding: tellAppSounding, showInShade: showInShade, togglePlay: togglePlay, stopAudio: function () { stopAudio(); }, stepRecite: stepRecite, stopRecite: stopRecite, playStation: playStation, countTasbih: countTasbih, renderTasbih: renderTasbih, phraseList: phraseList, keepAwake: keepAwake, releaseAwake: releaseAwake,
       renderMosques: renderMosques, renderMosqueList: renderMosqueList, findMosques: findMosques, lookAtMosque: lookAtMosque, drawMap: drawMap, fromTile: fromTile, lookAround: lookAround, askOverpass: askOverpass, metresBetween: metresBetween, farLabel: farLabel, toTile: toTile, mosqueRoute: mosqueRoute, offerAfterPrayer: offerAfterPrayer,
       ramadanMonth: ramadanMonth, setRamadanFast: setRamadanFast, iqamaAfter: iqamaAfter, zakatFigures: zakatFigures, setHifz: setHifz, hifzDue: hifzDue,
       widgetData: widgetData, handWidgetData: handWidgetData, openFromWidget: openFromWidget, duaPool: duaPool, duasOfDay: duasOfDay,
