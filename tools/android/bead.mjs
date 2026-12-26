@@ -36,6 +36,19 @@ const slide = (a, b, ms) => sh('input swipe ' + [a.x, a.y, b.x, b.y, ms].join(' 
 const front = () => (/(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=]\s*ActivityRecord\{\S+ \S+ (\S+)/.exec(sh('dumpsys activity activities')) || [])[1] || '';
 const click = (sel) => page('(function () { var el = document.querySelector(' + JSON.stringify(sel) + '); if (!el || el.hidden) return false; el.click(); return true; })()');
 const total = () => page('Store.day().tasbih || 0');
+/* the app left and come back to, and each of them waited for: a slow machine
+   takes seconds over what a phone does at once */
+async function leave(due = true) {
+  home();
+  await soon(async () => ({ ok: !front().includes(APP) && (!due || !!bead()) }), 10);
+  await wait(due ? 900 : 2500);
+  return bead();
+}
+async function enter() {
+  back();
+  await soon(async () => ({ ok: front().includes(APP) }), 10);
+  await wait(1500);
+}
 
 /* ---- the leave ---- */
 sh('appops set ' + APP + ' SYSTEM_ALERT_WINDOW deny');
@@ -49,13 +62,14 @@ await click('[data-act="bead-ask"]'); await wait(3500);
 say(/settings/i.test(front()), 'the phone opens its page for the leave', front());
 picture('3-settings');
 sh('appops set ' + APP + ' SYSTEM_ALERT_WINDOW allow');
-back(); await wait(2500);
+await enter();
 say(await page('!!document.querySelector("[data-act=bead-start]") && Bead.on()'), 'and back in the app it says how it is used');
 picture('4-how');
 
 /* ---- out ---- */
 const before = await total();
-await click('[data-act="bead-start"]'); await wait(2500);
+await click('[data-act="bead-start"]');
+await soon(async () => ({ ok: !!bead() && !front().includes(APP) }), 10); await wait(1200);
 let at = bead();
 say(!!at && !front().includes(APP), 'it comes out, and the app makes way', at && [at.l, at.t, at.r, at.b].join() + ', ' + front());
 if (!at) over();
@@ -120,8 +134,7 @@ const opened = await soon(async () => {
 say(opened.ok, 'its card opens the app where the tasbih is', opened.told);
 console.log('      from the card to the count in the page: ' + Math.round(await page('window.__had') - asked) + ' ms');
 await wait(1500);
-home(); await wait(2500);
-at = bead();
+at = await leave();
 say(!!at && kept().c === 2, 'and leaving again brings it out as it was', JSON.stringify(kept()));
 
 /* ---- moved ---- */
@@ -171,8 +184,8 @@ say(kept().owed === 0, 'which the package keeps no more');
 await page('App.go("tasbih"); 1'); await wait(700); picture('13b-page');
 
 /* leaving in the middle of a tasbih brings it out by itself */
-await page('App.helpers.countTasbih(); 1'); const was = await total(); home(); await wait(2500);
-at = bead();
+await page('App.helpers.countTasbih(); 1'); const was = await total();
+at = await leave();
 say(!!at && !pinned(), 'leaving in the middle of a tasbih brings it out, and no small window', at && [at.l, at.t].join());
 tap(at); tap(at); await wait(500);
 /* the phone takes the app down with it out: what was counted is not lost */
@@ -186,8 +199,8 @@ await until('!!(window.App && App.state.view && window.Bead && Bead.can())', 60)
 say(await total() === was + 2 && kept().owed === 0, 'and the page takes it up when it opens again', was + ' and 2 is ' + await total() + ', ' + await page('JSON.stringify(App.state.tasbih)'));
 
 /* ---- put away ---- */
-await page('App.go("tasbih"); for (let i = 0; i < 3; i++) App.helpers.countTasbih(); 1'); home(); await wait(2500);
-at = bead();
+await page('App.go("tasbih"); for (let i = 0; i < 3; i++) App.helpers.countTasbih(); 1');
+at = await leave();
 sh('input motionevent DOWN ' + at.x + ' ' + at.y + '; input motionevent MOVE ' + (at.x + 90) + ' ' + (at.y + 90));
 finger('MOVE', { x: 400, y: 900 }, { x: 480, y: 1300 }, { x: 500, y: 1500 }); await wait(500);
 picture('14-carried');
@@ -196,22 +209,22 @@ picture('15-on-the-mark');
 finger('UP', { x: 560, y: 2130 }); await wait(900);
 say(!bead() && !windowOf('Sunnati tasbih, put away'), 'dropped on the mark it is put away, and the mark with it');
 picture('16-away');
-back(); await wait(2000); home(); await wait(2500);
+await enter(); await leave(false);
 say(!bead() && !pinned(), 'and does not come back by itself');
-back(); await wait(2000); await page('App.helpers.countTasbih(); 1'); home(); await wait(2500);
-say(!!bead(), 'until another tasbiha is counted in the app');
-back(); await wait(2000);
+await enter(); await page('App.helpers.countTasbih(); 1');
+say(!!await leave(), 'until another tasbiha is counted in the app');
+await enter();
 
 /* whoever leaves in the middle of a tasbih is to find it there every time, so
    the ways out are taken again and again: the button, and the gesture, which
    android 10 and 11 say nothing of */
-async function leaving(way, leave) {
+async function leaving(way, go) {
   const took = [];
   let still = 0;
   for (let i = 0; took.length < 8 && still < 8; i++) {
     back(); await soon(async () => ({ ok: front().includes(APP) && !bead() })); await wait(600 + 200 * (i % 4));
     await page('App.go("tasbih"); App.helpers.countTasbih(); 1'); await wait(100 + 250 * (i % 3));
-    leave();
+    go();
     const out = await soon(async () => ({ ok: !!bead() && !front().includes(APP) }), 12);
     if (out.ok) took.push(out.ms);
     /* a swipe that this slow machine took for one that was thought better of:
@@ -226,17 +239,17 @@ if (api >= 29) {
   sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); await wait(4000);
   await leaving('the gesture', () => sh('input swipe 540 2334 540 800 160'));
 }
-back(); await wait(2000);
+await enter();
 
 /* a call has the screen to itself, a dark screen needs no bead, and with its
    switch off the tasbih has the small window it had before */
 await page('App.go("tasbih"); App.helpers.countTasbih(); 1'); key(26); await wait(1800);
 say(!bead(), 'the screen going dark brings nothing out');
-key(224); sh('wm dismiss-keyguard'); await wait(1500); back(); await wait(2000);
+key(224); sh('wm dismiss-keyguard'); await wait(1500); await enter();
 await page('App.go("settings"); document.getElementById("settings-bead").scrollIntoView({ block: "center" }); 1'); await wait(700); picture('17-setting');
-await page('document.getElementById("settings-bead").click(); App.go("tasbih"); App.helpers.countTasbih(); 1'); await wait(500); home(); await wait(3500);
+await page('document.getElementById("settings-bead").click(); App.go("tasbih"); App.helpers.countTasbih(); 1'); await wait(500); await leave(false);
 say(!bead() && pinned(), 'with its switch off the tasbih has the small window');
-back(); await wait(2500);
+await enter();
 
 /* in the dark, and in a language read from the left */
 await page('document.getElementById("settings-bead").click(); 1');
@@ -244,7 +257,7 @@ sh('cmd uimode night yes'); await wait(2500);
 await page('Store.set("theme", "dark"); localStorage.setItem("sunnati.lang", "en"); setTimeout(function () { location.reload(); }, 50); 1').catch(() => {});
 await wait(4000); await until('!!(App.state.view && window.Bead && Bead.can() && document.documentElement.lang === "en")', 60); await wait(3000);
 await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); App.go("tasbih"); App.state.tasbih = { index: 3, count: 0 }; for (var i = 0; i < 21; i++) App.helpers.countTasbih(); return 1; })()');
-await wait(800); picture('18-page-dark'); home(); await wait(2500); at = bead();
+await wait(800); picture('18-page-dark'); at = await leave();
 say(!!at, 'it comes out in the dark theme and in English');
 tap(at); await wait(500); slide(at, at, 900); await wait(800); picture('19-dark');
 tap(NOWHERE); await wait(500);
@@ -255,13 +268,13 @@ tap(NOWHERE); await wait(500);
    cuts the film makes them as much faster. The phone films only what changes, so
    each thing done here is one run of frames in it, and bead.json says which. */
 sh('cmd uimode night no');
-back(); await wait(2000);
+await enter();
 await page('Store.setMany({ theme: "light", accent: "blue" }); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1').catch(() => {});
 await wait(4000); await until('!!(App.state.view && window.Bead && Bead.can() && document.documentElement.lang === "ar")', 60); await wait(3000);
 await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); App.go("tasbih"); App.state.tasbih = { index: 0, count: 0 }; for (var i = 0; i < 26; i++) App.helpers.countTasbih(); return 1; })()');
-home(); await wait(2500); at = bead();
+at = await leave();
 if (at) slide(at, { x: 960, y: 1180 }, 700);
-await wait(1200); back(); await wait(2500);
+await wait(1200); await enter();
 const slow = (n) => ['animator_duration_scale', 'transition_animation_scale', 'window_animation_scale'].forEach((k) => sh('settings put global ' + k + ' ' + n));
 slow(8); await wait(1500);
 const film = spawn('adb', ['shell', 'screenrecord', '--bit-rate', '24000000', '--time-limit', '180', '/sdcard/bead.mp4']);

@@ -179,7 +179,10 @@ export const back = () => sh('am start -n ' + APP + '/.MainActivity');
 export const api = +sh('getprop ro.build.version.sdk');
 console.log('android ' + sh('getprop ro.build.version.release') + ', api ' + api + ', web view ' + (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) || [])[1]);
 /* answered beforehand: a question of the phone's own over the app is in the way
-   of everything after it */
+   of everything after it. So is its word that some other app does not answer,
+   which on this slow machine is often the first screen itself: it took the first
+   presses of a trial. Whether ours ever hung is read at the end. */
+sh('settings put global hide_error_dialogs 1');
 for (const p of ['POST_NOTIFICATIONS', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) {
   try { sh('pm grant ' + APP + ' android.permission.' + p); } catch (e) { /* before android 13 there is no leave to ask for notices */ }
 }
@@ -227,6 +230,8 @@ say(await page('SunnatiApp.canFloat()'), 'this phone has the small window');
 export function over() {
   const crash = sh('logcat -d -b crash -t 200');
   say(crash.indexOf(APP) === -1, 'nothing crashed', crash.slice(0, 400));
+  const hung = sh('logcat -d -b events | grep am_anr | grep ' + APP + ' || true');
+  say(!hung, 'and nothing hung', hung.slice(0, 400));
   console.log(bad ? bad + ' not as they should be' : 'all as it should be');
   process.exit(bad ? 1 : 0);
 }
