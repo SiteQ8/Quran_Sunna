@@ -208,6 +208,46 @@ public final class Bridge {
         });
     }
 
+    /** Whether this phone lets an app show a tasbih of its own over the others
+     *  (Bead), and whether the reader has given his leave for it. */
+    @JavascriptInterface
+    public boolean canBead() { return host instanceof MainActivity && Bead.able(host); }
+
+    @JavascriptInterface
+    public boolean mayBead() { return Bead.allowed(host); }
+
+    /** Opens the page of the phone's settings where that leave is given. */
+    @JavascriptInterface
+    public void askBead() {
+        host.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (host instanceof MainActivity) ((MainActivity) host).askBead();
+            }
+        });
+    }
+
+    /** What that tasbih holds when the reader leaves, or nothing, and where the
+     *  count stands, said again at each press. */
+    @JavascriptInterface
+    public void beadWith(String json) {
+        if (json != null && json.length() <= 60000) Bead.hold(json);
+    }
+
+    @JavascriptInterface
+    public void beadAt(int index, int count) { Bead.at(index, count); }
+
+    /** The reader asks for it now: it comes out, and the app makes way for it. */
+    @JavascriptInterface
+    public void beadOut() {
+        host.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (host instanceof MainActivity) ((MainActivity) host).beadOut();
+            }
+        });
+    }
+
     @JavascriptInterface
     public boolean canNotify() {
         return androidx_areNotificationsEnabled();

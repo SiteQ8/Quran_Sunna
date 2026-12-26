@@ -12682,7 +12682,9 @@
     var own = appNews();
     if (own && Store.get('appNewsSeen') !== own.id) return { seen: 'appNewsSeen', id: own.id, steps: own.steps };
     var recite = tasmeeNews();
-    return recite && Store.get('tasmeeNewsSeen') !== recite.id ? { seen: 'tasmeeNewsSeen', id: recite.id, steps: recite.steps } : null;
+    if (recite && Store.get('tasmeeNewsSeen') !== recite.id) return { seen: 'tasmeeNewsSeen', id: recite.id, steps: recite.steps };
+    var bead = window.Bead ? window.Bead.news() : null;
+    return bead && Store.get('beadNewsSeen') !== bead.id ? { seen: 'beadNewsSeen', id: bead.id, steps: bead.steps } : null;
   }
 
   /* and at one after it, on a phone that can follow a voice, that he can recite
@@ -12762,6 +12764,7 @@
     Store.set('newsSeen', NEWS.id);
     if (own) Store.set('appNewsSeen', own.id);
     if (tasmeeNews()) Store.set('tasmeeNewsSeen', tasmeeNews().id);
+    if (window.Bead && window.Bead.news()) Store.set('beadNewsSeen', window.Bead.news().id);
     return startTour(false);
   }
 
@@ -13339,7 +13342,7 @@
  totalSunnahCount: totalSunnahCount, sunnahDay: sunnahDay, sunnahTicks: sunnahTicks, sunnahSections: sunnahSections, rowTicks: rowTicks, tickOf: tickOf, settleTicks: settleTicks, skyAt: skyAt, skyStops: skyStops, moonAt: moonAt, moonPath: moonPath, renderSky: renderSky, skyLook: skyLook, openSkyview: openSkyview, closeSkyview: closeSkyview,
       addressOf: addressOf, readAddress: readAddress, standalone: standalone,
       remindInPage: remindInPage, askToRemind: askToRemind, clockText: clockText, daysOf: daysOf, inARow: inARow,
-      timetableText: timetableText, settleAzkar: settleAzkar, restoreTasbih: restoreTasbih, setSleep: setSleep,
+      timetableText: timetableText, settleAzkar: settleAzkar, restoreTasbih: restoreTasbih, keepTasbih: keepTasbih, setSleep: setSleep,
       shareApp: shareApp, shareWords: shareWords, rateApp: rateApp, storeLink: storeLink, sendFeedback: sendFeedback,
       feedbackUrl: feedbackUrl, openOutside: openOutside, links: LINKS, countDay: countDay, maybeAskRating: maybeAskRating, cardWords: cardWords,
       offerPlay: offerPlay, onAndroidWeb: onAndroidWeb, offerArabic: offerArabic,

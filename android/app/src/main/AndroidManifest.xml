@@ -28,6 +28,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
 
+    <!-- the tasbih a reader keeps over other apps when he leaves in the middle of
+         one (Bead). He gives it in the phone's own settings, and only if he asks
+         for that tasbih: without it nothing else in the app changes -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+
     <!-- The compass and the location are asked for by the page itself when a
          person opens القبلة, and the times work from a chosen city without
          either, so neither is required to install. -->

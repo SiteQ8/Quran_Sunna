@@ -4,7 +4,9 @@
    On android it is a small window over whatever is opened next. The system
    opens it and draws its buttons, the package carries word between the two
    (MainActivity.java), and what stands in the window is drawn here, over the
-   page: the page itself keeps its size and its place under it.
+   page: the page itself keeps its size and its place under it. A tasbih has a
+   way of its own once the reader has allowed it (js/bead.js), and the window is
+   then for what sounds.
 
    On the iPhone it is a card on the lock screen and in the island. The phone
    draws it (SittingWidget.swift) from the words handed over here. A surah in one
@@ -50,13 +52,17 @@
     return list[S.tasbih.index] || list[0];
   }
 
+  function beads() { return !!window.Bead && window.Bead.on(); }
+
   /* The tasbih while it is being counted, and otherwise what is sounding. A
      count that has just reached its target is done. Once the reader is out it
      keeps what it was opened over, whatever pauses. */
   function kind() {
-    if (Store.get('float') === false) return '';
+    var off = Store.get('float') === false;
+    if (off && !beads()) return '';
     if (S.view === 'tasbih' && S.tasbih.count &&
         (open ? holds === 'count' : Date.now() - touched < LIVE && S.tasbih.count % dhikr().target)) return 'count';
+    if (off) return '';
     var n = window.Player && window.Player.now();
     return n && (n.playing || open || (can() === 'card' && document.hidden)) ? 'sound' : '';
   }
@@ -77,9 +83,12 @@
      iPhone lets a card be put up only while the app is still in front. */
   function tell() {
     draw();
+    var what = kind();
+    var ours = what === 'count' && beads();
+    if (window.Bead) window.Bead.hold(ours);
+    if (ours) what = '';
     var way = can();
     if (!way) return;
-    var what = kind();
     var line = !what ? '' : JSON.stringify(way === 'window' ? { w: WIDE, h: HIGH, acts: buttons(what) } : card(what) || {});
     if (line === '{}') line = '';
     if (line === asked) return;
@@ -332,6 +341,7 @@
     if (!sw) return;
     var row = sw.closest('.setting');
     row.hidden = !can();
+    if (window.Bead) window.Bead.settings();
     K.setSwitch(sw, Store.get('float') !== false);
     if (can() !== 'card') return;
     row.querySelector('.setting-label').textContent = 'على شاشة القفل';

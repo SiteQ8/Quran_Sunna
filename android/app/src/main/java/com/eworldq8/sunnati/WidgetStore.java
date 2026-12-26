@@ -63,6 +63,23 @@ final class WidgetStore {
         return days == null || days.length() == 0 ? null : days.optJSONObject(0);
     }
 
+    /** The tasbih moved on with the page asleep. Only on the day the page handed:
+     *  the total of another is not known here. */
+    static boolean tasbih(Context context, String phrase, int count, int target, int more) {
+        JSONObject all = all(context);
+        JSONObject first = firstDay(all);
+        if (first == null || day(all, System.currentTimeMillis()) != first) return false;
+        try {
+            JSONObject t = all.optJSONObject("tasbih");
+            if (t == null) t = new JSONObject();
+            all.put("tasbih", t.put("t", phrase).put("count", count).put("target", target).put("total", t.optInt("total") + more));
+        } catch (org.json.JSONException e) {
+            return false;
+        }
+        save(context, all.toString());
+        return true;
+    }
+
     static String word(JSONObject all, String k, String fallback) {
         JSONObject w = all == null ? null : all.optJSONObject("words");
         String v = w == null ? null : w.optString(k, null);

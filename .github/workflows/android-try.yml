@@ -15,10 +15,15 @@ on:
         options: ['34', '30', '36']
         default: '34'
       what:
-        description: 'try يجرب كل شيء مرة، وwindow يفتح النافذة العائمة مرارا من كل طريق، وpress يقيس سرعة الضغط على أزرارها، وrecite يجرب التسميع بتلاوة مسجلة'
+        description: 'try يجرب كل شيء مرة، وwindow يفتح النافذة العائمة مرارا من كل طريق، وpress يقيس سرعة الضغط على أزرارها، وbead يجرب المسبحة فوق التطبيقات، وrecite يجرب التسميع بتلاوة مسجلة'
         type: choice
-        options: [try, window, press, recite]
+        options: [try, window, press, bead, recite]
         default: try
+      page:
+        description: 'الصفحة من الموقع المباشر، أو من docs في هذا الفرع قبل نشرها'
+        type: choice
+        options: [live, here]
+        default: live
       # the emulator goes down in silence with some of these, by its version
       gpu:
         description: 'من يرسم الشاشة'
@@ -92,6 +97,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: جرّب
+        env:
+          PAGE: ${{ inputs.page }}
         run: node tools/android/${{ inputs.what }}.mjs try
 
       # when it fails, whether the phone itself went down under it
@@ -121,6 +128,7 @@ jobs:
           name: android-${{ inputs.api }}
           path: |
             try/*.png
+            try/*.mp4
             emulator.log
             anr.txt
           retention-days: 14

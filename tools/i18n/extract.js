@@ -32,7 +32,7 @@ const SACRED = /var SACRED = '([^']+)'/.exec(fs.readFileSync(path.join(DOCS, 'js
 const ATTRS = ['aria-label', 'title', 'alt', 'placeholder', 'aria-valuetext', 'aria-roledescription'];
 
 /* the code that draws what the reader sees */
-const JS = ['js/boot.js', 'js/app.js', 'js/own.js', 'js/reading.js', 'js/player.js', 'js/float.js', 'js/tasmee.js', 'js/alarm.js', 'js/watch.js', 'js/hijri.js', 'js/store.js', 'js/prayer-engine.js', 'js/mushaf.js', 'js/verse-video.js'];
+const JS = ['js/boot.js', 'js/app.js', 'js/own.js', 'js/reading.js', 'js/player.js', 'js/bead.js', 'js/float.js', 'js/tasmee.js', 'js/alarm.js', 'js/watch.js', 'js/hijri.js', 'js/store.js', 'js/prayer-engine.js', 'js/mushaf.js', 'js/verse-video.js'];
 
 /* calls that hand back markup rather than words */
 const MARKUP = /^(icon|empty|skeleton|clockMarkup|svg|glyph|spark|ring|chip|row|badge|stars|mark)$|Html$|Markup$|^render|^draw/;

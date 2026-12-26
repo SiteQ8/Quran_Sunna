@@ -165,7 +165,7 @@ final class WidgetText {
         return "ar".equals(lang) || "ur".equals(lang) || "fa".equals(lang);
     }
 
-    private static boolean arabicLetters(CharSequence text) {
+    static boolean arabicLetters(CharSequence text) {
         for (int i = 0; i < text.length(); i++) {
             char ch = text.charAt(i);
             if ((ch >= 0x0600 && ch <= 0x06FF) || (ch >= 0x0750 && ch <= 0x077F) || (ch >= 0xFB50 && ch <= 0xFEFF)) return true;

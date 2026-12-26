@@ -28,6 +28,7 @@ var SHELL = [
   './js/tajweed.js',
   './js/reading.js',
   './js/player.js',
+  './js/bead.js',
   './js/float.js',
   './js/tasmee.js',
   './js/tasmee-worker.js',

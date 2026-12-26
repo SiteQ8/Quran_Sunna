@@ -2,10 +2,12 @@
    been here before, a line to its page, the phone's own keys and what stands on
    its screen. An emulator must be running and the debug package installed on it
    (its web view answers to the developer tools, which is how the page is asked).
-   The page is the live site's, as on any phone. */
+   The page is the live site's, as on any phone, or with PAGE=here the one in
+   docs/ beside this, so that a page can be tried before anyone else has it. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const APP = 'com.eworldq8.sunnati';
 const OUT = process.argv[2] || 'try';
@@ -46,13 +48,39 @@ async function connect() {
         socket = new WebSocket(at.webSocketDebuggerUrl);
         await new Promise((ok, no) => { socket.onopen = ok; socket.onerror = no; setTimeout(() => no(new Error('the page did not open its door')), 8000); });
         socket.onclose = () => { socket = null; waiting.forEach((told) => told({ result: { exceptionDetails: 'the line was cut' } })); waiting.clear(); };
-        socket.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
+        socket.onmessage = (m) => {
+          const d = JSON.parse(m.data);
+          if (d.method === 'Fetch.requestPaused') hand(d.params);
+          else if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); }
+        };
+        if (process.env.PAGE === 'here') await fromHere();
         return;
       }
     } catch (e) { if (i % 10 === 9) console.log('      still waiting for the page: ' + e.message); }
     await wait(1000);
   }
   throw new Error('the page never answered');
+}
+const tell = (method, params) => socket && socket.send(JSON.stringify({ id: ++turn, method, params: params || {} }));
+const DOCS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs');
+const KIND = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', wasm: 'application/wasm' };
+/* every request of the page for its own site is answered from docs/, and the
+   worker that would answer from what it kept of the live one is passed over */
+function hand(ask) {
+  const name = decodeURIComponent(new URL(ask.request.url).pathname).replace(/\/$/, '/index.html');
+  const file = path.join(DOCS, name);
+  if (!file.startsWith(DOCS) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return tell('Fetch.continueRequest', { requestId: ask.requestId });
+  tell('Fetch.fulfillRequest', { requestId: ask.requestId, responseCode: 200, body: fs.readFileSync(file).toString('base64'),
+    responseHeaders: [{ name: 'content-type', value: KIND[file.split('.').pop()] || 'application/octet-stream' }] });
+}
+async function fromHere() {
+  tell('Network.enable');
+  tell('Network.setBypassServiceWorker', { bypass: true });
+  tell('Network.setCacheDisabled', { cacheDisabled: true });
+  tell('Fetch.enable', { patterns: [{ urlPattern: 'https://sunnati.3li.info/*' }] });
+  tell('Page.reload', { ignoreCache: true });
+  await wait(6000);
+  console.log('      the page is the one in docs/');
 }
 export async function page(expression) {
   if (!socket) await connect();
@@ -67,6 +95,9 @@ export async function until(expression, seconds) {
   for (const end = Date.now() + (seconds || 30) * 1000; Date.now() < end;) { try { if (await page(expression)) return true; } catch (e) { /* the page is still coming */ } await wait(500); }
   return false;
 }
+
+/* for a trial that takes the app down itself: the next line is to a new one */
+export const begunAnew = () => { life = ''; socket = null; };
 
 /* where the page stands, and since when it has been this page: one opened anew
    has another beginning */

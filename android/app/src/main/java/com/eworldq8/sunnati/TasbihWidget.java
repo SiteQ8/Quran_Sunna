@@ -35,6 +35,13 @@ public final class TasbihWidget extends AppWidgetProvider {
         }
     }
 
+    /** What was counted over other apps (Bead), before the page has heard of it. */
+    static void counted(Context context, String phrase, int count, int target, int more) {
+        int[] ids = AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(context, TasbihWidget.class));
+        if (ids == null || ids.length == 0) return;
+        if (WidgetStore.tasbih(context, phrase, count, target, more)) refresh(context);
+    }
+
     private static RemoteViews fill(Context context, JSONObject t, boolean today, JSONObject all) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_tasbih);
         views.setOnClickPendingIntent(R.id.tasbih_root, WidgetStore.open(context, "widgetTasbih", 7407));

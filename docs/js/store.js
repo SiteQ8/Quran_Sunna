@@ -106,6 +106,10 @@
        app away, and how many times it has shown how its buttons are reached */
     float: true,
     floatSeen: 0,
+    /* the tasbih over other apps, which waits for the reader's leave in the
+       phone's settings, and whether he has been shown how it is used */
+    bead: false,
+    beadSeen: false,
     /* the iPhone's alarm of the fajr: '' for none, or minutes from the adhan */
     fajrAlarm: '',
     jumuahNightArmed: '',

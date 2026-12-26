@@ -18,9 +18,12 @@ import android.widget.FrameLayout;
 import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
 import android.content.res.Configuration;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.util.Log;
 import android.util.Rational;
 import android.graphics.Insets;
@@ -447,9 +450,56 @@ public class MainActivity extends Activity {
         super.startActivityForResult(intent, requestCode, options);
     }
 
+    /* ---- the tasbih over other apps ----
+       Bead draws it and counts on it. Here is only when it comes out, when it
+       goes, and how what was counted reaches the page. */
+
+    void askBead() {
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+        } catch (android.content.ActivityNotFoundException e) {
+            tellPage("App.helpers.beadBack(true)");
+        }
+    }
+
+    void beadOut() {
+        Bead.show(this);
+        moveTaskToBack(true);
+    }
+
+    /* The reader has left in the middle of a tasbih. Not when the app itself
+       opened something for him, nor when the phone was put to sleep, nor for a
+       call, which has the screen to itself. */
+    private void leaveBead() {
+        if (!Bead.holds() || beadHanding || sentOut > 0) return;
+        PowerManager power = getSystemService(PowerManager.class);
+        AudioManager sound = getSystemService(AudioManager.class);
+        if (power != null && !power.isInteractive()) return;
+        if (sound != null && sound.getMode() != AudioManager.MODE_NORMAL) return;
+        Bead.show(this);
+    }
+
+    private boolean beadHanding;
+
+    /* What was counted on it, kept until the page says that it has it: the page
+       may have been put away by the phone in the meantime and be starting anew. */
+    private void handBead() {
+        final String rows = Bead.waiting(this);
+        if (beadHanding || rows.length() == 0 || web == null) return;
+        beadHanding = true;
+        web.evaluateJavascript("(function(){try{return App.helpers.fromBead(" + rows + ")}catch(e){return false}})()", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String done) {
+                beadHanding = false;
+                if ("true".equals(done)) Bead.taken(MainActivity.this, rows);
+            }
+        });
+    }
+
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
+        leaveBead();
         if (Build.VERSION.SDK_INT < 31 && SystemClock.elapsedRealtime() - sentOut > 1000) openWindow();
     }
 
@@ -501,7 +551,9 @@ public class MainActivity extends Activity {
        it, so what is sounding goes on in the small window, or in the shade. */
     private void leave() {
         if (openWindow()) return;
-        if (sounding) moveTaskToBack(true);
+        boolean counting = Bead.holds() && !beadHanding && Bead.allowed(this);
+        if (counting) Bead.show(this);
+        if (sounding || counting) moveTaskToBack(true);
         else finish();
     }
 
@@ -676,6 +728,8 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         inFront = true;
+        Bead.hide();
+        handBead();
         /* the screen lit again over the small window, which is never resumed */
         if (small && web != null) web.onResume();
     }
@@ -683,6 +737,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         inFront = false;
+        /* android 10 and 11 say nothing of a leaving by the gesture */
+        if (!isFinishing() && !isChangingConfigurations()) leaveBead();
         /* the small window was closed, or the screen went dark over it */
         if (web != null && !sounding) web.onPause();
         super.onStop();
@@ -692,9 +748,15 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         onScreen = true;
+        sentOut = 0;
+        Bead.hide();
+        handBead();
         /* brought forward, perhaps from a notice: whatever sheet is due now
            is looked for again, since the page only looked at its first boot */
         if (started) tellPage("App.helpers.showDueSheets()");
+        /* perhaps from the page of the settings where the tasbih over other
+           apps is allowed */
+        if (started) tellPage("App.helpers.beadBack()");
         dressSystemBars();
         if (web != null) web.onResume();
     }
@@ -714,6 +776,7 @@ public class MainActivity extends Activity {
     private boolean handing = false;
 
     void listenToWatch() {
+        handBead();
         WatchLink.start(this, new WatchLink.Ears() {
             @Override public void found() { tellPage("App.helpers.handWatch()"); }
             @Override public void counted() { handCounted(); }
