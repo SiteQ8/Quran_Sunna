@@ -273,6 +273,42 @@ test('moving to another screen from a sheet leaves no dead step behind', async (
   assert.strictEqual(win.location.hash, '#reader/112');
 });
 
+test('the first step back is the reader\'s own, whatever became of the app\'s', async () => {
+  /* the android package throws the steps away when the page is opened again in
+     its place, after an update above all, which is when what is new is walked
+     through: closing the walkthrough had then nothing to give back, nothing was
+     heard of it, and the next press on the back button did nothing */
+  const { win, doc } = boot();
+  const h = win.App.helpers;
+  const nowhere = async (close) => {
+    win.history.back = function () {};
+    close();
+    await new Promise((r) => setTimeout(r, 20));
+    delete win.history.back;
+  };
+  h.startTour(true);
+  await nowhere(() => h.endTour());
+  assert.strictEqual(h.tourState.skipPop, true, 'nothing was heard of its end');
+  win.App.state.surah = 18; win.App.go('reader');
+  win.App.go('tasbih');
+  win.history.back();
+  await until(() => win.App.state.view === 'reader');
+  assert.strictEqual(win.location.hash, '#reader/18');
+
+  click(win, doc.querySelector('#reader-body [data-ayah="18:1"]'));
+  assert.ok(win.history.state.sheet);
+  await nowhere(() => click(win, doc.getElementById('sheet-close')));
+  win.App.go('tasbih');
+  win.history.back();
+  await until(() => win.App.state.view === 'reader');
+
+  /* and what did give its step back takes no other with it */
+  h.startTour(true);
+  h.endTour();
+  await until(() => !h.tourState.skipPop);
+  assert.strictEqual(win.App.state.view, 'reader', 'its own step is not followed');
+});
+
 /* ---------------- the page view ---------------- */
 
 test('the page view opens where it was left and does not move تابع القراءة', () => {

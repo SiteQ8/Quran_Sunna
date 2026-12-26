@@ -236,7 +236,26 @@
      screen's own step as well: the address named the screen before while
      this one stayed, the next back skipped a screen, and a reload opened the
      wrong one. */
-  var sheetStep = { pushed: false, spent: false, skipPop: false };
+  var sheetStep = { pushed: false, spent: false, skipPop: false, under: '' };
+
+  function stepNow() {
+    try { return JSON.stringify(window.history.state) || 'null'; } catch (e) { return 'null'; }
+  }
+
+  /* A step that the app took and gave back by itself is not followed. It is
+     known by where it leads, to what stood under it, and not by its being the
+     next one heard: the android package throws the steps away when the page is
+     opened again in its place, after an update or in another language, and with
+     the walkthrough up at that moment there was nothing left to give back.
+     Nothing was then heard of it, and the reader's own first press on the back
+     button was taken for it and did nothing. */
+  function ownStepBack(steps) {
+    var here = stepNow();
+    var mine = steps.filter(function (s) { return s.skipPop && s.under === here; })[0];
+    if (mine) { mine.skipPop = false; return true; }
+    steps.forEach(function (s) { s.skipPop = false; });
+    return false;
+  }
 
   function openSheet(title, html) {
     var sheet = $('sheet');
@@ -254,6 +273,7 @@
     if (sheetStep.spent) { sheetStep.spent = false; sheetStep.pushed = true; return; }
     try {
       if (window.history && window.history.pushState) {
+        sheetStep.under = stepNow();
         window.history.pushState({ view: state.view, sheet: true }, '');
         sheetStep.pushed = true;
       }
@@ -1585,6 +1605,7 @@
     holdSkyAwake(true);
     try {
       if (window.history && window.history.pushState) {
+        skyview.under = stepNow();
         window.history.pushState({ view: state.view, sky: true }, '');
         skyview.pushed = true;
       }
@@ -11734,14 +11755,10 @@
     window.addEventListener('scroll', updateReadProgress, { passive: true });
 
     window.addEventListener('popstate', function () {
-      /* the step the sky took is undone by its own closing, and a back
-         while it is open closes it and goes nowhere else */
-      if (skyview.skipPop) { skyview.skipPop = false; return; }
-      /* and the walkthrough the same: its own step undone by its end, and a
-         back while it is open ends it */
-      if (tour.skipPop) { tour.skipPop = false; return; }
-      /* and a sheet the same */
-      if (sheetStep.skipPop) { sheetStep.skipPop = false; return; }
+      /* the step that the sky, the walkthrough or a sheet took is undone by its
+         own closing, and a back while one of them is open closes it and goes
+         nowhere else */
+      if (ownStepBack([skyview, tour, sheetStep])) return;
       if (tour.open) { endTour(true); return; }
       if (skyview.open) { closeSkyview(true); return; }
       if ($('sheet') && $('sheet').classList.contains('is-open')) {
@@ -12793,8 +12810,10 @@
            over rather than standing on it */
         if (sheetStep.spent && window.history.state && window.history.state.sheet) {
           sheetStep.spent = false;
+          tour.under = sheetStep.under;
           window.history.replaceState({ view: state.view, tour: true }, '');
         } else {
+          tour.under = stepNow();
           window.history.pushState({ view: state.view, tour: true }, '');
         }
         tour.pushed = true;
