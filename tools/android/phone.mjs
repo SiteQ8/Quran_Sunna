@@ -183,6 +183,14 @@ console.log('android ' + sh('getprop ro.build.version.release') + ', api ' + api
    which on this slow machine is often the first screen itself: it took the first
    presses of a trial. Whether ours ever hung is read at the end. */
 sh('settings put global hide_error_dialogs 1');
+/* and one that was up before that is told to wait */
+for (let i = 0; i < 5 && /Application (Not Responding|Error)/.test(sh('dumpsys window windows | grep "Window #" || true')); i++) {
+  const screen = sh('uiautomator dump /sdcard/screen.xml >/dev/null 2>&1; cat /sdcard/screen.xml || true');
+  const m = /text="(?:Wait|Close app)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(screen.slice(Math.max(0, screen.indexOf('text="Wait"') - 1)));
+  console.log('      the phone says that something does not answer' + (m ? ', and is told to wait' : ''));
+  if (m) sh('input tap ' + Math.round((+m[1] + +m[3]) / 2) + ' ' + Math.round((+m[2] + +m[4]) / 2));
+  await wait(2500);
+}
 for (const p of ['POST_NOTIFICATIONS', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) {
   try { sh('pm grant ' + APP + ' android.permission.' + p); } catch (e) { /* before android 13 there is no leave to ask for notices */ }
 }
