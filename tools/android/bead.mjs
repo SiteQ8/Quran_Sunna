@@ -44,6 +44,17 @@ async function leave(due = true) {
   await wait(due ? 900 : 2500);
   return bead();
 }
+/* and where it comes to rest: let go of, it glides to the side */
+async function rest() {
+  let was = bead();
+  for (let i = 0; i < 12; i++) {
+    await wait(300);
+    const now = bead();
+    if (was && now && was.l === now.l && was.t === now.t) return now;
+    was = now;
+  }
+  return was;
+}
 async function enter() {
   back();
   await soon(async () => ({ ok: front().includes(APP) }), 10);
@@ -138,16 +149,16 @@ at = await leave();
 say(!!at && kept().c === 2, 'and leaving again brings it out as it was', JSON.stringify(kept()));
 
 /* ---- moved ---- */
-slide(at, { x: 260, y: 620 }, 700); await wait(900);
-at = bead();
+slide(at, { x: 260, y: 620 }, 700); await wait(600);
+at = await rest();
 /* a little past where the finger let go, by as much as it was thrown */
 say(at && at.l < 10 && Math.abs(at.y - 620) < 140, 'carried to the other side it stays there', at && [at.l, at.t].join());
 say(kept().c === 2, 'and a move counts nothing', JSON.stringify(kept()));
 /* held first and then drawn, as an icon is moved on the phone's first screen */
 finger('DOWN', at); await wait(900);
 const first = !!card();
-finger('MOVE', { x: at.x + 40, y: at.y + 160 }, { x: at.x + 60, y: at.y + 330 }); finger('UP', { x: at.x + 60, y: at.y + 330 }); await wait(900);
-const then = bead();
+finger('MOVE', { x: at.x + 40, y: at.y + 160 }, { x: at.x + 60, y: at.y + 330 }); finger('UP', { x: at.x + 60, y: at.y + 330 }); await wait(600);
+const then = await rest();
 say(first && !card() && !!then && then.t - at.t > 120 && kept().c === 2, 'held first and then drawn, it is carried too', then && [then.l, then.t].join() + ' ' + JSON.stringify(kept()));
 at = then;
 slide(at, at, 900); await wait(700); c = card();
@@ -162,12 +173,12 @@ console.log('      what the phone itself says of it in the shade: ' + (notes.rep
 sh('am start -a android.intent.action.SHOW_ALARMS'); await wait(3500);
 console.log('      over ' + front());
 sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(3000);
-at = bead();
+at = await rest();
 say(!!at && at.t >= 0 && at.b <= 1080 && at.r <= 2340, 'turned on its side the bead is still on the screen', at && [at.l, at.t, at.r, at.b].join());
 tap(at); await wait(500);
 picture('12-turned');
 sh('settings put system user_rotation 0'); await wait(2500);
-at = bead();
+at = await rest();
 say(!!at && at.l < 10 && kept().c === 3, 'and back again', at && [at.l, at.t].join() + ' ' + JSON.stringify(kept()));
 
 /* the screen goes dark and is lit again */
