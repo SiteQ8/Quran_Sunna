@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { adb, sh, wait, say, picture, page, until, pinned, home, back, key, over, api, begunAnew, APP } from './phone.mjs';
+import { adb, sh, wait, say, soon, picture, page, until, pinned, home, back, key, over, api, begunAnew, APP } from './phone.mjs';
 
 const OUT = process.argv[2] || 'try';
 /* one of its windows, by its name: the bead, its card, or the mark it is
@@ -100,8 +100,13 @@ say(kept().i === 1 && kept().c === 0, 'the next dhikr begins from nothing', JSON
 tap(at); tap(at); await wait(500);
 picture('10-next');
 slide(at, at, 900); await wait(700); c = card();
-tap({ x: c.x, y: c.y }); await wait(2500);
-say(front().includes(APP) && !bead() && await page('App.state.view === "tasbih" && App.state.tasbih.index === 1 && App.state.tasbih.count === 2'), 'its card opens the app where the tasbih is', front());
+tap({ x: c.x, y: c.y });
+const opened = await soon(async () => {
+  const app = front().includes(APP), gone = !bead(), at = await page('[App.state.view, App.state.tasbih.index, App.state.tasbih.count].join()').catch((e) => e.message.slice(0, 60));
+  return { ok: app && gone && at === 'tasbih,1,2', told: [app ? 'the app in front' : 'not the app in front', gone ? 'no bead' : 'the bead still out', at].join(', ') };
+});
+say(opened.ok, 'its card opens the app where the tasbih is', opened.told);
+await wait(1500);
 home(); await wait(2500);
 at = bead();
 say(!!at && kept().c === 2, 'and leaving again brings it out as it was', JSON.stringify(kept()));

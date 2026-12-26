@@ -38,6 +38,12 @@ async function connect() {
     say(/am_crash|am_anr/.test(why) ? false : !ready, 'the app was taken down' + (ready ? ' in the middle of the trial' : ' before the trial began, and is opened again'), why || 'with no word of why');
     if (!pid) { sh('am start -n ' + APP + '/.MainActivity'); await wait(8000); pid = alive(); }
   }
+  /* or it never stood: opened in the phone's first minute, when the system is
+     still bringing its own services up, an app can be gone before it is seen */
+  if (!pid) {
+    console.log('      the app was not running, and is opened again: ' + (sh("logcat -d -b events | grep -E 'am_(kill|proc_died|crash|anr)' | grep " + APP + ' | tail -4 || true') || 'with no word of why'));
+    sh('am start -n ' + APP + '/.MainActivity'); await wait(8000); pid = alive();
+  }
   life = pid;
   adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + pid);
   for (let i = 0; i < 40; i++) {
@@ -104,6 +110,18 @@ export async function page(expression) {
 export async function until(expression, seconds) {
   for (const end = Date.now() + (seconds || 30) * 1000; Date.now() < end;) { try { if (await page(expression)) return true; } catch (e) { /* the page is still coming */ } await wait(500); }
   return false;
+}
+
+/* what the phone does in its own time: looked at until it is so, and how long
+   that was is told with it. A slow machine is no fault of the app's, and what
+   never comes is told as it stood at the end. */
+export async function soon(look, seconds) {
+  const from = Date.now();
+  for (;;) {
+    const seen = await look();
+    if (seen.ok || Date.now() - from > (seconds || 8) * 1000) return { ok: !!seen.ok, told: (seen.told ? seen.told + ', ' : '') + (Date.now() - from) + ' ms' };
+    await wait(150);
+  }
 }
 
 /* for a trial that takes the app down itself: the next line is to a new one */
