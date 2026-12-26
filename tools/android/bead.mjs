@@ -6,6 +6,7 @@
 
      node tools/android/bead.mjs <folder for the pictures> */
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { adb, sh, wait, say, picture, page, until, pinned, home, back, key, over, api, begunAnew, APP } from './phone.mjs';
 
@@ -212,27 +213,50 @@ say(!!at, 'it comes out in the dark theme and in English');
 tap(at); await wait(500); slide(at, at, 900); await wait(800); picture('19-dark');
 tap(NOWHERE); await wait(500);
 
-/* ---- a film of it ---- */
+/* ---- a film of it ----
+   For whoever has no phone at hand. An emulator draws some six frames in a
+   second, so the phone's own movements are made eight times slower, and whoever
+   cuts the film makes them as much faster. The phone films only what changes, so
+   each thing done here is one run of frames in it, and bead.json says which. */
 sh('cmd uimode night no');
 back(); await wait(2000);
-await page('Store.set("theme", "light"); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1').catch(() => {});
+await page('Store.setMany({ theme: "light", accent: "blue" }); localStorage.setItem("sunnati.lang", "ar"); setTimeout(function () { location.reload(); }, 50); 1').catch(() => {});
 await wait(4000); await until('!!(App.state.view && window.Bead && Bead.can() && document.documentElement.lang === "ar")', 60); await wait(3000);
-await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); App.go("tasbih"); App.state.tasbih = { index: 0, count: 0 }; for (var i = 0; i < 20; i++) App.helpers.countTasbih(); return 1; })()');
-await wait(1500);
-const film = spawn('adb', ['shell', 'screenrecord', '--bit-rate', '20000000', '--time-limit', '45', '/sdcard/bead.mp4']);
+await page('(function(){ var d = document.querySelector("dialog[open]"); if (d) d.close(); if (App.helpers.tourState.open) App.helpers.endTour(); App.kit.closeSheet(); App.go("tasbih"); App.state.tasbih = { index: 0, count: 0 }; for (var i = 0; i < 26; i++) App.helpers.countTasbih(); return 1; })()');
+home(); await wait(2500); at = bead();
+if (at) slide(at, { x: 960, y: 1180 }, 700);
+await wait(1200); back(); await wait(2500);
+const slow = (n) => ['animator_duration_scale', 'transition_animation_scale', 'window_animation_scale'].forEach((k) => sh('settings put global ' + k + ' ' + n));
+slow(8); await wait(1500);
+const film = spawn('adb', ['shell', 'screenrecord', '--bit-rate', '24000000', '--time-limit', '180', '/sdcard/bead.mp4']);
 const filmed = new Promise((ok) => { film.on('exit', ok); film.on('error', ok); });
-await wait(1500); home(); await wait(2200); at = bead();
+await wait(2500);
+const acts = [];
+const act = async (what, rest, from, to, ms) => {
+  acts.push({ what, from, to, ms, at: Date.now() });
+  if (what === 'home') home();
+  else if (what === 'open') sh('am start -a android.intent.action.SHOW_ALARMS');
+  else if (what === 'tap') tap(from);
+  else slide(from, to || from, ms);
+  await wait(rest);
+};
+const press = (rest) => act('press', rest || 4400, at, at, 440);
+const circle = { x: 540, y: 1050 };
+for (let i = 0; i < 3; i++) await act('page', 1600, circle, circle, 90);
+await act('home', 8000); at = bead();
 if (at) {
-  for (let i = 0; i < 13; i++) { tap(at); await wait(i < 5 ? 420 : 140); }
-  await wait(2600);
-  sh('am start -a android.intent.action.SHOW_ALARMS'); await wait(2600);
-  slide(at, at, 900); await wait(1200); c = card();
-  if (c) { tap({ x: c.x, y: Math.round(c.t + (c.b - c.t) * 0.25) }); await wait(700); }
-  for (let i = 0; i < 6; i++) { tap(at); await wait(260); }
-  slide(at, { x: 200, y: 700 }, 900); await wait(900); at = bead();
-  for (let i = 0; i < 5; i++) { tap(at); await wait(260); }
-  slide(at, { x: 540, y: 2150 }, 1500); await wait(1500);
+  for (let i = 0; i < 3; i++) await press();
+  await press(7500);
+  await act('hold', 3000, at, at, 900); c = card();
+  if (c) await act('tap', 3500, { x: c.x, y: Math.round(c.t + (c.b - c.t) * 0.25) });
+  await press(); await press();
+  await act('drag', 3500, at, { x: 170, y: 700 }, 5000); at = bead();
+  await act('open', 9000);
+  await press(); await press(); await press();
+  await act('drag', 4000, at, { x: 540, y: 2130 }, 8000);
 }
 adb('shell', 'pkill -INT screenrecord || true'); await Promise.race([filmed, wait(8000)]); await wait(1500);
-try { adb('pull', '/sdcard/bead.mp4', path.join(OUT, 'bead.mp4')); console.log('      filmed'); } catch (e) { console.log('      no film: ' + e.message.slice(0, 120)); }
+slow(1);
+fs.writeFileSync(path.join(OUT, 'bead.json'), JSON.stringify(acts));
+try { adb('pull', '/sdcard/bead.mp4', path.join(OUT, 'bead.mp4')); console.log('      filmed, ' + acts.length + ' things done'); } catch (e) { console.log('      no film: ' + e.message.slice(0, 120)); }
 over();

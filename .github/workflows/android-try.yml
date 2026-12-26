@@ -129,6 +129,7 @@ jobs:
           path: |
             try/*.png
             try/*.mp4
+            try/*.json
             emulator.log
             anr.txt
           retention-days: 14

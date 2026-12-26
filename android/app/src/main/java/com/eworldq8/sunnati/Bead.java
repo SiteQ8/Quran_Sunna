@@ -213,8 +213,20 @@ final class Bead implements BeadView.Hands {
         shutCard();
         if (mark != null) drop(mark);
         mark = null;
-        drop(view);
         tellWidget();
+        if (view.getAlpha() == 0f) drop(view);
+        else view.animate().alpha(0f).setDuration(130).withEndAction(() -> drop(view)).start();
+    }
+
+    /* the leave may be taken back while it is out, and is asked at each window */
+    private boolean put(View v, WindowManager.LayoutParams p) {
+        try {
+            windows.addView(v, p);
+            return true;
+        } catch (RuntimeException e) {
+            Log.w("sunnati", "not shown over the others", e);
+            return false;
+        }
     }
 
     private void drop(View v) {
@@ -390,6 +402,7 @@ final class Bead implements BeadView.Hands {
         startX = at.x;
         startY = at.y;
         nearMark = false;
+        swallow = false;
         if (mark != null) drop(mark);
         mark = new Mark(c);
         /* the finger is the bead's for as long as this is seen; said to be past
@@ -397,7 +410,7 @@ final class Bead implements BeadView.Hands {
         WindowManager.LayoutParams p = window("Sunnati tasbih, put away", mark.wide, mark.wide, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         p.x = (room.width() - mark.wide) / 2;
         p.y = room.height() - mark.wide - Math.round(18 * dp);
-        windows.addView(mark, p);
+        put(mark, p);
         mark.x = p.x + mark.wide / 2f;
         mark.y = p.y + mark.wide / 2f;
         mark.come();
@@ -462,7 +475,7 @@ final class Bead implements BeadView.Hands {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
         p.x = right ? at.x + lap - w : at.x + span - lap;
         p.y = Math.max(0, Math.min(at.y + (span - h) / 2, room.height() - h));
-        windows.addView(made, p);
+        if (!put(made, p)) return;
         card = made;
         made.come(right ? w : 0, at.y + span / 2f - p.y);
         view.postDelayed(() -> { if (card == made) shutCard(); }, 8000);
